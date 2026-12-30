@@ -188,6 +188,7 @@ int main(int argc, char **argv) {
          "Graphics.frame_count == c + 1 && b == 0 && "
          "Graphics.brightness == 255 && Graphics.width == 544 && "
          "Graphics.height == 416 ? 1 : 0", 1},
+        {"Graphics.play_movie('synthetic.ogv').nil? ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "

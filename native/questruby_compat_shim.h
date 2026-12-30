@@ -324,6 +324,7 @@ static const char questruby_compat_shim[] =
     "    def freeze; nil; end\n"
     "    def transition(*args); nil; end\n"
     "    def frame_reset; nil; end\n"
+    "    def play_movie(filename); @last_movie = filename.to_s; nil; end\n"
     "  end\n"
     "end\n"
     "module Input\n"

@@ -225,6 +225,10 @@ class NativeSmokeInstrumentedTest {
                     "Graphics.frame_count == c + 1 && b == 0 && " +
                     "Graphics.brightness == 255 && Graphics.width == 544 && " +
                     "Graphics.height == 416 ? 1 : 0",
+            )
+            assertEval(
+                engine,
+                "Graphics.play_movie('synthetic.ogv').nil? ? 1 : 0",
                 1L,
             )
             assertEval(
