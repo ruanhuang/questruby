@@ -383,6 +383,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "sp = RPG::Sprite.new; ok0 = sp.is_a?(::Sprite) && !sp.effect? && !sp.blink?; sp.whiten; ok1 = sp.effect?; 16.times { sp.update }; ok2 = !sp.effect?; sp.damage(10, false); ok3 = sp.effect?; sp2 = RPG::Sprite.new; sp2.loop_animation(RPG::Animation.new); sp2.blink_on; ok4 = sp2.blink? && !sp2.effect?; sp2.animation(RPG::Animation.new, true); ok5 = sp2.effect?; sp2.animation(nil, false); ok6 = !sp2.effect?; sp.dispose; sp2.dispose; ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && sp.disposed? && sp2.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
