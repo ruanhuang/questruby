@@ -298,12 +298,12 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0",
+                1L,
+            )
             assertEval(
                 engine,
                 "p = RPG::Event::Page.new; p.trigger = 1; p.condition.is_a?(RPG::Event::Page::Condition) && p.graphic.is_a?(RPG::Event::Page::Graphic) && p.move_type == 0 && p.move_speed == 3 && p.move_frequency == 3 && p.move_route.is_a?(RPG::MoveRoute) && p.walk_anime && !p.step_anime && !p.direction_fix && !p.through && !p.always_on_top && p.trigger == 1 && p.list.size == 1 && p.list[0].is_a?(RPG::EventCommand) ? 1 : 0",
-                1L,
-            )
-                "g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0",
                 1L,
             )
             assertEval(
