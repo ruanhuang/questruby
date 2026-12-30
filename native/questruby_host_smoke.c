@@ -179,6 +179,19 @@ int main(int argc, char **argv) {
          "w.opacity = 999; w.openness = 0; w.move(3, 4, 120, 60); "
          "w.dispose; w.x == 3 && w.width == 120 && w.opacity == 255 && "
          "w.close? && w.contents.width == 68 && w.disposed? ? 1 : 0", 1},
+        {"Graphics.frame_rate == 60 && Graphics.width == 640 && "
+         "Graphics.height == 480 && Graphics.brightness == 255 ? 1 : 0", 1},
+        {"c = Graphics.frame_count; Graphics.update; Graphics.freeze; "
+         "Graphics.transition; Graphics.fadeout(1); "
+         "b = Graphics.brightness; Graphics.fadein(1); "
+         "Graphics.resize_screen(544, 416); "
+         "Graphics.frame_count == c + 1 && b == 0 && "
+         "Graphics.brightness == 255 && Graphics.width == 544 && "
+         "Graphics.height == 416 ? 1 : 0", 1},
+        {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
+         "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
+         "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
+         "!Input.repeat?(Input::C) ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

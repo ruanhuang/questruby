@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -32,8 +32,12 @@
  * position/zoom/angle/opacity/blend state; Plane viewport/bitmap/
  * z/ox/oy/zoom/opacity/blend/color/tone state; Window x/y/width/
  * height/z/ox/oy/opacity/back_opacity/contents_opacity/openness/
- * active/visible/cursor_rect/windowskin/contents state, no
- * rendering claimed).
+ * active/visible/cursor_rect/windowskin/contents state;
+ * Graphics frame_rate/frame_count/width/height state, update
+ * increments frame_count, freeze/transition/fade/wait no-ops;
+ * Input direction constants, press?/trigger?/repeat? false and
+ * dir4/dir8 zero until a host input source is wired; no
+ * rendering or input claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -297,6 +301,38 @@ static const char questruby_compat_shim[] =
     "  def disposed?; @disposed; end\n"
     "  def dispose; @disposed = true; nil; end\n"
     "  def update; nil; end\n"
+    "end\n"
+    "module Graphics\n"
+    "  @frame_rate = 60; @frame_count = 0\n"
+    "  @width = 640; @height = 480; @brightness = 255\n"
+    "  class << self\n"
+    "    attr_accessor :frame_rate, :frame_count, :brightness\n"
+    "    attr_reader :width, :height\n"
+    "    def resize_screen(w, h)\n"
+    "      @width = w.to_i; @height = h.to_i; nil\n"
+    "    end\n"
+    "    def update; @frame_count += 1; nil; end\n"
+    "    def wait(duration); nil; end\n"
+    "    def fadeout(duration); @brightness = 0; nil; end\n"
+    "    def fadein(duration); @brightness = 255; nil; end\n"
+    "    def freeze; nil; end\n"
+    "    def transition(*args); nil; end\n"
+    "    def frame_reset; nil; end\n"
+    "  end\n"
+    "end\n"
+    "module Input\n"
+    "  DOWN = 2; LEFT = 4; RIGHT = 6; UP = 8\n"
+    "  A = 11; B = 12; C = 13; X = 14; Y = 15; Z = 16\n"
+    "  L = 17; R = 18; SHIFT = 21; CTRL = 22; ALT = 23\n"
+    "  F5 = 25; F6 = 26; F7 = 27; F8 = 28; F9 = 29\n"
+    "  class << self\n"
+    "    def update; nil; end\n"
+    "    def press?(key); false; end\n"
+    "    def trigger?(key); false; end\n"
+    "    def repeat?(key); false; end\n"
+    "    def dir4; 0; end\n"
+    "    def dir8; 0; end\n"
+    "  end\n"
     "end\n";
 
 #endif
