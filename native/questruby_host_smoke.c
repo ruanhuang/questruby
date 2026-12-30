@@ -208,6 +208,7 @@ int main(int argc, char **argv) {
          "t.visible && t.oy == 0 && t.autotiles.size == 7 && "
          "t.map_data.xsize == 2 && t.map_data.ysize == 3 && "
          "t.tileset.nil? && !t.disposed? && (t.dispose; t.disposed?) ? 1 : 0", 1},
+        {"r = RPG::MoveRoute.new; c = RPG::MoveCommand.new(14, [1, 2]); r.repeat && !r.skippable && r.list.size == 1 && r.list[0].code == 0 && r.list[0].parameters == [] && c.code == 14 && c.parameters == [1, 2] ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {

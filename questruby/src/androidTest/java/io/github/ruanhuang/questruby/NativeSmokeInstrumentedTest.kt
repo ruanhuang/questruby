@@ -273,6 +273,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "r = RPG::MoveRoute.new; c = RPG::MoveCommand.new(14, [1, 2]); r.repeat && !r.skippable && r.list.size == 1 && r.list[0].code == 0 && r.list[0].parameters == [] && c.code == 14 && c.parameters == [1, 2] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
