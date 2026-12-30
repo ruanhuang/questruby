@@ -6,16 +6,21 @@ package io.github.ruanhuang.questruby
  * The JNI entry `Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong`
  * already links against the pinned CRuby build for both ABIs in CI, and
  * the equivalent host smoke passes eval/GC/Marshal/zlib/encoding checks.
- * This declaration is the Kotlin side of that entry; it deliberately
- * does not call [System.loadLibrary] yet, because packaging the native
- * library (and its explicit stdlib/extension loadpath) into the AAR is
- * the emulator-runtime slice that follows. Calling [evalLong] before
- * that packaging lands will throw [UnsatisfiedLinkError].
+ * Packaging is proven in CI: `libquestruby.so` and `libruby.so`
+ * (SONAME/DT_NEEDED patched to `libruby.so`) ship for arm64-v8a and
+ * x86_64 in the AAR/APK, so touching this object loads the native
+ * library. Builds without the staged native libs (plain `ci.yml`)
+ * still compile; touching this object there throws
+ * [UnsatisfiedLinkError]. Emulator execution is not yet proven.
  *
  * Threading: the native side pins the interpreter to the thread that
  * first starts it, so callers must use one dedicated thread.
  */
 internal object NativeSmoke {
+    init {
+        System.loadLibrary("questruby")
+    }
+
     // @JvmName pins the JVM name so internal-visibility mangling cannot
     // break the JNI symbol lookup.
     @JvmName("evalLong")
