@@ -184,6 +184,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "s = Sprite.new; ok = s.wave_amp == 0 && s.wave_length == 180 && s.wave_speed == 360 && s.wave_phase == 0; s.wave_amp = 5; s.wave_length = 90; s.wave_speed = 120; s.wave_phase = 45; ok && s.wave_amp == 5 && s.wave_length == 90 && s.wave_speed == 120 && s.wave_phase == 45 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "p = Plane.new; p.visible && p.bitmap.nil? && " +
                     "p.opacity == 255 && p.zoom_x == 1.0 && p.z == 0 ? 1 : 0",
                 1L,
