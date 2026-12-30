@@ -879,6 +879,21 @@ static const char questruby_compat_shim[] =
     "    File.open(filename.to_s, 'wb') { |f| Marshal.dump(obj, f) }\n"
     "    nil\n"
     "  end\n"
+    "  def rgss_main\n"
+    "    begin\n"
+    "      yield\n"
+    "    rescue RGSSReset\n"
+    "      retry\n"
+    "    end\n"
+    "  end\n"
+    "  def msgbox(*args)\n"
+    "    $stderr.puts(args.map { |a| a.to_s }.join)\n"
+    "    nil\n"
+    "  end\n"
+    "  def msgbox_p(*args)\n"
+    "    $stderr.puts(args.map { |a| a.inspect }.join(', '))\n"
+    "    nil\n"
+    "  end\n"
     "end\n";
 
 #endif

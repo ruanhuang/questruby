@@ -393,6 +393,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "n = 0; r = rgss_main { n += 1; raise RGSSReset if n == 1; 7 }; ok0 = n == 2 && r == 7; ok1 = msgbox('hi').nil? && msgbox_p('hi').nil?; ok0 && ok1 ? 1 : 0",
+                1L
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
