@@ -378,6 +378,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "RPG::Cache.clear; a = RPG::Cache.character(''); b = RPG::Cache.character(''); c = RPG::Cache.icon('synthetic', 0); d = RPG::Cache.icon('synthetic', 0); e = RPG::Cache.icon('synthetic', 10); RPG::Cache.clear; f = RPG::Cache.icon('synthetic', 0); t = RPG::Cache.tile('', 0); a.width == 32 && a.height == 32 && a.equal?(b) && c.equal?(d) && !c.equal?(e) && !c.equal?(f) && t.width == 32 && t.height == 32 && RPG::Cache.respond_to?(:animation) && RPG::Cache.respond_to?(:windowskin) && RPG::Cache.respond_to?(:clear) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
