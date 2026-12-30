@@ -34,4 +34,8 @@ internal object NativeSmoke {
      */
     @JvmName("configure")
     external fun configure(runtimeRoot: String): Boolean
+
+    /** Last native start/eval failure text, empty if none recorded. */
+    @JvmName("lastError")
+    external fun lastError(): String
 }

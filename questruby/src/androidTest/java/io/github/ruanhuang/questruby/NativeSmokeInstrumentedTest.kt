@@ -31,24 +31,25 @@ class NativeSmokeInstrumentedTest {
                 engine.configure(runtimeRoot.absolutePath)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             )
-            assertEquals(
-                42L,
-                engine.evalLong("40 + 2").get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
-            )
+            assertEval(engine, "40 + 2", 42L)
             // Stdlib .rb from extracted assets + static-linked zlib ext.
-            assertEquals(
-                2L,
-                engine.evalLong("require 'set'; Set[1, 2, 2].size")
-                    .get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
-            )
-            assertEquals(
+            assertEval(engine, "require 'set'; Set[1, 2, 2].size", 2L)
+            assertEval(
+                engine,
+                "require 'zlib'; " +
+                    "Zlib::Inflate.inflate(Zlib::Deflate.deflate('questruby')).bytesize",
                 9L,
-                engine.evalLong(
-                    "require 'zlib'; " +
-                        "Zlib::Inflate.inflate(Zlib::Deflate.deflate('questruby')).bytesize"
-                ).get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
             )
         }
+    }
+
+    private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {
+        val actual = engine.evalLong(script).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        assertEquals(
+            "eval failed: $script lastError=" + NativeSmoke.lastError(),
+            expected,
+            actual,
+        )
     }
 
     private companion object {

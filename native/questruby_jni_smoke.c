@@ -24,9 +24,24 @@ extern void ruby_init(void);
 extern void *ruby_options(int argc, char **argv);
 extern int ruby_executable_node(void *node, int *status);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
+extern questruby_value rb_errinfo(void);
+extern questruby_value rb_inspect(questruby_value value);
+extern char *rb_string_value_cstr(volatile questruby_value *value);
 extern long rb_num2long(questruby_value value);
 
 static int questruby_ruby_started = 0;
+/* Last start/eval failure, for NativeSmoke.lastError() diagnostics.
+ * Written on the Ruby thread (or before start); read after a failed
+ * evalLong returns Long.MIN_VALUE. */
+static char questruby_last_error[1024] = "";
+
+static void questruby_record_error(const char *stage, int state) {
+    questruby_value inspected = rb_inspect(rb_errinfo());
+    const char *text = rb_string_value_cstr(&inspected);
+    snprintf(questruby_last_error, sizeof questruby_last_error,
+             "%s state=%d errinfo=%s", stage, state,
+             text != 0 ? text : "(null)");
+}
 static pthread_t questruby_ruby_thread;
 /* Packaged runtime layout (docs/ARCHITECTURE.md): the host extracts the
  * AAR assets to <runtimeRoot>/lib/ruby/3.4.0/ (stdlib .rb files) and
@@ -52,7 +67,12 @@ static char questruby_runtime_root[1024];
  * A dedicated Ruby thread is the likely final design. */
 static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
     if (questruby_ruby_started) {
-        return pthread_equal(pthread_self(), questruby_ruby_thread) ? 0 : -1;
+        if (pthread_equal(pthread_self(), questruby_ruby_thread)) {
+            return 0;
+        }
+        snprintf(questruby_last_error, sizeof questruby_last_error,
+                 "start: wrong thread");
+        return -1;
     }
     static char arg0[] = "questruby";
     static char arg_e[] = "-e";
@@ -89,6 +109,7 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
     void *node = ruby_options(argc, argv);
     int status = 0;
     if (!ruby_executable_node(node, &status)) {
+        questruby_record_error("ruby_executable_node", status);
         return -1;
     }
     questruby_ruby_thread = pthread_self();
@@ -116,6 +137,7 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong(
     questruby_value result = rb_eval_string_protect(utf, &state);
     (*env)->ReleaseStringUTFChars(env, expression, utf);
     if (state != 0) {
+        questruby_record_error("eval", state);
         return (jlong) INT64_MIN;
     }
     return (jlong) rb_num2long(result);
@@ -143,4 +165,13 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_configure(
     }
     (*env)->ReleaseStringUTFChars(env, runtime_root, utf);
     return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+/* Returns the last recorded start/eval failure (empty if none).
+ * Intended host: NativeSmoke.lastError() */
+JNIEXPORT jstring JNICALL
+Java_io_github_ruanhuang_questruby_NativeSmoke_lastError(
+        JNIEnv *env, jclass clazz) {
+    (void) clazz;
+    return (*env)->NewStringUTF(env, questruby_last_error);
 }
