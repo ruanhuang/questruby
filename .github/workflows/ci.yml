@@ -21,6 +21,19 @@ jobs:
           gradle-version: "8.11.1"
       - name: Unit tests, library AAR, sample APK
         run: gradle :questruby:testDebugUnitTest :questruby:assembleRelease :sample:assembleDebug --stacktrace
+      # Generate the wrapper with the pinned Gradle so it can be committed
+      # from the artifact; the wrapper jar is never hand-written.
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.11.1
+      - name: Upload Gradle wrapper
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-wrapper
+          path: |
+            gradlew
+            gradlew.bat
+            gradle/wrapper/
+          if-no-files-found: error
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
         with:
