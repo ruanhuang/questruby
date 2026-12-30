@@ -5,13 +5,16 @@ name: CRuby spike
 # pinned tarball, verifies its SHA-256, installs the pinned NDK, and
 # compiles a trivial C file for both target ABIs. Slice B (green, run
 # 52653020346) adds the CRuby configure step for arm64-v8a; slice C adds
-# the make step (first attempt at API 24 failed: nl_langinfo needs API 26). No interpreter code is linked yet; NOTICE
-# is updated in the change that first links it (docs/LICENSE-POLICY.md).
+# the make step (first attempt at API 24 failed: nl_langinfo needs API 26).
+# Slice D adds the x86_64 configure+make. Step 3 slice A links
+# native/questruby_jni_smoke.c against the built libruby for both ABIs;
+# NOTICE carries the CRuby BSD-2-Clause text from that first link.
 
 on:
   push:
     paths:
       - ".github/workflows/cruby-spike.yml"
+      - "native/**"
   workflow_dispatch:
 
 permissions:
@@ -131,3 +134,25 @@ jobs:
           make -j"$(nproc)"
           ls -l libruby*.so* ruby miniruby 2>/dev/null || ls -l
           file libruby*.so* 2>/dev/null || true
+
+      - name: Link JNI smoke against CRuby for both ABIs
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for spec in "arm64-v8a aarch64" "x86_64 x86_64"; do
+            set -- $spec
+            ABI="$1"
+            TRIPLE="$2"
+            LIBRUBY="$(ls build-"$ABI"/libruby.so* | head -n 1)"
+            echo "ABI=$ABI libruby=$LIBRUBY"
+            "$TOOLCHAIN/${TRIPLE}-linux-android${ANDROID_API}-clang" \
+              -shared -fPIC -Wall -Wextra \
+              -o "libquestruby-smoke-$ABI.so" \
+              native/questruby_jni_smoke.c "$LIBRUBY" -lm -ldl
+            file "libquestruby-smoke-$ABI.so"
+            ls -l "libquestruby-smoke-$ABI.so" "$LIBRUBY"
+            "$TOOLCHAIN/llvm-nm" -D "libquestruby-smoke-$ABI.so" \
+              | grep " T Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong"
+            "$TOOLCHAIN/llvm-readelf" -d "libquestruby-smoke-$ABI.so" \
+              | grep NEEDED
+          done
