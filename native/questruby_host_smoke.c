@@ -32,15 +32,24 @@ int main(int argc, char **argv) {
     volatile questruby_value stack_anchor = 0;
     ruby_init_stack(&stack_anchor);
     ruby_init();
+    /* Diagnostic (2026-12-30): GC-disable after ruby_script did NOT
+     * restore Marshal.load/RUBY_DESCRIPTION (run 52669762905), so the
+     * loss happens during init itself. Probe Marshal immediately
+     * after ruby_init, disable GC at the earliest possible point,
+     * then probe again after loadpath/script: this pinpoints whether
+     * ruby_init or ruby_init_loadpath loses the entries. */
+    {
+        int state = 0;
+        questruby_value r = rb_eval_string_protect(
+            "Marshal.methods(false).sort.inspect", &state);
+        questruby_value inspected =
+            rb_inspect(state != 0 ? rb_errinfo() : r);
+        printf("early probe after ruby_init state=%d: %s\n", state,
+               rb_string_value_cstr(&inspected));
+    }
+    rb_gc_disable();
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
-    /* Diagnostic (2026-12-30): probes showed Marshal singleton methods
-     * = [:dump] only (no :load) and RUBY_DESCRIPTION missing, with
-     * error messages naming raw static-Symbol values - dynamic symbol
-     * name entries appear lost, consistent with GC collecting state
-     * it should mark. Disable GC for this smoke: if checks then pass,
-     * root cause is GC/stack marking, not Marshal itself. */
-    rb_gc_disable();
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
      * naming a garbled Symbol even after ruby_init_stack, while the
