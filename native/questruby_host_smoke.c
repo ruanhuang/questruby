@@ -55,7 +55,15 @@ int main(int argc, char **argv) {
      * run 52678139156 segfaulted in rb_call_builtin_inits and run
      * 52679266275 died with no output at all. Do not call
      * ruby_run_node here: it runs the node and exits the process;
-     * this smoke only needs the initialized interpreter. */
+     * this smoke only needs the initialized interpreter.
+     * gdb run 52686349509 (commit 6fc471e) proved ruby_options does
+     * NOT call ruby_init itself: it segfaulted at eval.c:115
+     * EC_PUSH_TAG(ec) with no execution context. The ruby binary's
+     * own sequence is sysinit -> RUBY_INIT_STACK -> ruby_init ->
+     * ruby_options, so ruby_init must run first here too; the
+     * earlier "double init" segfault was the wrong
+     * ruby_process_options signature, not double initialization. */
+    ruby_init();
     printf("host smoke: calling ruby_options\n");
     {
         /* argv[0] mimics the installed ruby invocation that passes
