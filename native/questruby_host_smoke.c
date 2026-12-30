@@ -16,6 +16,7 @@ extern void ruby_init_stack(volatile questruby_value *addr);
 extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern void ruby_script(const char *name);
+extern questruby_value rb_gc_disable(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
 extern questruby_value rb_errinfo(void);
 extern questruby_value rb_inspect(questruby_value value);
@@ -33,6 +34,13 @@ int main(int argc, char **argv) {
     ruby_init();
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
+    /* Diagnostic (2026-12-30): probes showed Marshal singleton methods
+     * = [:dump] only (no :load) and RUBY_DESCRIPTION missing, with
+     * error messages naming raw static-Symbol values - dynamic symbol
+     * name entries appear lost, consistent with GC collecting state
+     * it should mark. Disable GC for this smoke: if checks then pass,
+     * root cause is GC/stack marking, not Marshal itself. */
+    rb_gc_disable();
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
      * naming a garbled Symbol even after ruby_init_stack, while the
@@ -47,6 +55,9 @@ int main(int argc, char **argv) {
         "Marshal.send(:dump, [1, 2, 3]).bytesize.inspect",
         ":dump.inspect",
         "RUBY_DESCRIPTION",
+        ":load.inspect",
+        "Marshal.private_instance_methods(false).sort.inspect",
+        "defined?(RUBY_DESCRIPTION).inspect",
     };
     for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) {
         int state = 0;
