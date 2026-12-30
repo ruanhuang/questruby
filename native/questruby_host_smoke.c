@@ -12,6 +12,7 @@
 typedef uintptr_t questruby_value;
 
 extern void ruby_sysinit(int *argc, char ***argv);
+extern void ruby_init_stack(volatile questruby_value *addr);
 extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern void ruby_script(const char *name);
@@ -23,6 +24,12 @@ extern char *rb_string_value_cstr(volatile questruby_value *value);
 
 int main(int argc, char **argv) {
     ruby_sysinit(&argc, &argv);
+    /* RUBY_INIT_STACK equivalent: without telling CRuby where this
+     * thread's stack bottom is, its GC stack scan is wrong and live
+     * objects get collected/corrupted (observed: Marshal check raised
+     * NoMethodError naming a garbled Symbol object). */
+    volatile questruby_value stack_anchor = 0;
+    ruby_init_stack(&stack_anchor);
     ruby_init();
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
