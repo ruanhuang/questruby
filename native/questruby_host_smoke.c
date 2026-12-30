@@ -217,6 +217,7 @@ int main(int argc, char **argv) {
         {"g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0", 1},
         {"e = RPG::Event.new(3, 4); e.name = 'synthetic'; e.id == 0 && e.name == 'synthetic' && e.x == 3 && e.y == 4 && e.pages.size == 1 && e.pages[0].is_a?(RPG::Event::Page) && RPG::Event.new.x == 0 ? 1 : 0", 1},
         {"m = RPG::Map.new(10, 8); m.tileset_id = 2; m.tileset_id == 2 && m.width == 10 && m.height == 8 && !m.autoplay_bgm && m.bgm.is_a?(RPG::AudioFile) && !m.autoplay_bgs && m.bgs.is_a?(RPG::AudioFile) && m.encounter_list == [] && m.encounter_step == 30 && m.data.is_a?(Table) && m.data.xsize == 10 && m.data.ysize == 8 && m.data.zsize == 3 && m.events == {} && RPG::Map.new.width == 20 ? 1 : 0", 1},
+        {"t = RPG::Tileset.new; t.name = 'synthetic'; t.id == 0 && t.name == 'synthetic' && t.tileset_name == '' && t.autotile_names == Array.new(7, '') && t.panorama_name == '' && t.panorama_hue == 0 && t.fog_name == '' && t.fog_hue == 0 && t.fog_opacity == 64 && t.fog_blend_type == 0 && t.fog_zoom == 200 && t.fog_sx == 0 && t.fog_sy == 0 && t.battleback_name == '' && t.passages.is_a?(Table) && t.passages.xsize == 384 && t.priorities.xsize == 384 && t.terrain_tags.xsize == 384 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {

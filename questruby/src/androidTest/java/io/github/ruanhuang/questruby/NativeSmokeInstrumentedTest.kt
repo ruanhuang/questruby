@@ -318,6 +318,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "t = RPG::Tileset.new; t.name = 'synthetic'; t.id == 0 && t.name == 'synthetic' && t.tileset_name == '' && t.autotile_names == Array.new(7, '') && t.panorama_name == '' && t.panorama_hue == 0 && t.fog_name == '' && t.fog_hue == 0 && t.fog_opacity == 64 && t.fog_blend_type == 0 && t.fog_zoom == 200 && t.fog_sx == 0 && t.fog_sy == 0 && t.battleback_name == '' && t.passages.is_a?(Table) && t.passages.xsize == 384 && t.priorities.xsize == 384 && t.terrain_tags.xsize == 384 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
