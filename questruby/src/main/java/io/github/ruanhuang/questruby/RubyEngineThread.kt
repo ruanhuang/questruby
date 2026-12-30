@@ -1,0 +1,56 @@
+package io.github.ruanhuang.questruby
+
+import java.io.Closeable
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
+
+/**
+ * Owns the single dedicated thread the native interpreter is pinned to.
+ *
+ * The JNI side records the thread that first starts CRuby and rejects
+ * evals from any other thread, so every [NativeSmoke.configure] and
+ * [NativeSmoke.evalLong] call must run on one long-lived thread, in
+ * submission order. This class is that owner: callers on any thread
+ * submit work and receive a [Future]; the backend only ever runs on
+ * the dedicated "questruby-ruby" thread.
+ *
+ * The backend is injectable so the threading contract is unit-testable
+ * on the host JVM without loading native code.
+ */
+internal class RubyEngineThread(
+    private val backend: Backend = NativeBackend,
+) : Closeable {
+
+    internal interface Backend {
+        fun configure(runtimeRoot: String): Boolean
+        fun evalLong(script: String): Long
+    }
+
+    private object NativeBackend : Backend {
+        override fun configure(runtimeRoot: String): Boolean =
+            NativeSmoke.configure(runtimeRoot)
+
+        override fun evalLong(script: String): Long =
+            NativeSmoke.evalLong(script)
+    }
+
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, THREAD_NAME).apply { isDaemon = true }
+    }
+
+    /** Queues [Backend.configure] on the dedicated thread. */
+    fun configure(runtimeRoot: String): Future<Boolean> =
+        executor.submit<Boolean> { backend.configure(runtimeRoot) }
+
+    /** Queues [Backend.evalLong] on the dedicated thread. */
+    fun evalLong(script: String): Future<Long> =
+        executor.submit<Long> { backend.evalLong(script) }
+
+    override fun close() {
+        executor.shutdown()
+    }
+
+    companion object {
+        const val THREAD_NAME = "questruby-ruby"
+    }
+}
