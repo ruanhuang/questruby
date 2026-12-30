@@ -338,6 +338,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "i = RPG::Item.new; i.name = 'synthetic'; i.id == 0 && i.name == 'synthetic' && i.icon_name == '' && i.description == '' && i.scope == 0 && i.occasion == 0 && i.animation1_id == 0 && i.animation2_id == 0 && i.menu_se.is_a?(RPG::AudioFile) && i.common_event_id == 0 && i.price == 0 && i.consumable && i.parameter_type == 0 && i.parameter_points == 0 && i.recover_hp_rate == 0 && i.recover_hp == 0 && i.recover_sp_rate == 0 && i.recover_sp == 0 && i.hit == 100 && i.pdef_f == 0 && i.mdef_f == 0 && i.variance == 15 && i.element_set == [] && i.plus_state_set == [] && i.minus_state_set == [] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
