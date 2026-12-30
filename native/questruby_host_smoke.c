@@ -112,6 +112,8 @@ int main(int argc, char **argv) {
         {"Fixnum == Integer && Bignum == Integer ? 1 : 0", 1},
         {"File.exists?('/') && Dir.exists?('/') ? 1 : 0", 1},
         {"42.is_a?(Fixnum) ? 1 : 0", 1},
+        {"$KCODE == 'u' ? 1 : 0", 1},
+        {"Encoding.default_external == Encoding::UTF_8 ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

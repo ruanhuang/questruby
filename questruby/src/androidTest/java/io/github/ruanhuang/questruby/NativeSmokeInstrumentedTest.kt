@@ -43,6 +43,8 @@ class NativeSmokeInstrumentedTest {
             // Phase 2 compat shim slice A, installed at interpreter start.
             assertEval(engine, "Fixnum == Integer && Bignum == Integer ? 1 : 0", 1L)
             assertEval(engine, "File.exists?('/') && Dir.exists?('/') ? 1 : 0", 1L)
+            assertEval(engine, "\$KCODE == 'u' ? 1 : 0", 1L)
+            assertEval(engine, "Encoding.default_external == Encoding::UTF_8 ? 1 : 0", 1L)
         }
     }
 
