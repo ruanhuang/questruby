@@ -119,6 +119,11 @@ int main(int argc, char **argv) {
          "Encoding::Shift_JIS ? 1 : 0", 1},
         {"$KCODE = 'u'; Encoding.default_external == "
          "Encoding::UTF_8 ? 1 : 0", 1},
+        {"c = Color.new(300, -5, 128); "
+         "c.red == 255 && c.green == 0 && c.blue == 128 && "
+         "c.alpha == 255 ? 1 : 0", 1},
+        {"c = Color.new(1, 2, 3, 4); c.set(9, 8, 7); "
+         "c == Color.new(9, 8, 7, 255) ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color data class: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -19,7 +19,12 @@
  * Slice D: later $KCODE assignments map onto
  * Encoding.default_external ('u' UTF-8, 's' Shift_JIS, 'e' EUC-JP,
  * 'n' ASCII-8BIT; other values leave it unchanged), via trace_var
- * since modern CRuby treats $KCODE as a plain global. */
+ * since modern CRuby treats $KCODE as a plain global.
+ * Color: smallest RGSS data-class skeleton (initialize/set,
+ * red/green/blue/alpha clamped to 0..255, equality). Marshal
+ * _dump/_load format is NOT claimed yet: verify the documented
+ * format before adding it; default object Marshal only round-trips
+ * within this runtime. */
 #ifndef QUESTRUBY_COMPAT_SHIM_H
 #define QUESTRUBY_COMPAT_SHIM_H
 
@@ -41,6 +46,26 @@ static const char questruby_compat_shim[] =
     "  when 's' then Encoding.default_external = Encoding::Shift_JIS\n"
     "  when 'e' then Encoding.default_external = Encoding::EUC_JP\n"
     "  when 'n' then Encoding.default_external = Encoding::ASCII_8BIT\n"
+    "  end\n"
+    "end\n"
+    "class Color\n"
+    "  attr_reader :red, :green, :blue, :alpha\n"
+    "  def initialize(red, green, blue, alpha = 255)\n"
+    "    set(red, green, blue, alpha)\n"
+    "  end\n"
+    "  def set(red, green, blue, alpha = 255)\n"
+    "    self.red = red; self.green = green\n"
+    "    self.blue = blue; self.alpha = alpha\n"
+    "    self\n"
+    "  end\n"
+    "  def red=(v); @red = [[v.to_f, 0.0].max, 255.0].min; end\n"
+    "  def green=(v); @green = [[v.to_f, 0.0].max, 255.0].min; end\n"
+    "  def blue=(v); @blue = [[v.to_f, 0.0].max, 255.0].min; end\n"
+    "  def alpha=(v); @alpha = [[v.to_f, 0.0].max, 255.0].min; end\n"
+    "  def ==(other)\n"
+    "    other.is_a?(Color) && red == other.red &&\n"
+    "      green == other.green && blue == other.blue &&\n"
+    "      alpha == other.alpha\n"
     "  end\n"
     "end\n";
 
