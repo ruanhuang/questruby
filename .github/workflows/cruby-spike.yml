@@ -97,3 +97,37 @@ jobs:
           make -j"$(nproc)"
           ls -l libruby*.so* ruby miniruby 2>/dev/null || ls -l
           file libruby*.so* 2>/dev/null || true
+
+      - name: Configure CRuby for x86_64
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC="$TOOLCHAIN/x86_64-linux-android${ANDROID_API}-clang"
+          export CXX="$TOOLCHAIN/x86_64-linux-android${ANDROID_API}-clang++"
+          export AR="$TOOLCHAIN/llvm-ar"
+          export RANLIB="$TOOLCHAIN/llvm-ranlib"
+          export STRIP="$TOOLCHAIN/llvm-strip"
+          BASERUBY="$(command -v ruby)"
+          mkdir build-x86_64
+          cd build-x86_64
+          if ! ../ruby-src/configure \
+              --host=x86_64-linux-android \
+              --with-baseruby="$BASERUBY" \
+              --enable-shared \
+              --disable-install-doc \
+              --without-gmp; then
+            echo "--- config.log tail ---"
+            tail -n 100 config.log || true
+            exit 1
+          fi
+          test -f Makefile
+          grep -m1 '^CC =' Makefile || true
+          grep -m1 '^target =' Makefile || true
+
+      - name: Build CRuby for x86_64
+        run: |
+          set -euo pipefail
+          cd build-x86_64
+          make -j"$(nproc)"
+          ls -l libruby*.so* ruby miniruby 2>/dev/null || ls -l
+          file libruby*.so* 2>/dev/null || true
