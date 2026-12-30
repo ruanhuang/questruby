@@ -384,6 +384,10 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "sp = RPG::Sprite.new; ok0 = sp.is_a?(::Sprite) && !sp.effect? && !sp.blink?; sp.whiten; ok1 = sp.effect?; 16.times { sp.update }; ok2 = !sp.effect?; sp.damage(10, false); ok3 = sp.effect?; sp2 = RPG::Sprite.new; sp2.loop_animation(RPG::Animation.new); sp2.blink_on; ok4 = sp2.blink? && !sp2.effect?; sp2.animation(RPG::Animation.new, true); ok5 = sp2.effect?; sp2.animation(nil, false); ok6 = !sp2.effect?; sp.dispose; sp2.dispose; ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && sp.disposed? && sp2.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "w = RPG::Weather.new; ok0 = w.type == 0 && w.max == 0 && w.ox == 0 && w.oy == 0 && w.viewport.nil?; w.type = 99; w.max = 99; ok1 = w.type == 3 && w.max == 40; w.type = -1; w.max = -1; ok2 = w.type == 0 && w.max == 0; vp = Viewport.new(0, 0, 10, 10); w2 = RPG::Weather.new(vp); w2.type = 1; w2.max = 20; w2.ox = 5; w2.oy = -3; w2.update; ok3 = w2.viewport.equal?(vp) && w2.type == 1 && w2.max == 20 && w2.ox == 5 && w2.oy == -3; w.dispose; w2.dispose; ok0 && ok1 && ok2 && ok3 && w.disposed? && w2.disposed? ? 1 : 0",
                 1L,
             )
