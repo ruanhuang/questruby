@@ -167,6 +167,12 @@ int main(int argc, char **argv) {
          "s.bitmap = Bitmap.new(4, 3); s.opacity = 999; s.dispose; "
          "s.src_rect == Rect.new(0, 0, 4, 3) && s.width == 4 && "
          "s.height == 3 && s.opacity == 255 && s.disposed? ? 1 : 0", 1},
+        {"p = Plane.new; p.visible && p.bitmap.nil? && "
+         "p.opacity == 255 && p.zoom_x == 1.0 && p.z == 0 ? 1 : 0", 1},
+        {"p = Plane.new(Viewport.new(0, 0, 10, 10)); "
+         "p.bitmap = Bitmap.new(4, 3); p.opacity = -5; p.ox = 7; "
+         "p.dispose; p.bitmap.width == 4 && p.opacity == 0 && "
+         "p.ox == 7 && p.disposed? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
