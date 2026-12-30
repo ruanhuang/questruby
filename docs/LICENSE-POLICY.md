@@ -68,6 +68,12 @@ table is a shortlist, not an approval.
   and do not ship build-time-only files (`tool/config.*`, test/spec
   trees) in the AAR.
 
+### AndroidX Test (test-only, not shipped in the AAR)
+
+- `androidx.test.ext:junit:1.1.5` and `androidx.test:runner:1.5.2`,
+  Apache-2.0, used only by `androidTest` instrumented tests. They are
+  not linked into the library AAR or the sample APK.
+
 ## Assets
 
 No game, RTP, default script, font, or soundfont ships with this project.

@@ -9,6 +9,7 @@ android {
 
     defaultConfig {
         minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -32,4 +33,7 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Test-only, Apache-2.0; pinned in docs/LICENSE-POLICY.md.
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test:runner:1.5.2")
 }
