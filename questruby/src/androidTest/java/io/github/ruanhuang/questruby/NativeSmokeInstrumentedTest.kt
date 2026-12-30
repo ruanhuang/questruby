@@ -243,6 +243,14 @@ class NativeSmokeInstrumentedTest {
                     "Audio.state(:se) == ['s', 100, 100] && Audio.bgm_pos == 0 ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "save_data([1, 'x', {:a => true}], 'questruby_synthetic.rxdata'); " +
+                    "d = load_data('questruby_synthetic.rxdata'); " +
+                    "File.delete('questruby_synthetic.rxdata'); " +
+                    "d == [1, 'x', {:a => true}] && !File.exist?('questruby_synthetic.rxdata') ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

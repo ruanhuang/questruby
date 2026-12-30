@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes + load_data/save_data: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -38,7 +38,9 @@
  * Input direction constants, press?/trigger?/repeat? false and
  * dir4/dir8 zero until a host input source is wired; no
  * rendering or input claimed; Audio bgm/bgs/me/se play/stop/fade
- * state only, no playback or file access claimed).
+ * state only, no playback or file access claimed; Kernel
+ * load_data/save_data via Marshal over a binary file, synthetic
+ * round-trip only, no game-data compatibility claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -356,6 +358,15 @@ static const char questruby_compat_shim[] =
     "    def bgm_pos; 0; end\n"
     "    def state(kind); @state[kind]; end\n"
     "    def setup_midi; nil; end\n"
+    "  end\n"
+    "end\n"
+    "module Kernel\n"
+    "  def load_data(filename)\n"
+    "    File.open(filename.to_s, 'rb') { |f| Marshal.load(f) }\n"
+    "  end\n"
+    "  def save_data(obj, filename)\n"
+    "    File.open(filename.to_s, 'wb') { |f| Marshal.dump(obj, f) }\n"
+    "    nil\n"
     "  end\n"
     "end\n";
 

@@ -196,6 +196,8 @@ int main(int argc, char **argv) {
          "a = Audio.state(:bgm); Audio.bgm_stop; "
          "a == ['synthetic', 100, 150] && Audio.state(:bgm).nil? && "
          "Audio.state(:se) == ['s', 100, 100] && Audio.bgm_pos == 0 ? 1 : 0", 1},
+        {"save_data([1, 'x', {:a => true}], 'questruby_synthetic.rxdata'); "
+         "d = load_data('questruby_synthetic.rxdata'); File.delete('questruby_synthetic.rxdata'); d == [1, 'x', {:a => true}] && !File.exist?('questruby_synthetic.rxdata') ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
