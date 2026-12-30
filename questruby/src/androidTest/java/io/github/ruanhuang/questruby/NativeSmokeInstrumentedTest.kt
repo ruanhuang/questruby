@@ -313,6 +313,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "m = RPG::Map.new(10, 8); m.tileset_id = 2; m.tileset_id == 2 && m.width == 10 && m.height == 8 && !m.autoplay_bgm && m.bgm.is_a?(RPG::AudioFile) && !m.autoplay_bgs && m.bgs.is_a?(RPG::AudioFile) && m.encounter_list == [] && m.encounter_step == 30 && m.data.is_a?(Table) && m.data.xsize == 10 && m.data.ysize == 8 && m.data.zsize == 3 && m.events == {} && RPG::Map.new.width == 20 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )

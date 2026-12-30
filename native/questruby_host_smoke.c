@@ -216,6 +216,7 @@ int main(int argc, char **argv) {
         {"p = RPG::Event::Page.new; p.trigger = 1; p.condition.is_a?(RPG::Event::Page::Condition) && p.graphic.is_a?(RPG::Event::Page::Graphic) && p.move_type == 0 && p.move_speed == 3 && p.move_frequency == 3 && p.move_route.is_a?(RPG::MoveRoute) && p.walk_anime && !p.step_anime && !p.direction_fix && !p.through && !p.always_on_top && p.trigger == 1 && p.list.size == 1 && p.list[0].is_a?(RPG::EventCommand) ? 1 : 0", 1},
         {"g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0", 1},
         {"e = RPG::Event.new(3, 4); e.name = 'synthetic'; e.id == 0 && e.name == 'synthetic' && e.x == 3 && e.y == 4 && e.pages.size == 1 && e.pages[0].is_a?(RPG::Event::Page) && RPG::Event.new.x == 0 ? 1 : 0", 1},
+        {"m = RPG::Map.new(10, 8); m.tileset_id = 2; m.tileset_id == 2 && m.width == 10 && m.height == 8 && !m.autoplay_bgm && m.bgm.is_a?(RPG::AudioFile) && !m.autoplay_bgs && m.bgs.is_a?(RPG::AudioFile) && m.encounter_list == [] && m.encounter_step == 30 && m.data.is_a?(Table) && m.data.xsize == 10 && m.data.ysize == 8 && m.data.zsize == 3 && m.events == {} && RPG::Map.new.width == 20 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {
