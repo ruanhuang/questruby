@@ -368,6 +368,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "an = RPG::Animation.new; an.name = 'synthetic'; an.timings << RPG::Animation::Timing.new; an.id == 0 && an.name == 'synthetic' && an.animation_name == '' && an.animation_hue == 0 && an.position == 1 && an.frame_max == 1 && an.frames.size == 1 && an.frames[0].cell_max == 0 && an.frames[0].cell_data.is_a?(Table) && an.frames[0].cell_data.xsize == 0 && an.frames[0].cell_data.ysize == 0 && an.timings.size == 1 && an.timings[0].frame == 0 && an.timings[0].se.name == '' && an.timings[0].se.volume == 80 && an.timings[0].flash_scope == 0 && an.timings[0].flash_color == Color.new(255, 255, 255, 255) && an.timings[0].flash_duration == 5 && an.timings[0].condition == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
