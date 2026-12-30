@@ -14,7 +14,10 @@ typedef uintptr_t questruby_value;
 extern void ruby_sysinit(int *argc, char ***argv);
 extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
+extern void ruby_script(const char *name);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
+extern questruby_value rb_errinfo(void);
+extern questruby_value rb_inspect(questruby_value value);
 extern long rb_num2long(questruby_value value);
 extern char *rb_string_value_cstr(volatile questruby_value *value);
 
@@ -22,13 +25,14 @@ int main(int argc, char **argv) {
     ruby_sysinit(&argc, &argv);
     ruby_init();
     ruby_init_loadpath();
+    ruby_script("questruby-host-smoke");
 
     /* Synthetic checks only: no game/RTP/proprietary data. Marshal is
      * core CRuby; encoding conversion covers the Shift_JIS -> UTF-8 path
      * RGSS-era text needs. zlib (an extension) is a later slice. */
     static const struct { const char *expr; long expected; } checks[] = {
         {"40 + 2", 42},
-        {"Marshal.load(Marshal.dump([1, 2, 3])).sum", 6},
+        {"a = Marshal.load(Marshal.dump([1, 2, 3])); a[0] + a[1] + a[2]", 6},
         {"Marshal.load(Marshal.dump({'k' => 'v'}))['k'].length", 1},
         {"'abc'.encode('UTF-8').bytesize", 3},
         {"\"\\x82\\xa0\".dup.force_encoding('Shift_JIS')"
@@ -39,13 +43,12 @@ int main(int argc, char **argv) {
         questruby_value result =
             rb_eval_string_protect(checks[i].expr, &state);
         if (state != 0) {
-            int err_state = 0;
-            questruby_value message = rb_eval_string_protect(
-                "$!.class.name + ': ' + $!.message", &err_state);
+            /* $! is cleared by the next eval, so read the exception
+             * directly: rb_errinfo + rb_inspect (previous diagnostic
+             * printed "(no message)" for exactly that reason). */
+            questruby_value inspected = rb_inspect(rb_errinfo());
             printf("FAIL: %s raised (state=%d): %s\n", checks[i].expr,
-                   state,
-                   err_state == 0 ? rb_string_value_cstr(&message)
-                                  : "(no message)");
+                   state, rb_string_value_cstr(&inspected));
             return 1;
         }
         long value = rb_num2long(result);
