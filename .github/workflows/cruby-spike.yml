@@ -157,6 +157,43 @@ jobs:
               | grep NEEDED
           done
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Emulator-proof slice (a): stage the built native libraries the
+      # way an AAR consumer receives them (jniLibs/<abi>/), build the
+      # library AAR + sample APK, and prove both .so files for both
+      # ABIs are inside. libruby keeps its built filename here so the
+      # SONAME/DT_NEEDED evidence below shows whether a rename/patch
+      # slice is needed before loadLibrary can work on device.
+      - name: Package native libs into AAR and sample APK
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for ABI in arm64-v8a x86_64; do
+            DEST="questruby/src/main/jniLibs/$ABI"
+            mkdir -p "$DEST"
+            cp "libquestruby-smoke-$ABI.so" "$DEST/libquestruby.so"
+            LIBRUBY="$(ls build-"$ABI"/libruby.so* | head -n 1)"
+            cp "$LIBRUBY" "$DEST/$(basename "$LIBRUBY")"
+            echo "== $ABI staged =="
+            ls -l "$DEST"
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' || true
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/$(basename "$LIBRUBY")" | grep -E 'NEEDED|SONAME' || true
+          done
+          ./gradlew :questruby:assembleRelease :sample:assembleDebug --stacktrace
+          AAR="$(ls questruby/build/outputs/aar/*.aar | head -n 1)"
+          APK="$(ls sample/build/outputs/apk/debug/*.apk | head -n 1)"
+          echo "AAR=$AAR APK=$APK"
+          unzip -l "$AAR" | grep -E 'jni/.*\.so' || true
+          unzip -l "$APK" | grep -E 'lib/.*\.so' || true
+          unzip -l "$AAR" | grep -q 'jni/arm64-v8a/libquestruby.so'
+          unzip -l "$AAR" | grep -q 'jni/x86_64/libquestruby.so'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libquestruby.so'
+          unzip -l "$APK" | grep -q 'lib/x86_64/libquestruby.so'
+
       - name: Run host CRuby smoke (step 3 slice B, host-side equivalent)
         run: |
           set -euo pipefail
