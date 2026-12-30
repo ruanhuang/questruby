@@ -17,7 +17,7 @@ extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern void ruby_script(const char *name);
 extern void *ruby_options(int argc, char **argv);
-extern int ruby_process_options(void *node);
+extern int ruby_executable_node(void *node, int *status);
 extern questruby_value rb_gc_disable(void);
 extern questruby_value rb_gc_enable(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
@@ -45,19 +45,30 @@ int main(int argc, char **argv) {
     /* Canonical options sequence (2026-12-30): ruby_init alone loses
      * Marshal.load/GC.start/RUBY_DESCRIPTION during init (runs
      * 52671922509, 52675949026) and single-libruby was not the cause.
-     * ruby_options/ruby_process_options is the sequence the ruby
-     * binary itself uses; it calls ruby_init internally, so calling
-     * ruby_init first double-initializes: run 52678139156 warned
-     * "already initialized constant RUBY_DESCRIPTION" then segfaulted
-     * in ruby_process_options -> rb_call_builtin_inits. It also sets
-     * loadpath and script name, replacing
-     * ruby_init_loadpath/ruby_script here. */
+     * ruby_options is what the ruby binary itself calls; it runs
+     * ruby_init internally, sets loadpath/script name, and compiles
+     * the -e source. Earlier attempts declared
+     * ruby_process_options(void*) and called it on the node, but its
+     * real signature is void* ruby_process_options(int, char**) --
+     * identical to ruby_options (include/ruby/internal/interpreter.h)
+     * -- so the node pointer was read as argc with a garbage argv:
+     * run 52678139156 segfaulted in rb_call_builtin_inits and run
+     * 52679266275 died with no output at all. Do not call
+     * ruby_run_node here: it runs the node and exits the process;
+     * this smoke only needs the initialized interpreter. */
+    printf("host smoke: calling ruby_options\n");
     {
         char *options_argv[] = {(char *)"questruby-host-smoke",
                                 (char *)"-e", (char *)"", NULL};
         void *node = ruby_options(3, options_argv);
-        int status = ruby_process_options(node);
-        printf("ruby_process_options status=%d\n", status);
+        int status = 0;
+        int executable = ruby_executable_node(node, &status);
+        printf("ruby_options node=%p executable=%d status=%d\n",
+               node, executable, status);
+        if (!executable) {
+            printf("FAIL: ruby_options asked for immediate exit\n");
+            return 1;
+        }
     }
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
