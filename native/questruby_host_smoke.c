@@ -149,6 +149,11 @@ int main(int argc, char **argv) {
          "b.get_pixel(1, 1) == Color.new(10, 20, 30, 40) && "
          "b.get_pixel(9, 9) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
+        {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
+         "f.size == 20 && !f.bold && !f.italic && "
+         "f.color == Color.new(255, 255, 255, 255) ? 1 : 0", 1},
+        {"Font.default_size = 18; f = Font.new; f.size == 18 && "
+         "f.name.nil? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

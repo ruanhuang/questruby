@@ -140,6 +140,19 @@ class NativeSmokeInstrumentedTest {
                 "b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "f = Font.new('Synthetic', 20); f.name == 'Synthetic' && " +
+                    "f.size == 20 && !f.bold && !f.italic && " +
+                    "f.color == Color.new(255, 255, 255, 255) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Font.default_size = 18; f = Font.new; f.size == 18 && " +
+                    "f.name.nil? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

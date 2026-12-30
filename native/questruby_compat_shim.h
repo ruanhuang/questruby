@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -25,7 +25,9 @@
  * Tone red/green/blue clamped to -255..255, gray to 0..255; Rect
  * integer x/y/width/height, empty? when width or height <= 0;
  * Table 1-3 dimensions, []/[]=, resize preserving overlap;
- * equality; Bitmap CPU pixel buffer, get/set_pixel, dispose).
+ * equality; Bitmap CPU pixel buffer, get/set_pixel, dispose;
+ * Font name/size/bold/italic/color with class defaults, no
+ * rendering or font-file loading claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -171,6 +173,26 @@ static const char questruby_compat_shim[] =
     "    @pixels[x + @width * y] =\n"
     "      Color.new(color.red, color.green, color.blue, color.alpha)\n"
     "  end\n"
+    "end\n"
+    "class Font\n"
+    "  attr_accessor :name, :bold, :italic, :color\n"
+    "  attr_reader :size\n"
+    "  @default_name = nil; @default_size = 24\n"
+    "  @default_bold = false; @default_italic = false\n"
+    "  @default_color = nil\n"
+    "  class << self\n"
+    "    attr_accessor :default_name, :default_size, :default_bold,\n"
+    "      :default_italic, :default_color\n"
+    "  end\n"
+    "  def initialize(name = nil, size = nil)\n"
+    "    @name = name.nil? ? Font.default_name : name\n"
+    "    self.size = size.nil? ? Font.default_size : size\n"
+    "    @bold = Font.default_bold; @italic = Font.default_italic\n"
+    "    c = Font.default_color\n"
+    "    @color = c ? Color.new(c.red, c.green, c.blue, c.alpha) :\n"
+    "      Color.new(255, 255, 255, 255)\n"
+    "  end\n"
+    "  def size=(v); @size = [[v.to_i, 1].max, 1000].min; end\n"
     "end\n";
 
 
