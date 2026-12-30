@@ -129,6 +129,12 @@ int main(int argc, char **argv) {
          "t.gray == 255 ? 1 : 0", 1},
         {"t = Tone.new(1, 2, 3, 4); t.set(-9, 8, -7); "
          "t == Tone.new(-9, 8, -7, 0) ? 1 : 0", 1},
+        {"r = Rect.new(1, 2, 30, 40); "
+         "r.x == 1 && r.y == 2 && r.width == 30 && "
+         "r.height == 40 && !r.empty? ? 1 : 0", 1},
+        {"r = Rect.new; r.empty? && r == Rect.new(0, 0, 0, 0) ? 1 : 0", 1},
+        {"r = Rect.new(1, 2, 3, 4); r.set(-5, 6, 0, 7); "
+         "r.empty? && r == Rect.new(-5, 6, 0, 7) ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

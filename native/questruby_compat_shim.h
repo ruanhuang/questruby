@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -20,9 +20,11 @@
  * Encoding.default_external ('u' UTF-8, 's' Shift_JIS, 'e' EUC-JP,
  * 'n' ASCII-8BIT; other values leave it unchanged), via trace_var
  * since modern CRuby treats $KCODE as a plain global.
- * Color/Tone: smallest RGSS data-class skeletons (initialize/set,
- * Color red/green/blue/alpha clamped to 0..255; Tone red/green/blue
- * clamped to -255..255, gray to 0..255; equality). Marshal
+ * Color/Tone/Rect: smallest RGSS data-class skeletons
+ * (initialize/set; Color red/green/blue/alpha clamped to 0..255;
+ * Tone red/green/blue clamped to -255..255, gray to 0..255; Rect
+ * integer x/y/width/height, empty? when width or height <= 0;
+ * equality). Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
  * within this runtime. */
@@ -88,6 +90,27 @@ static const char questruby_compat_shim[] =
     "      green == other.green && blue == other.blue &&\n"
     "      gray == other.gray\n"
     "  end\n"
+    "end\n"
+    "class Rect\n"
+    "  attr_reader :x, :y, :width, :height\n"
+    "  def initialize(x = 0, y = 0, width = 0, height = 0)\n"
+    "    set(x, y, width, height)\n"
+    "  end\n"
+    "  def set(x, y, width, height)\n"
+    "    self.x = x; self.y = y\n"
+    "    self.width = width; self.height = height\n"
+    "    self\n"
+    "  end\n"
+    "  def x=(v); @x = v.to_i; end\n"
+    "  def y=(v); @y = v.to_i; end\n"
+    "  def width=(v); @width = v.to_i; end\n"
+    "  def height=(v); @height = v.to_i; end\n"
+    "  def empty?; width <= 0 || height <= 0; end\n"
+    "  def ==(other)\n"
+    "    other.is_a?(Rect) && x == other.x && y == other.y &&\n"
+    "      width == other.width && height == other.height\n"
+    "  end\n"
     "end\n";
+
 
 #endif

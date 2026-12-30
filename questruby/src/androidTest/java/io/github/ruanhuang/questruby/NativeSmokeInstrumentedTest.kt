@@ -82,6 +82,24 @@ class NativeSmokeInstrumentedTest {
                     "t == Tone.new(-9, 8, -7, 0) ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "r = Rect.new(1, 2, 30, 40); " +
+                    "r.x == 1 && r.y == 2 && r.width == 30 && " +
+                    "r.height == 40 && !r.empty? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "r = Rect.new; r.empty? && r == Rect.new(0, 0, 0, 0) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "r = Rect.new(1, 2, 3, 4); r.set(-5, 6, 0, 7); " +
+                    "r.empty? && r == Rect.new(-5, 6, 0, 7) ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
