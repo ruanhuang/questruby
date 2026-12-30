@@ -180,7 +180,7 @@ jobs:
           # Marshal.load/RUBY_DESCRIPTION lost, garbled Symbol errors).
           LIBRUBY="$(ls host-prefix/lib/libruby.so* | head -n 1)"
           echo "host libruby=$LIBRUBY"
-          cc -Wall -Wextra -o questruby-host-smoke \
+          cc -g -Wall -Wextra -o questruby-host-smoke \
             native/questruby_host_smoke.c "$LIBRUBY" \
             -Wl,-rpath,"$PWD/host-prefix/lib" -lm -ldl
           ldd ./questruby-host-smoke | grep -i ruby || true
@@ -201,6 +201,19 @@ jobs:
           ./questruby-host-smoke >> smoke.log 2>&1
           smoke_code=$?
           echo "host smoke exit=$smoke_code" >> smoke.log
+          if [ $smoke_code -ne 0 ]; then
+            # Evidence, not guesses: rerun under gdb so smoke.log
+            # carries the actual crashing frame (2026-12-30:
+            # ruby_options segfault, exit 139, cause unknown after
+            # argv0/writable-argv ruled out). Remove once green.
+            command -v gdb >/dev/null 2>&1 || \
+              { sudo apt-get update -qq && sudo apt-get install -y -qq gdb; }
+            echo "== host smoke under gdb ==" >> smoke.log
+            gdb -batch -ex run -ex "thread apply all bt full" \
+              -ex "info sharedlibrary" \
+              --args ./questruby-host-smoke >> smoke.log 2>&1
+            echo "gdb rerun done" >> smoke.log
+          fi
           cat smoke.log
           exit $smoke_code
 
