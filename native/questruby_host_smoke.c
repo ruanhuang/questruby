@@ -114,6 +114,7 @@ int main(int argc, char **argv) {
         {"42.is_a?(Fixnum) ? 1 : 0", 1},
         {"$KCODE == 'u' ? 1 : 0", 1},
         {"Encoding.default_external == Encoding::UTF_8 ? 1 : 0", 1},
+        {"$LOAD_PATH.include?('.') ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
