@@ -84,6 +84,7 @@ jobs:
               --with-baseruby="$BASERUBY" \
               --enable-shared \
               --disable-install-doc \
+              --with-static-linked-ext \
               --without-gmp; then
             echo "--- config.log tail ---"
             tail -n 100 config.log || true
@@ -118,6 +119,7 @@ jobs:
               --with-baseruby="$BASERUBY" \
               --enable-shared \
               --disable-install-doc \
+              --with-static-linked-ext \
               --without-gmp; then
             echo "--- config.log tail ---"
             tail -n 100 config.log || true
