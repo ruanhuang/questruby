@@ -16,6 +16,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "questruby_compat_shim.h"
+
 typedef uintptr_t questruby_value;
 
 extern void ruby_sysinit(int *argc, char ***argv);
@@ -116,6 +118,14 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
     int status = 0;
     if (!ruby_executable_node(node, &status)) {
         questruby_record_error("ruby_executable_node", status);
+        return -1;
+    }
+    /* Phase 2 compat shim slice A: install Fixnum/Bignum aliases and
+     * File.exists?/Dir.exists? before any game script runs. */
+    int shim_state = 0;
+    rb_eval_string_protect(questruby_compat_shim, &shim_state);
+    if (shim_state != 0) {
+        questruby_record_error("compat_shim", shim_state);
         return -1;
     }
     questruby_ruby_thread = pthread_self();

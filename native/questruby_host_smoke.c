@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include "questruby_compat_shim.h"
+
 typedef uintptr_t questruby_value;
 
 extern void ruby_sysinit(int *argc, char ***argv);
@@ -106,7 +108,21 @@ int main(int argc, char **argv) {
          ".encode('UTF-8').length", 1},
         {"require 'zlib'; s = 'questruby-synthetic'; "
          "Zlib::Inflate.inflate(Zlib::Deflate.deflate(s)) == s ? 1 : 0", 1},
+        /* Phase 2 compat shim slice A (installed below before checks). */
+        {"Fixnum == Integer && Bignum == Integer ? 1 : 0", 1},
+        {"File.exists?('/') && Dir.exists?('/') ? 1 : 0", 1},
+        {"42.is_a?(Fixnum) ? 1 : 0", 1},
     };
+    {
+        int shim_state = 0;
+        rb_eval_string_protect(questruby_compat_shim, &shim_state);
+        if (shim_state != 0) {
+            questruby_value inspected = rb_inspect(rb_errinfo());
+            printf("FAIL: compat shim raised (state=%d): %s\n", shim_state,
+                   rb_string_value_cstr(&inspected));
+            return 1;
+        }
+    }
     for (size_t i = 0; i < sizeof(checks) / sizeof(checks[0]); i++) {
         int state = 0;
         questruby_value result =

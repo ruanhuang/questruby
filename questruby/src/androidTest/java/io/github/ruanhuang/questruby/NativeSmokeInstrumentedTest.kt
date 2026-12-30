@@ -40,6 +40,9 @@ class NativeSmokeInstrumentedTest {
                     "Zlib::Inflate.inflate(Zlib::Deflate.deflate('questruby')).bytesize",
                 9L,
             )
+            // Phase 2 compat shim slice A, installed at interpreter start.
+            assertEval(engine, "Fixnum == Integer && Bignum == Integer ? 1 : 0", 1L)
+            assertEval(engine, "File.exists?('/') && Dir.exists?('/') ? 1 : 0", 1L)
         }
     }
 
