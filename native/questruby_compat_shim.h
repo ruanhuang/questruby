@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -28,7 +28,8 @@
  * equality; Bitmap CPU pixel buffer, get/set_pixel, dispose;
  * Font name/size/bold/italic/color with class defaults, no
  * rendering or font-file loading claimed; Viewport rect/visible/
- * z/ox/oy/color/tone state, no rendering claimed).
+ * z/ox/oy/color/tone state; Sprite viewport/bitmap/src_rect/
+ * position/zoom/angle/opacity/blend state, no rendering claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -210,10 +211,34 @@ static const char questruby_compat_shim[] =
     "  def dispose; @disposed = true; nil; end\n"
     "  def flash(color, duration); nil; end\n"
     "  def update; nil; end\n"
+    "end\n"
+    "class Sprite\n"
+    "  attr_accessor :viewport, :src_rect, :visible, :x, :y, :z,\n"
+    "    :ox, :oy, :zoom_x, :zoom_y, :angle, :mirror, :bush_depth,\n"
+    "    :bush_opacity, :blend_type, :color, :tone\n"
+    "  attr_reader :bitmap, :opacity\n"
+    "  def initialize(viewport = nil)\n"
+    "    @viewport = viewport; @bitmap = nil\n"
+    "    @src_rect = Rect.new(0, 0, 0, 0)\n"
+    "    @visible = true; @x = 0; @y = 0; @z = 0; @ox = 0; @oy = 0\n"
+    "    @zoom_x = 1.0; @zoom_y = 1.0; @angle = 0; @mirror = false\n"
+    "    @bush_depth = 0; @bush_opacity = 128; @opacity = 255\n"
+    "    @blend_type = 0\n"
+    "    @color = Color.new(0, 0, 0, 0); @tone = Tone.new(0, 0, 0, 0)\n"
+    "    @disposed = false\n"
+    "  end\n"
+    "  def bitmap=(b)\n"
+    "    @bitmap = b\n"
+    "    @src_rect = b ? Rect.new(0, 0, b.width, b.height) :\n"
+    "      Rect.new(0, 0, 0, 0)\n"
+    "  end\n"
+    "  def opacity=(v); @opacity = [[v.to_i, 0].max, 255].min; end\n"
+    "  def width; @src_rect.width; end\n"
+    "  def height; @src_rect.height; end\n"
+    "  def disposed?; @disposed; end\n"
+    "  def dispose; @disposed = true; nil; end\n"
+    "  def flash(color, duration); nil; end\n"
+    "  def update; nil; end\n"
     "end\n";
-
-
-
-
 
 #endif

@@ -161,6 +161,12 @@ int main(int argc, char **argv) {
          "v.color = Color.new(1, 2, 3, 4); v.dispose; "
          "v.rect == Rect.new(5, 6, 7, 8) && v.z == 10 && "
          "v.color == Color.new(1, 2, 3, 4) && v.disposed? ? 1 : 0", 1},
+        {"s = Sprite.new; s.visible && s.bitmap.nil? && "
+         "s.opacity == 255 && s.zoom_x == 1.0 && s.width == 0 ? 1 : 0", 1},
+        {"s = Sprite.new(Viewport.new(0, 0, 10, 10)); "
+         "s.bitmap = Bitmap.new(4, 3); s.opacity = 999; s.dispose; "
+         "s.src_rect == Rect.new(0, 0, 4, 3) && s.width == 4 && "
+         "s.height == 3 && s.opacity == 255 && s.disposed? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
