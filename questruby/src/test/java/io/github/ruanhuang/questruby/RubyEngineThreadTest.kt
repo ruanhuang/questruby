@@ -20,6 +20,12 @@ class RubyEngineThreadTest {
             return true
         }
 
+        override fun chdir(dir: String): Boolean {
+            calls.add("chdir:$dir")
+            threadNames.add(Thread.currentThread().name)
+            return true
+        }
+
         override fun evalLong(script: String): Long {
             calls.add("eval:$script")
             threadNames.add(Thread.currentThread().name)
@@ -32,15 +38,17 @@ class RubyEngineThreadTest {
         val backend = RecordingBackend()
         RubyEngineThread(backend).use { engine ->
             assertTrue(engine.configure("/data/runtime").get())
+            assertTrue(engine.chdir("/data/game").get())
             assertEquals(42L, engine.evalLong("40 + 2").get())
             assertEquals(42L, engine.evalLong("6 * 7").get())
         }
         assertEquals(
-            listOf("configure:/data/runtime", "eval:40 + 2", "eval:6 * 7"),
+            listOf("configure:/data/runtime", "chdir:/data/game", "eval:40 + 2", "eval:6 * 7"),
             backend.calls,
         )
         assertEquals(
             listOf(
+                RubyEngineThread.THREAD_NAME,
                 RubyEngineThread.THREAD_NAME,
                 RubyEngineThread.THREAD_NAME,
                 RubyEngineThread.THREAD_NAME,

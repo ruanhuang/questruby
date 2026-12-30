@@ -35,6 +35,15 @@ internal object NativeSmoke {
     @JvmName("configure")
     external fun configure(runtimeRoot: String): Boolean
 
+    /**
+     * Changes the process working directory to [dir] (the game
+     * directory) so the compat shim's `.` load-path entry resolves
+     * game-relative requires. Call on the Ruby thread before loading
+     * game scripts; returns false for a non-absolute or missing path.
+     */
+    @JvmName("chdir")
+    external fun chdir(dir: String): Boolean
+
     /** Last native start/eval failure text, empty if none recorded. */
     @JvmName("lastError")
     external fun lastError(): String

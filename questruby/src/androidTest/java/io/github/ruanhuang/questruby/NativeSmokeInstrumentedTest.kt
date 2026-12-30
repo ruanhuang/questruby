@@ -46,6 +46,21 @@ class NativeSmokeInstrumentedTest {
             assertEval(engine, "\$KCODE == 'u' ? 1 : 0", 1L)
             assertEval(engine, "Encoding.default_external == Encoding::UTF_8 ? 1 : 0", 1L)
             assertEval(engine, "\$LOAD_PATH.include?('.') ? 1 : 0", 1L)
+            // Chdir wiring: '.' resolves to the game dir, so a
+            // game-relative require finds a synthetic marker file.
+            val gameDir = File(context.filesDir, "questruby-game-test")
+            assertTrue(gameDir.mkdirs() || gameDir.isDirectory)
+            File(gameDir, "questruby_marker.rb")
+                .writeText("module QuestRubyMarker; VALUE = 123; end\n")
+            assertTrue(
+                engine.chdir(gameDir.absolutePath)
+                    .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            )
+            assertEval(
+                engine,
+                "require 'questruby_marker'; QuestRubyMarker::VALUE",
+                123L,
+            )
         }
     }
 

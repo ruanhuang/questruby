@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "questruby_compat_shim.h"
 
@@ -190,4 +191,26 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_lastError(
         JNIEnv *env, jclass clazz) {
     (void) clazz;
     return (*env)->NewStringUTF(env, questruby_last_error);
+}
+
+/* Changes the process working directory to the game directory so the
+ * shim's '.' $LOAD_PATH entry (slice C) resolves game-relative
+ * requires the way RGSS-era scripts expect. Process-wide, so call it
+ * on the Ruby thread before loading game scripts. Returns JNI_FALSE
+ * for a null/non-absolute path or a failed chdir.
+ * Intended host: NativeSmoke.chdir(String) */
+JNIEXPORT jboolean JNICALL
+Java_io_github_ruanhuang_questruby_NativeSmoke_chdir(
+        JNIEnv *env, jclass clazz, jstring dir) {
+    (void) clazz;
+    if (dir == 0) {
+        return JNI_FALSE;
+    }
+    const char *utf = (*env)->GetStringUTFChars(env, dir, 0);
+    if (utf == 0) {
+        return JNI_FALSE;
+    }
+    int ok = utf[0] == '/' && chdir(utf) == 0;
+    (*env)->ReleaseStringUTFChars(env, dir, utf);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }

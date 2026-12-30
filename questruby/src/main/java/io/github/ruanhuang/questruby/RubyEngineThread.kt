@@ -24,6 +24,7 @@ internal class RubyEngineThread(
     internal interface Backend {
         fun configure(runtimeRoot: String): Boolean
         fun evalLong(script: String): Long
+        fun chdir(dir: String): Boolean
     }
 
     private object NativeBackend : Backend {
@@ -32,6 +33,9 @@ internal class RubyEngineThread(
 
         override fun evalLong(script: String): Long =
             NativeSmoke.evalLong(script)
+
+        override fun chdir(dir: String): Boolean =
+            NativeSmoke.chdir(dir)
     }
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
@@ -41,6 +45,10 @@ internal class RubyEngineThread(
     /** Queues [Backend.configure] on the dedicated thread. */
     fun configure(runtimeRoot: String): Future<Boolean> =
         executor.submit<Boolean> { backend.configure(runtimeRoot) }
+
+    /** Queues [Backend.chdir] on the dedicated thread. */
+    fun chdir(dir: String): Future<Boolean> =
+        executor.submit<Boolean> { backend.chdir(dir) }
 
     /** Queues [Backend.evalLong] on the dedicated thread. */
     fun evalLong(script: String): Future<Long> =
