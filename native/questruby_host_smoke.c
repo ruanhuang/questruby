@@ -211,6 +211,7 @@ int main(int argc, char **argv) {
         {"r = RPG::MoveRoute.new; c = RPG::MoveCommand.new(14, [1, 2]); r.repeat && !r.skippable && r.list.size == 1 && r.list[0].code == 0 && r.list[0].parameters == [] && c.code == 14 && c.parameters == [1, 2] ? 1 : 0", 1},
         {"e = RPG::EventCommand.new; f = RPG::EventCommand.new(101, 2, ['x']); e.code == 0 && e.indent == 0 && e.parameters == [] && f.code == 101 && f.indent == 2 && f.parameters == ['x'] ? 1 : 0", 1},
         {"c = RPG::CommonEvent.new; c.name = 'synthetic'; c.trigger = 2; c.id == 0 && c.name == 'synthetic' && c.trigger == 2 && c.switch_id == 1 && c.list.size == 1 && c.list[0].is_a?(RPG::EventCommand) && c.list[0].code == 0 ? 1 : 0", 1},
+        {"m = RPG::MapInfo.new; m.name = 'synthetic'; m.parent_id = 3; m.name == 'synthetic' && m.parent_id == 3 && m.order == 0 && !m.expanded && m.scroll_x == 0 && m.scroll_y == 0 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {

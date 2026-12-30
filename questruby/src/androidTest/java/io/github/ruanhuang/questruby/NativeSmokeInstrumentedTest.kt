@@ -288,6 +288,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "m = RPG::MapInfo.new; m.name = 'synthetic'; m.parent_id = 3; m.name == 'synthetic' && m.parent_id == 3 && m.order == 0 && !m.expanded && m.scroll_x == 0 && m.scroll_y == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
