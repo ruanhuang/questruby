@@ -25,6 +25,10 @@ extern long rb_num2long(questruby_value value);
 extern char *rb_string_value_cstr(volatile questruby_value *value);
 
 int main(int argc, char **argv) {
+    /* Line-buffered so a crash cannot swallow probe output when
+     * stdout is redirected to smoke.log (run 52674015460 log was
+     * empty past the header). */
+    setvbuf(stdout, NULL, _IOLBF, 0);
     ruby_sysinit(&argc, &argv);
     /* RUBY_INIT_STACK equivalent: without telling CRuby where this
      * thread's stack bottom is, its GC stack scan is wrong and live
@@ -32,12 +36,10 @@ int main(int argc, char **argv) {
      * NoMethodError naming a garbled Symbol object). */
     volatile questruby_value stack_anchor = 0;
     ruby_init_stack(&stack_anchor);
-    /* Diagnostic (2026-12-30): early probe in run 52671922509 showed
-     * Marshal.methods(false)=[:dump] already right after ruby_init, so
-     * entries are lost during init itself. rb_gc_disable() only sets a
-     * flag, so set it before ruby_init; re-enable after ruby_script so
-     * the checks below still run with GC on (GC.start included). */
-    rb_gc_disable();
+    /* No rb_gc_disable() before ruby_init: run 52674015460 produced
+     * no host-smoke output at all, consistent with touching GC state
+     * before it exists. The double-libruby link (build-host vs
+     * host-prefix) is fixed in cruby-spike.yml instead. */
     ruby_init();
     /* Diagnostic (2026-12-30): GC-disable after ruby_script did NOT
      * restore Marshal.load/RUBY_DESCRIPTION (run 52669762905), so the
@@ -56,7 +58,6 @@ int main(int argc, char **argv) {
     }
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
-    rb_gc_enable();
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
      * naming a garbled Symbol even after ruby_init_stack, while the

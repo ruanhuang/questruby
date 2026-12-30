@@ -173,11 +173,17 @@ jobs:
           # build tree alone is not on the load path.
           make install
           cd ..
-          LIBRUBY="$(ls build-host/libruby.so* | head -n 1)"
+          # Link the INSTALLED libruby, not build-host's: extensions
+          # loaded from host-prefix resolve libruby.so.3.4 from
+          # host-prefix/lib, so linking build-host/libruby would load
+          # two copies of the interpreter in one process (observed:
+          # Marshal.load/RUBY_DESCRIPTION lost, garbled Symbol errors).
+          LIBRUBY="$(ls host-prefix/lib/libruby.so* | head -n 1)"
           echo "host libruby=$LIBRUBY"
           cc -Wall -Wextra -o questruby-host-smoke \
             native/questruby_host_smoke.c "$LIBRUBY" \
-            -Wl,-rpath,"$PWD/build-host" -lm -ldl
+            -Wl,-rpath,"$PWD/host-prefix/lib" -lm -ldl
+          ldd ./questruby-host-smoke | grep -i ruby || true
           # Diagnostics into smoke.log (uploaded on failure): the API
           # log endpoint returns empty for this workflow, so the
           # artifact is how the next session reads the real error.
