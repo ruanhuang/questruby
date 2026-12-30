@@ -178,4 +178,26 @@ jobs:
           cc -Wall -Wextra -o questruby-host-smoke \
             native/questruby_host_smoke.c "$LIBRUBY" \
             -Wl,-rpath,"$PWD/build-host" -lm -ldl
-          ./questruby-host-smoke
+          # Diagnostics into smoke.log (uploaded on failure): the API
+          # log endpoint returns empty for this workflow, so the
+          # artifact is how the next session reads the real error.
+          {
+            echo "== installed ruby, same checks =="
+            LD_LIBRARY_PATH="$PWD/host-prefix/lib" \
+              ./host-prefix/bin/ruby -e '
+                p [40 + 2,
+                   Marshal.load(Marshal.dump([1, 2, 3])).sum,
+                   "\x82\xa0".dup.force_encoding("Shift_JIS")
+                     .encode("UTF-8").length]' || true
+            echo "== host smoke =="
+          } > smoke.log 2>&1
+          ./questruby-host-smoke >> smoke.log 2>&1
+          cat smoke.log
+
+      - name: Upload host smoke log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-smoke-log
+          path: smoke.log
+          if-no-files-found: ignore

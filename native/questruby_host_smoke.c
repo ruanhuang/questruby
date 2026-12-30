@@ -16,6 +16,7 @@ extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
 extern long rb_num2long(questruby_value value);
+extern char *rb_string_value_cstr(volatile questruby_value *value);
 
 int main(int argc, char **argv) {
     ruby_sysinit(&argc, &argv);
@@ -38,7 +39,13 @@ int main(int argc, char **argv) {
         questruby_value result =
             rb_eval_string_protect(checks[i].expr, &state);
         if (state != 0) {
-            printf("FAIL: %s raised (state=%d)\n", checks[i].expr, state);
+            int err_state = 0;
+            questruby_value message = rb_eval_string_protect(
+                "$!.class.name + ': ' + $!.message", &err_state);
+            printf("FAIL: %s raised (state=%d): %s\n", checks[i].expr,
+                   state,
+                   err_state == 0 ? rb_string_value_cstr(&message)
+                                  : "(no message)");
             return 1;
         }
         long value = rb_num2long(result);
