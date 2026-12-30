@@ -205,6 +205,8 @@ jobs:
             ls -l "$DEST" | tee -a packaging.log
             "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log
             "$TOOLCHAIN/llvm-readelf" -d "$DEST/libruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log
+            echo "-- $ABI libruby static ext Init_ symbols --" | tee -a packaging.log
+            "$TOOLCHAIN/llvm-nm" "$DEST/libruby.so" 2>/dev/null | grep -E ' [Tt] Init_' | tee -a packaging.log || echo "(no Init_ symbols readable)" | tee -a packaging.log
             "$TOOLCHAIN/llvm-readelf" -d "$DEST/libruby.so" \
               | grep -q 'SONAME.*\[libruby\.so\]'
             "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" \
