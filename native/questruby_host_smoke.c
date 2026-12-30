@@ -14,12 +14,8 @@ typedef uintptr_t questruby_value;
 extern void ruby_sysinit(int *argc, char ***argv);
 extern void ruby_init_stack(volatile questruby_value *addr);
 extern void ruby_init(void);
-extern void ruby_init_loadpath(void);
-extern void ruby_script(const char *name);
 extern void *ruby_options(int argc, char **argv);
 extern int ruby_executable_node(void *node, int *status);
-extern questruby_value rb_gc_disable(void);
-extern questruby_value rb_gc_enable(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
 extern questruby_value rb_errinfo(void);
 extern questruby_value rb_inspect(questruby_value value);
@@ -27,7 +23,7 @@ extern long rb_num2long(questruby_value value);
 extern char *rb_string_value_cstr(volatile questruby_value *value);
 
 int main(int argc, char **argv) {
-    /* Line-buffered so a crash cannot swallow probe output when
+    /* Line-buffered so a crash cannot swallow output when
      * stdout is redirected to smoke.log (run 52674015460 log was
      * empty past the header). */
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -92,42 +88,6 @@ int main(int argc, char **argv) {
         if (!executable) {
             printf("FAIL: ruby_options asked for immediate exit\n");
             return 1;
-        }
-    }
-
-    /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
-     * naming a garbled Symbol even after ruby_init_stack, while the
-     * installed ruby passes. Print Marshal's method tables and try
-     * send/visibility probes so the next CI log shows the real state
-     * instead of another guessed fix. Probes never fail the run. */
-    static const char *probes[] = {
-        "Marshal.methods(false).sort.inspect",
-        "Marshal.private_methods(false).sort.inspect",
-        "Marshal.respond_to?(:dump).inspect",
-        "Marshal.singleton_methods(false).sort.inspect",
-        "Marshal.send(:dump, [1, 2, 3]).bytesize.inspect",
-        ":dump.inspect",
-        "RUBY_DESCRIPTION",
-        ":load.inspect",
-        "Marshal.private_instance_methods(false).sort.inspect",
-        "defined?(RUBY_DESCRIPTION).inspect",
-        "GC.methods(false).sort.inspect",
-        "RUBY_VERSION",
-        "Marshal.respond_to?(:load).inspect",
-        "Object.constants.grep(/RUBY/).sort.inspect",
-    };
-    for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) {
-        int state = 0;
-        questruby_value result =
-            rb_eval_string_protect(probes[i], &state);
-        if (state != 0) {
-            questruby_value inspected = rb_inspect(rb_errinfo());
-            printf("probe %s raised (state=%d): %s\n", probes[i], state,
-                   rb_string_value_cstr(&inspected));
-        } else {
-            questruby_value inspected = rb_inspect(result);
-            printf("probe %s = %s\n", probes[i],
-                   rb_string_value_cstr(&inspected));
         }
     }
 
