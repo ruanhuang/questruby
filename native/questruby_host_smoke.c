@@ -34,6 +34,35 @@ int main(int argc, char **argv) {
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
 
+    /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
+     * naming a garbled Symbol even after ruby_init_stack, while the
+     * installed ruby passes. Print Marshal's method tables and try
+     * send/visibility probes so the next CI log shows the real state
+     * instead of another guessed fix. Probes never fail the run. */
+    static const char *probes[] = {
+        "Marshal.methods(false).sort.inspect",
+        "Marshal.private_methods(false).sort.inspect",
+        "Marshal.respond_to?(:dump).inspect",
+        "Marshal.singleton_methods(false).sort.inspect",
+        "Marshal.send(:dump, [1, 2, 3]).bytesize.inspect",
+        ":dump.inspect",
+        "RUBY_DESCRIPTION",
+    };
+    for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) {
+        int state = 0;
+        questruby_value result =
+            rb_eval_string_protect(probes[i], &state);
+        if (state != 0) {
+            questruby_value inspected = rb_inspect(rb_errinfo());
+            printf("probe %s raised (state=%d): %s\n", probes[i], state,
+                   rb_string_value_cstr(&inspected));
+        } else {
+            questruby_value inspected = rb_inspect(result);
+            printf("probe %s = %s\n", probes[i],
+                   rb_string_value_cstr(&inspected));
+        }
+    }
+
     /* Synthetic checks only: no game/RTP/proprietary data. Marshal is
      * core CRuby; encoding conversion covers the Shift_JIS -> UTF-8 path
      * RGSS-era text needs. zlib (an extension) is a later slice. */
