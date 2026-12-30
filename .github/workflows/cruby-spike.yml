@@ -260,9 +260,18 @@ jobs:
           timeout 600 "$SDKMANAGER" "emulator" "platform-tools" \
             "system-images;android-35;google_apis;x86_64" \
             >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
+          # Pin the AVD home explicitly: run 52720612715 created the
+          # AVD somewhere the emulator did not search ("no file
+          # questruby-test.ini in $HOME/.android/avd"), so the
+          # emulator exited immediately and adb timed out.
+          export ANDROID_AVD_HOME="$PWD/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$AVDMANAGER" create avd -n questruby-test \
             -k "system-images;android-35;google_apis;x86_64" \
             --force >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
+          ls -la "$ANDROID_AVD_HOME" >> emulator.log 2>&1
+          test -f "$ANDROID_AVD_HOME/questruby-test.ini" \
+            || { echo "AVD ini missing after create" | tee -a emulator.log; tail -n 50 emulator.log; exit 1; }
           # GitHub-hosted runners expose /dev/kvm but not always with
           # usable permissions; without KVM the x86_64 image boots
           # extremely slowly or not at all.
