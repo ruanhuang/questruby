@@ -25,7 +25,7 @@ table is a shortlist, not an approval.
 
 | Component | Role | License | Status |
 | --- | --- | --- | --- |
-| CRuby | Ruby interpreter | Ruby License or BSD-2-Clause (choose BSD-2-Clause) | Spike |
+| CRuby 3.4.13 | Ruby interpreter | Ruby License or BSD-2-Clause (choose BSD-2-Clause) | Pinned for spike, see below |
 | mruby | Ruby interpreter | MIT | Spike, likely rejected: incomplete MRI behavior |
 | Oboe | Android audio output | Apache-2.0 | Candidate |
 | stb_image / stb_truetype / stb_vorbis | Image, font, Ogg decoding | MIT or public domain | Candidate |
@@ -34,6 +34,39 @@ table is a shortlist, not an approval.
 | FreeType | Font rendering | FreeType License or GPL (choose FreeType License) | Candidate |
 | SDL | Platform layer | zlib | Candidate, only if the Android surface/input story needs it |
 | Kotlin / AndroidX | Library code | Apache-2.0 | In use |
+
+## Pinned components
+
+### CRuby 3.4.13 (Phase 1 spike, not yet linked)
+
+- Source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz
+  (official release, 18 Nov 2026; announcement at
+  https://www.ruby-lang.org/en/news/2026/11/18/ruby-3-4-13-released/)
+- Size: 22523151 bytes
+- SHA-256: `d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a`
+  (verified 2026-12-30 against the announcement; CI must re-verify this
+  hash after download and fail on mismatch)
+- Chosen license: **BSD-2-Clause** (the `BSDL` file in the tarball).
+  `COPYING` in the tarball offers redistribution under either the
+  2-clause BSDL or the Ruby License; QuestRuby chooses BSD-2-Clause.
+- Why 3.4.x, not 4.x: a mature, still-maintained line closer to the
+  Ruby 1.8/1.9 behavior RGSS scripts target, so the Phase 2 shim list
+  stays smaller; 4.1.0 was only days old at pinning time. Revisit only
+  on spike evidence.
+- `LEGAL` in the tarball lists per-file exceptions, all permissive or
+  covered by an exception; the ones to keep in mind:
+  - `parse.c` / `parse.h`: Bison-generated, GPL with the Bison exception
+    permitting redistribution under the Ruby license terms.
+  - `tool/config.guess` / `tool/config.sub`: GPLv3+ with the Autoconf
+    exception; build-time only, never linked or shipped in the library.
+  - `win32/win32.c`, `include/ruby/win32.h`: Artistic License or GPL;
+    not built on Android.
+  - The rest are BSD-style, MIT, CC0, zlib-style, or public domain
+    (Onigmo, ccan, enc/trans data, digest, psych, rubygems, bundler).
+- Before the interpreter is first linked: preserve the CRuby copyright
+  and BSD-2-Clause text in `NOTICE` (binary redistribution condition),
+  and do not ship build-time-only files (`tool/config.*`, test/spec
+  trees) in the AAR.
 
 ## Assets
 
