@@ -17,6 +17,7 @@ extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern void ruby_script(const char *name);
 extern questruby_value rb_gc_disable(void);
+extern questruby_value rb_gc_enable(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
 extern questruby_value rb_errinfo(void);
 extern questruby_value rb_inspect(questruby_value value);
@@ -31,6 +32,12 @@ int main(int argc, char **argv) {
      * NoMethodError naming a garbled Symbol object). */
     volatile questruby_value stack_anchor = 0;
     ruby_init_stack(&stack_anchor);
+    /* Diagnostic (2026-12-30): early probe in run 52671922509 showed
+     * Marshal.methods(false)=[:dump] already right after ruby_init, so
+     * entries are lost during init itself. rb_gc_disable() only sets a
+     * flag, so set it before ruby_init; re-enable after ruby_script so
+     * the checks below still run with GC on (GC.start included). */
+    rb_gc_disable();
     ruby_init();
     /* Diagnostic (2026-12-30): GC-disable after ruby_script did NOT
      * restore Marshal.load/RUBY_DESCRIPTION (run 52669762905), so the
@@ -47,9 +54,9 @@ int main(int argc, char **argv) {
         printf("early probe after ruby_init state=%d: %s\n", state,
                rb_string_value_cstr(&inspected));
     }
-    rb_gc_disable();
     ruby_init_loadpath();
     ruby_script("questruby-host-smoke");
+    rb_gc_enable();
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
      * naming a garbled Symbol even after ruby_init_stack, while the
@@ -88,6 +95,7 @@ int main(int argc, char **argv) {
      * RGSS-era text needs. zlib (an extension) is a later slice. */
     static const struct { const char *expr; long expected; } checks[] = {
         {"40 + 2", 42},
+        {"GC.start; 7", 7},
         {"a = Marshal.load(Marshal.dump([1, 2, 3])); a[0] + a[1] + a[2]", 6},
         {"Marshal.load(Marshal.dump({'k' => 'v'}))['k'].length", 1},
         {"'abc'.encode('UTF-8').bytesize", 3},
