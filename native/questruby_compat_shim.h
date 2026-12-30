@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -20,10 +20,11 @@
  * Encoding.default_external ('u' UTF-8, 's' Shift_JIS, 'e' EUC-JP,
  * 'n' ASCII-8BIT; other values leave it unchanged), via trace_var
  * since modern CRuby treats $KCODE as a plain global.
- * Color/Tone/Rect: smallest RGSS data-class skeletons
+ * Color/Tone/Rect/Table: smallest RGSS data-class skeletons
  * (initialize/set; Color red/green/blue/alpha clamped to 0..255;
  * Tone red/green/blue clamped to -255..255, gray to 0..255; Rect
  * integer x/y/width/height, empty? when width or height <= 0;
+ * Table 1-3 dimensions, []/[]=, resize preserving overlap;
  * equality). Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -110,7 +111,41 @@ static const char questruby_compat_shim[] =
     "    other.is_a?(Rect) && x == other.x && y == other.y &&\n"
     "      width == other.width && height == other.height\n"
     "  end\n"
+    "end\n"
+    "class Table\n"
+    "  attr_reader :xsize, :ysize, :zsize\n"
+    "  def initialize(xsize, ysize = 1, zsize = 1)\n"
+    "    @xsize = [xsize.to_i, 0].max\n"
+    "    @ysize = [ysize.to_i, 0].max\n"
+    "    @zsize = [zsize.to_i, 0].max\n"
+    "    @data = Array.new(@xsize * @ysize * @zsize, 0)\n"
+    "  end\n"
+    "  def resize(xsize, ysize = 1, zsize = 1)\n"
+    "    old = [@xsize, @ysize, @zsize, @data]\n"
+    "    initialize(xsize, ysize, zsize)\n"
+    "    [@zsize, old[2]].min.times do |z|\n"
+    "      [@ysize, old[1]].min.times do |y|\n"
+    "        [@xsize, old[0]].min.times do |x|\n"
+    "          @data[x + @xsize * (y + @ysize * z)] =\n"
+    "            old[3][x + old[0] * (y + old[1] * z)]\n"
+    "        end\n"
+    "      end\n"
+    "    end\n"
+    "    self\n"
+    "  end\n"
+    "  def [](x, y = 0, z = 0)\n"
+    "    return nil unless x >= 0 && x < @xsize && y >= 0 &&\n"
+    "      y < @ysize && z >= 0 && z < @zsize\n"
+    "    @data[x + @xsize * (y + @ysize * z)]\n"
+    "  end\n"
+    "  def []=(x, *args)\n"
+    "    value = args.pop; y = args[0] || 0; z = args[1] || 0\n"
+    "    return value unless x >= 0 && x < @xsize && y >= 0 &&\n"
+    "      y < @ysize && z >= 0 && z < @zsize\n"
+    "    @data[x + @xsize * (y + @ysize * z)] = value.to_i\n"
+    "  end\n"
     "end\n";
+
 
 
 #endif

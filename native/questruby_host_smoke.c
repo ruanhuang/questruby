@@ -135,6 +135,12 @@ int main(int argc, char **argv) {
         {"r = Rect.new; r.empty? && r == Rect.new(0, 0, 0, 0) ? 1 : 0", 1},
         {"r = Rect.new(1, 2, 3, 4); r.set(-5, 6, 0, 7); "
          "r.empty? && r == Rect.new(-5, 6, 0, 7) ? 1 : 0", 1},
+        {"t = Table.new(2, 3); t[1, 2] = 7; "
+         "t.xsize == 2 && t.ysize == 3 && t.zsize == 1 && "
+         "t[1, 2] == 7 && t[0, 0] == 0 ? 1 : 0", 1},
+        {"t = Table.new(2, 2, 2); t[1, 1, 1] = 9; t.resize(3, 2, 2); "
+         "t.xsize == 3 && t[1, 1, 1] == 9 && t[2, 0, 0] == 0 ? 1 : 0", 1},
+        {"t = Table.new(4); t[3] = 5; t[3] == 5 && t[9].nil? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
