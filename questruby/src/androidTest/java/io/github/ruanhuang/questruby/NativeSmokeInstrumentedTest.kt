@@ -373,6 +373,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "sy = RPG::System.new; sy.words.gold = 'G'; sy.test_battlers << RPG::System::TestBattler.new; sy.magic_number == 0 && sy.party_members == [1] && sy.elements == [nil, ''] && sy.switches == [nil, ''] && sy.variables == [nil, ''] && sy.windowskin_name == '' && sy.title_name == '' && sy.gameover_name == '' && sy.battle_transition == '' && sy.title_bgm.volume == 100 && sy.battle_bgm.volume == 100 && sy.battle_end_me.volume == 100 && sy.gameover_me.volume == 100 && sy.cursor_se.volume == 80 && sy.decision_se.volume == 80 && sy.enemy_collapse_se.volume == 80 && sy.words.gold == 'G' && sy.words.hp == '' && sy.words.equip == '' && sy.test_battlers.size == 1 && sy.test_battlers[0].actor_id == 1 && sy.test_battlers[0].level == 1 && sy.test_battlers[0].weapon_id == 0 && sy.test_battlers[0].armor4_id == 0 && sy.test_troop_id == 1 && sy.start_map_id == 1 && sy.start_x == 0 && sy.start_y == 0 && sy.battleback_name == '' && sy.battler_name == '' && sy.battler_hue == 0 && sy.edit_map_id == 1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
