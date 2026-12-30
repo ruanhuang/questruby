@@ -176,16 +176,40 @@ jobs:
           # is how the next session reads SONAME/NEEDED + listings.
           : > packaging.log
           TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          # CRuby builds libruby with SONAME libruby.so.3.4, so
+          # libquestruby.so records DT_NEEDED libruby.so.3.4 while the
+          # packaged filename is libruby.so; Android's linker resolves
+          # DT_NEEDED by filename and would not find it. Patch both
+          # staged copies to the packaged name (evidence: packaging-log
+          # artifact of run 52700261130).
+          command -v patchelf >/dev/null || {
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq patchelf
+          }
+          patchelf --version | tee -a packaging.log
           for ABI in arm64-v8a x86_64; do
             DEST="questruby/src/main/jniLibs/$ABI"
             mkdir -p "$DEST"
             cp "libquestruby-smoke-$ABI.so" "$DEST/libquestruby.so"
             LIBRUBY="$(ls build-"$ABI"/libruby.so* | head -n 1)"
-            cp "$LIBRUBY" "$DEST/$(basename "$LIBRUBY")"
-            echo "== $ABI staged libruby=$(basename "$LIBRUBY") ==" | tee -a packaging.log
+            cp "$LIBRUBY" "$DEST/libruby.so"
+            chmod u+w "$DEST/libquestruby.so" "$DEST/libruby.so"
+            patchelf --set-soname libruby.so "$DEST/libruby.so"
+            patchelf --replace-needed libruby.so.3.4 libruby.so \
+              "$DEST/libquestruby.so"
+            echo "== $ABI staged libruby.so (patched) ==" | tee -a packaging.log
             ls -l "$DEST" | tee -a packaging.log
-            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log || true
-            "$TOOLCHAIN/llvm-readelf" -d "$DEST/$(basename "$LIBRUBY")" | grep -E 'NEEDED|SONAME' | tee -a packaging.log || true
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libruby.so" \
+              | grep -q 'SONAME.*\[libruby\.so\]'
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" \
+              | grep -q 'NEEDED.*\[libruby\.so\]'
+            if "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" \
+                "$DEST/libruby.so" | grep -q 'libruby\.so\.3\.4'; then
+              echo "stale libruby.so.3.4 reference for $ABI" | tee -a packaging.log
+              exit 1
+            fi
           done
           ./gradlew :questruby:assembleRelease :sample:assembleDebug --stacktrace
           AAR="$(ls questruby/build/outputs/aar/*.aar | head -n 1)"
@@ -197,12 +221,11 @@ jobs:
           unzip -l "$AAR" | grep -q 'jni/x86_64/libquestruby.so'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libquestruby.so'
           unzip -l "$APK" | grep -q 'lib/x86_64/libquestruby.so'
-          # libruby must survive packaging for both ABIs (any filename;
-          # a versioned name Android cannot load is fixed next slice).
-          unzip -l "$AAR" | grep -q 'jni/arm64-v8a/libruby'
-          unzip -l "$AAR" | grep -q 'jni/x86_64/libruby'
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libruby'
-          unzip -l "$APK" | grep -q 'lib/x86_64/libruby'
+          # libruby.so (patched SONAME) must survive packaging.
+          unzip -l "$AAR" | grep -q 'jni/arm64-v8a/libruby.so$'
+          unzip -l "$AAR" | grep -q 'jni/x86_64/libruby.so$'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libruby.so$'
+          unzip -l "$APK" | grep -q 'lib/x86_64/libruby.so$'
           echo "packaging asserts passed" | tee -a packaging.log
 
       - name: Upload packaging log
