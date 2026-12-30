@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -37,7 +37,8 @@
  * increments frame_count, freeze/transition/fade/wait no-ops;
  * Input direction constants, press?/trigger?/repeat? false and
  * dir4/dir8 zero until a host input source is wired; no
- * rendering or input claimed).
+ * rendering or input claimed; Audio bgm/bgs/me/se play/stop/fade
+ * state only, no playback or file access claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -332,6 +333,29 @@ static const char questruby_compat_shim[] =
     "    def repeat?(key); false; end\n"
     "    def dir4; 0; end\n"
     "    def dir8; 0; end\n"
+    "  end\n"
+    "end\n"
+    "module Audio\n"
+    "  @state = {}\n"
+    "  class << self\n"
+    "    def clamp(v, lo, hi); [[v.to_i, lo].max, hi].min; end\n"
+    "    def play(kind, filename, volume, pitch)\n"
+    "      @state[kind] = [filename.to_s, clamp(volume, 0, 100), clamp(pitch, 50, 150)]; nil\n"
+    "    end\n"
+    "    def bgm_play(f, v = 100, p = 100); play(:bgm, f, v, p); end\n"
+    "    def bgs_play(f, v = 100, p = 100); play(:bgs, f, v, p); end\n"
+    "    def me_play(f, v = 100, p = 100); play(:me, f, v, p); end\n"
+    "    def se_play(f, v = 100, p = 100); play(:se, f, v, p); end\n"
+    "    def bgm_stop; @state.delete(:bgm); nil; end\n"
+    "    def bgs_stop; @state.delete(:bgs); nil; end\n"
+    "    def me_stop; @state.delete(:me); nil; end\n"
+    "    def se_stop; @state.delete(:se); nil; end\n"
+    "    def bgm_fade(t); bgm_stop; end\n"
+    "    def bgs_fade(t); bgs_stop; end\n"
+    "    def me_fade(t); me_stop; end\n"
+    "    def bgm_pos; 0; end\n"
+    "    def state(kind); @state[kind]; end\n"
+    "    def setup_midi; nil; end\n"
     "  end\n"
     "end\n";
 

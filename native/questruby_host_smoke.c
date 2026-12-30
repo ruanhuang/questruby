@@ -192,6 +192,10 @@ int main(int argc, char **argv) {
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
          "!Input.repeat?(Input::C) ? 1 : 0", 1},
+        {"Audio.bgm_play('synthetic', 999, 999); Audio.se_play('s'); "
+         "a = Audio.state(:bgm); Audio.bgm_stop; "
+         "a == ['synthetic', 100, 150] && Audio.state(:bgm).nil? && "
+         "Audio.state(:se) == ['s', 100, 100] && Audio.bgm_pos == 0 ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

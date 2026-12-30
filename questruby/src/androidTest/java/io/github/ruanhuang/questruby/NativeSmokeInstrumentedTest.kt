@@ -235,6 +235,14 @@ class NativeSmokeInstrumentedTest {
                     "!Input.repeat?(Input::C) ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "Audio.bgm_play('synthetic', 999, 999); Audio.se_play('s'); " +
+                    "a = Audio.state(:bgm); Audio.bgm_stop; " +
+                    "a == ['synthetic', 100, 150] && Audio.state(:bgm).nil? && " +
+                    "Audio.state(:se) == ['s', 100, 100] && Audio.bgm_pos == 0 ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
