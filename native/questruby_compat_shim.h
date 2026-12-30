@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes + load_data/save_data: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes + load_data/save_data + RPG::AudioFile/BGM/BGS/ME/SE: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -40,7 +40,10 @@
  * rendering or input claimed; Audio bgm/bgs/me/se play/stop/fade
  * state only, no playback or file access claimed; Kernel
  * load_data/save_data via Marshal over a binary file, synthetic
- * round-trip only, no game-data compatibility claimed).
+ * round-trip only, no game-data compatibility claimed; RPG
+ * AudioFile name/volume/pitch defaults with BGM/BGS/ME/SE
+ * subclasses whose play delegates to Audio state, no playback
+ * or Marshal _dump/_load format claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -358,6 +361,37 @@ static const char questruby_compat_shim[] =
     "    def bgm_pos; 0; end\n"
     "    def state(kind); @state[kind]; end\n"
     "    def setup_midi; nil; end\n"
+    "  end\n"
+    "end\n"
+    "module RPG\n"
+    "  class AudioFile\n"
+    "    attr_accessor :name, :volume, :pitch\n"
+    "    def initialize(name = '', volume = 100, pitch = 100)\n"
+    "      @name = name.to_s; @volume = volume.to_i; @pitch = pitch.to_i\n"
+    "    end\n"
+    "    def ==(other)\n"
+    "      other.is_a?(AudioFile) && name == other.name &&\n"
+    "        volume == other.volume && pitch == other.pitch\n"
+    "    end\n"
+    "  end\n"
+    "  class BGM < AudioFile\n"
+    "    def play; Audio.bgm_play(name, volume, pitch); end\n"
+    "    def self.stop; Audio.bgm_stop; end\n"
+    "    def self.fade(time); Audio.bgm_fade(time); end\n"
+    "  end\n"
+    "  class BGS < AudioFile\n"
+    "    def play; Audio.bgs_play(name, volume, pitch); end\n"
+    "    def self.stop; Audio.bgs_stop; end\n"
+    "    def self.fade(time); Audio.bgs_fade(time); end\n"
+    "  end\n"
+    "  class ME < AudioFile\n"
+    "    def play; Audio.me_play(name, volume, pitch); end\n"
+    "    def self.stop; Audio.me_stop; end\n"
+    "    def self.fade(time); Audio.me_fade(time); end\n"
+    "  end\n"
+    "  class SE < AudioFile\n"
+    "    def play; Audio.se_play(name, volume, pitch); end\n"
+    "    def self.stop; Audio.se_stop; end\n"
     "  end\n"
     "end\n"
     "module Kernel\n"

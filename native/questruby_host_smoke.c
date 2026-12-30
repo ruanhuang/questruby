@@ -198,6 +198,12 @@ int main(int argc, char **argv) {
          "Audio.state(:se) == ['s', 100, 100] && Audio.bgm_pos == 0 ? 1 : 0", 1},
         {"save_data([1, 'x', {:a => true}], 'questruby_synthetic.rxdata'); "
          "d = load_data('questruby_synthetic.rxdata'); File.delete('questruby_synthetic.rxdata'); d == [1, 'x', {:a => true}] && !File.exist?('questruby_synthetic.rxdata') ? 1 : 0", 1},
+        {"f = RPG::AudioFile.new; b = RPG::BGM.new('synthetic', 80, 90); "
+         "b.play; s = Audio.state(:bgm); RPG::BGM.stop; "
+         "f.name == '' && f.volume == 100 && f.pitch == 100 && "
+         "b.is_a?(RPG::AudioFile) && b == RPG::BGM.new('synthetic', 80, 90) && "
+         "s == ['synthetic', 80, 90] && Audio.state(:bgm).nil? && "
+         "RPG::SE.new('x').pitch == 100 ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

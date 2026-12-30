@@ -253,6 +253,16 @@ class NativeSmokeInstrumentedTest {
                     "d == [1, 'x', {:a => true}] && !File.exist?('$savePath') ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "f = RPG::AudioFile.new; b = RPG::BGM.new('synthetic', 80, 90); " +
+                    "b.play; s = Audio.state(:bgm); RPG::BGM.stop; " +
+                    "f.name == '' && f.volume == 100 && f.pitch == 100 && " +
+                    "b.is_a?(RPG::AudioFile) && b == RPG::BGM.new('synthetic', 80, 90) && " +
+                    "s == ['synthetic', 80, 90] && Audio.state(:bgm).nil? && " +
+                    "RPG::SE.new('x').pitch == 100 ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
