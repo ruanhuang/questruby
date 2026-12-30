@@ -141,6 +141,14 @@ int main(int argc, char **argv) {
         {"t = Table.new(2, 2, 2); t[1, 1, 1] = 9; t.resize(3, 2, 2); "
          "t.xsize == 3 && t[1, 1, 1] == 9 && t[2, 0, 0] == 0 ? 1 : 0", 1},
         {"t = Table.new(4); t[3] = 5; t[3] == 5 && t[9].nil? ? 1 : 0", 1},
+        {"b = Bitmap.new(2, 2); b.width == 2 && b.height == 2 && "
+         "b.rect == Rect.new(0, 0, 2, 2) && "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
+        {"b = Bitmap.new(2, 2); "
+         "b.set_pixel(1, 1, Color.new(10, 20, 30, 40)); "
+         "b.get_pixel(1, 1) == Color.new(10, 20, 30, 40) && "
+         "b.get_pixel(9, 9) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
+        {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

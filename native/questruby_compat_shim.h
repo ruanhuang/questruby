@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -25,7 +25,8 @@
  * Tone red/green/blue clamped to -255..255, gray to 0..255; Rect
  * integer x/y/width/height, empty? when width or height <= 0;
  * Table 1-3 dimensions, []/[]=, resize preserving overlap;
- * equality). Marshal
+ * equality; Bitmap CPU pixel buffer, get/set_pixel, dispose).
+ * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
  * within this runtime. */
@@ -144,7 +145,34 @@ static const char questruby_compat_shim[] =
     "      y < @ysize && z >= 0 && z < @zsize\n"
     "    @data[x + @xsize * (y + @ysize * z)] = value.to_i\n"
     "  end\n"
+    "end\n"
+    "class Bitmap\n"
+    "  attr_reader :width, :height\n"
+    "  def initialize(width, height)\n"
+    "    @width = [width.to_i, 1].max; @height = [height.to_i, 1].max\n"
+    "    @pixels = Array.new(@width * @height) { Color.new(0, 0, 0, 0) }\n"
+    "    @disposed = false\n"
+    "  end\n"
+    "  def rect; Rect.new(0, 0, @width, @height); end\n"
+    "  def disposed?; @disposed; end\n"
+    "  def dispose; @disposed = true; @pixels = []; nil; end\n"
+    "  def clear\n"
+    "    @pixels = Array.new(@width * @height) { Color.new(0, 0, 0, 0) }\n"
+    "    self\n"
+    "  end\n"
+    "  def get_pixel(x, y)\n"
+    "    return Color.new(0, 0, 0, 0) if @disposed || x < 0 || y < 0 ||\n"
+    "      x >= @width || y >= @height\n"
+    "    c = @pixels[x + @width * y]\n"
+    "    Color.new(c.red, c.green, c.blue, c.alpha)\n"
+    "  end\n"
+    "  def set_pixel(x, y, color)\n"
+    "    return if @disposed || x < 0 || y < 0 || x >= @width || y >= @height\n"
+    "    @pixels[x + @width * y] =\n"
+    "      Color.new(color.red, color.green, color.blue, color.alpha)\n"
+    "  end\n"
     "end\n";
+
 
 
 
