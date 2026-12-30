@@ -215,6 +215,7 @@ int main(int argc, char **argv) {
         {"c = RPG::Event::Page::Condition.new; c.switch1_valid = true; c.self_switch_ch = 'B'; c.switch1_valid && !c.switch2_valid && !c.variable_valid && !c.self_switch_valid && c.switch1_id == 1 && c.switch2_id == 1 && c.variable_id == 1 && c.variable_value == 0 && c.self_switch_ch == 'B' ? 1 : 0", 1},
         {"p = RPG::Event::Page.new; p.trigger = 1; p.condition.is_a?(RPG::Event::Page::Condition) && p.graphic.is_a?(RPG::Event::Page::Graphic) && p.move_type == 0 && p.move_speed == 3 && p.move_frequency == 3 && p.move_route.is_a?(RPG::MoveRoute) && p.walk_anime && !p.step_anime && !p.direction_fix && !p.through && !p.always_on_top && p.trigger == 1 && p.list.size == 1 && p.list[0].is_a?(RPG::EventCommand) ? 1 : 0", 1},
         {"g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0", 1},
+        {"e = RPG::Event.new(3, 4); e.name = 'synthetic'; e.id == 0 && e.name == 'synthetic' && e.x == 3 && e.y == 4 && e.pages.size == 1 && e.pages[0].is_a?(RPG::Event::Page) && RPG::Event.new.x == 0 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {

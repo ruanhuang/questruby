@@ -308,6 +308,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "e = RPG::Event.new(3, 4); e.name = 'synthetic'; e.id == 0 && e.name == 'synthetic' && e.x == 3 && e.y == 4 && e.pages.size == 1 && e.pages[0].is_a?(RPG::Event::Page) && RPG::Event.new.x == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
