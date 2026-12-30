@@ -1,4 +1,4 @@
-/* QuestRuby Phase 1 spike, step 3 slice B (host-side equivalent).
+/* QuestRuby Phase 1 spike, step 3 slice B + step 4 slice A (host-side).
  *
  * Runs the same CRuby start/eval sequence as the JNI smoke module on the
  * CI host, proving the pinned interpreter actually executes a synthetic
@@ -22,18 +22,33 @@ int main(int argc, char **argv) {
     ruby_init();
     ruby_init_loadpath();
 
-    int state = 0;
-    questruby_value result = rb_eval_string_protect("40 + 2", &state);
-    if (state != 0) {
-        printf("FAIL: Ruby exception state=%d\n", state);
-        return 1;
+    /* Synthetic checks only: no game/RTP/proprietary data. Marshal is
+     * core CRuby; encoding conversion covers the Shift_JIS -> UTF-8 path
+     * RGSS-era text needs. zlib (an extension) is a later slice. */
+    static const struct { const char *expr; long expected; } checks[] = {
+        {"40 + 2", 42},
+        {"Marshal.load(Marshal.dump([1, 2, 3])).sum", 6},
+        {"Marshal.load(Marshal.dump({'k' => 'v'}))['k'].length", 1},
+        {"'abc'.encode('UTF-8').bytesize", 3},
+        {"\"\\x82\\xa0\".dup.force_encoding('Shift_JIS')"
+         ".encode('UTF-8').length", 1},
+    };
+    for (size_t i = 0; i < sizeof(checks) / sizeof(checks[0]); i++) {
+        int state = 0;
+        questruby_value result =
+            rb_eval_string_protect(checks[i].expr, &state);
+        if (state != 0) {
+            printf("FAIL: %s raised (state=%d)\n", checks[i].expr, state);
+            return 1;
+        }
+        long value = rb_num2long(result);
+        printf("evalLong(%s) = %ld (expected %ld)\n",
+               checks[i].expr, value, checks[i].expected);
+        if (value != checks[i].expected) {
+            printf("FAIL: expected %ld\n", checks[i].expected);
+            return 1;
+        }
     }
-    long value = rb_num2long(result);
-    printf("evalLong(\"40 + 2\") = %ld\n", value);
-    if (value != 42) {
-        printf("FAIL: expected 42\n");
-        return 1;
-    }
-    printf("PASS: host CRuby smoke\n");
+    printf("PASS: host CRuby smoke (eval + Marshal + encoding)\n");
     return 0;
 }
