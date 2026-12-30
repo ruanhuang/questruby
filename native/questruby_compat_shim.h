@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A+B+C: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -16,8 +16,10 @@
  * expected to run the interpreter with the game dir as cwd, or
  * chdir there before loading scripts) restores 1.8 require
  * semantics. Host chdir-to-game-dir wiring is a later slice.
- * Mapping later $KCODE assignments onto encoding behavior is a
- * later slice (docs/ARCHITECTURE.md Phase 2 shim list). */
+ * Slice D: later $KCODE assignments map onto
+ * Encoding.default_external ('u' UTF-8, 's' Shift_JIS, 'e' EUC-JP,
+ * 'n' ASCII-8BIT; other values leave it unchanged), via trace_var
+ * since modern CRuby treats $KCODE as a plain global. */
 #ifndef QUESTRUBY_COMPAT_SHIM_H
 #define QUESTRUBY_COMPAT_SHIM_H
 
@@ -32,6 +34,14 @@ static const char questruby_compat_shim[] =
     "end\n"
     "$KCODE = 'u' unless defined?($KCODE) && $KCODE\n"
     "Encoding.default_external = Encoding::UTF_8\n"
-    "$LOAD_PATH << '.' unless $LOAD_PATH.include?('.')\n";
+    "$LOAD_PATH << '.' unless $LOAD_PATH.include?('.')\n"
+    "trace_var(:$KCODE) do |v|\n"
+    "  case v.to_s[0]&.downcase\n"
+    "  when 'u' then Encoding.default_external = Encoding::UTF_8\n"
+    "  when 's' then Encoding.default_external = Encoding::Shift_JIS\n"
+    "  when 'e' then Encoding.default_external = Encoding::EUC_JP\n"
+    "  when 'n' then Encoding.default_external = Encoding::ASCII_8BIT\n"
+    "  end\n"
+    "end\n";
 
 #endif

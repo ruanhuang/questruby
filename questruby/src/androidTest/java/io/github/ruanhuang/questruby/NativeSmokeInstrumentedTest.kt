@@ -46,6 +46,16 @@ class NativeSmokeInstrumentedTest {
             assertEval(engine, "\$KCODE == 'u' ? 1 : 0", 1L)
             assertEval(engine, "Encoding.default_external == Encoding::UTF_8 ? 1 : 0", 1L)
             assertEval(engine, "\$LOAD_PATH.include?('.') ? 1 : 0", 1L)
+            assertEval(
+                engine,
+                "\$KCODE = 's'; Encoding.default_external == Encoding::Shift_JIS ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "\$KCODE = 'u'; Encoding.default_external == Encoding::UTF_8 ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
