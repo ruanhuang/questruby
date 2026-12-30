@@ -42,28 +42,16 @@ int main(int argc, char **argv) {
      * no host-smoke output at all, consistent with touching GC state
      * before it exists. The double-libruby link (build-host vs
      * host-prefix) is fixed in cruby-spike.yml instead. */
-    ruby_init();
-    /* Diagnostic (2026-12-30): GC-disable after ruby_script did NOT
-     * restore Marshal.load/RUBY_DESCRIPTION (run 52669762905), so the
-     * loss happens during init itself. Probe Marshal immediately
-     * after ruby_init, disable GC at the earliest possible point,
-     * then probe again after loadpath/script: this pinpoints whether
-     * ruby_init or ruby_init_loadpath loses the entries. */
-    {
-        int state = 0;
-        questruby_value r = rb_eval_string_protect(
-            "Marshal.methods(false).sort.inspect", &state);
-        questruby_value inspected =
-            rb_inspect(state != 0 ? rb_errinfo() : r);
-        printf("early probe after ruby_init state=%d: %s\n", state,
-               rb_string_value_cstr(&inspected));
-    }
     /* Canonical options sequence (2026-12-30): ruby_init alone loses
      * Marshal.load/GC.start/RUBY_DESCRIPTION during init (runs
      * 52671922509, 52675949026) and single-libruby was not the cause.
      * ruby_options/ruby_process_options is the sequence the ruby
-     * binary itself uses after ruby_init; it also sets loadpath and
-     * script name, replacing ruby_init_loadpath/ruby_script here. */
+     * binary itself uses; it calls ruby_init internally, so calling
+     * ruby_init first double-initializes: run 52678139156 warned
+     * "already initialized constant RUBY_DESCRIPTION" then segfaulted
+     * in ruby_process_options -> rb_call_builtin_inits. It also sets
+     * loadpath and script name, replacing
+     * ruby_init_loadpath/ruby_script here. */
     {
         char *options_argv[] = {(char *)"questruby-host-smoke",
                                 (char *)"-e", (char *)"", NULL};
