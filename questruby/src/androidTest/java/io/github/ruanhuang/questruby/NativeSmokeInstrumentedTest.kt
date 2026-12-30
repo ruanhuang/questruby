@@ -271,6 +271,11 @@ class NativeSmokeInstrumentedTest {
                     "t.tileset.nil? && !t.disposed? && (t.dispose; t.disposed?) ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

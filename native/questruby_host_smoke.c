@@ -208,6 +208,7 @@ int main(int argc, char **argv) {
          "t.visible && t.oy == 0 && t.autotiles.size == 7 && "
          "t.map_data.xsize == 2 && t.map_data.ysize == 3 && "
          "t.tileset.nil? && !t.disposed? && (t.dispose; t.disposed?) ? 1 : 0", 1},
+        {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {
         int shim_state = 0;

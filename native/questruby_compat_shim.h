@@ -407,6 +407,8 @@ static const char questruby_compat_shim[] =
     "  def disposed?; @disposed; end\n"
     "  def update; nil; end\n"
     "end\n"
+    "class RGSSError < StandardError; end\n"
+    "class RGSSReset < StandardError; end\n"
     "module Kernel\n"
     "  def load_data(filename)\n"
     "    File.open(filename.to_s, 'rb') { |f| Marshal.load(f) }\n"
