@@ -349,6 +349,10 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "a = RPG::Armor.new; a.name = 'synthetic'; a.kind = 2; a.id == 0 && a.name == 'synthetic' && a.icon_name == '' && a.description == '' && a.kind == 2 && a.auto_state_id == 0 && a.price == 0 && a.pdef == 0 && a.mdef == 0 && a.eva == 0 && a.str_plus == 0 && a.dex_plus == 0 && a.agi_plus == 0 && a.int_plus == 0 && a.guard_element_set == [] && a.plus_state_set == [] && a.minus_state_set == [] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "e = RPG::Enemy.new; e.name = 'synthetic'; e.actions << RPG::Enemy::Action.new; e.id == 0 && e.name == 'synthetic' && e.battler_name == '' && e.battler_hue == 0 && e.maxhp == 0 && e.maxsp == 0 && e.str == 0 && e.dex == 0 && e.agi == 0 && e.int == 0 && e.atk == 0 && e.pdef == 0 && e.mdef == 0 && e.eva == 0 && e.animation1_id == 0 && e.animation2_id == 0 && e.element_ranks.is_a?(Table) && e.element_ranks.xsize == 1 && e.state_ranks.is_a?(Table) && e.state_ranks.xsize == 1 && e.actions.size == 1 && e.actions[0].kind == 0 && e.actions[0].basic == 0 && e.actions[0].skill_id == 1 && e.actions[0].condition_turn_a == 0 && e.actions[0].condition_turn_b == 1 && e.actions[0].condition_hp == 100 && e.actions[0].condition_level == 1 && e.actions[0].condition_switch_id == 0 && e.actions[0].rating == 5 && e.exp == 0 && e.gold == 0 && e.item_id == 0 && e.weapon_id == 0 && e.armor_id == 0 && e.treasure_prob == 0 ? 1 : 0",
                 1L,
             )
