@@ -242,6 +242,63 @@ jobs:
           path: packaging.log
           if-no-files-found: ignore
 
+      # Emulator slice (d2b): run the instrumented eval test on an
+      # x86_64 emulator. The Package step above staged libquestruby.so
+      # + libruby.so into questruby/src/main/jniLibs/<abi>/, so the
+      # connected test APK picks up the x86_64 pair. The emulator and
+      # system image are CI test runtime only, never shipped.
+      # Diagnostics go to emulator.log (uploaded always) because the
+      # API log endpoint returns empty for this workflow.
+      - name: Run instrumented eval test on x86_64 emulator
+        run: |
+          set -uo pipefail
+          : > emulator.log
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "emulator" "platform-tools" \
+            "system-images;android-35;google_apis;x86_64" \
+            >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
+          echo no | "$AVDMANAGER" create avd -n questruby-test \
+            -k "system-images;android-35;google_apis;x86_64" \
+            --force >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
+          "$ANDROID_HOME/emulator/emulator" -avd questruby-test \
+            -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+            -no-snapshot -wipe-data >> emulator.log 2>&1 &
+          EMU_PID=$!
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" wait-for-device
+          for i in $(seq 1 60); do
+            BOOT="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+            echo "boot poll $i: sys.boot_completed=$BOOT" >> emulator.log
+            [ "$BOOT" = "1" ] && break
+            sleep 10
+          done
+          if [ "$BOOT" != "1" ]; then
+            echo "emulator did not finish booting" | tee -a emulator.log
+            tail -n 50 emulator.log
+            kill $EMU_PID || true
+            exit 1
+          fi
+          set +e
+          ./gradlew :questruby:connectedDebugAndroidTest --stacktrace \
+            >> emulator.log 2>&1
+          TEST_CODE=$?
+          set -e
+          echo "connectedDebugAndroidTest exit=$TEST_CODE" >> emulator.log
+          tail -n 80 emulator.log
+          "$ADB" emu kill || true
+          kill $EMU_PID 2>/dev/null || true
+          exit $TEST_CODE
+
+      - name: Upload emulator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-log
+          path: emulator.log
+          if-no-files-found: ignore
+
       - name: Run host CRuby smoke (step 3 slice B, host-side equivalent)
         run: |
           set -euo pipefail
