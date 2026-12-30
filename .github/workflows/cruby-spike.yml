@@ -163,10 +163,15 @@ jobs:
           mkdir build-host
           cd build-host
           ../ruby-src/configure \
+            --prefix="$(pwd)/../host-prefix" \
             --enable-shared \
             --disable-install-doc \
             --without-gmp
           make -j"$(nproc)"
+          # Install so ruby_init_loadpath finds encoding/transcoding
+          # extensions (e.g. Shift_JIS) the host smoke exercises; a
+          # build tree alone is not on the load path.
+          make install
           cd ..
           LIBRUBY="$(ls build-host/libruby.so* | head -n 1)"
           echo "host libruby=$LIBRUBY"
