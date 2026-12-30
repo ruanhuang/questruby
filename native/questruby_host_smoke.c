@@ -173,6 +173,12 @@ int main(int argc, char **argv) {
          "p.bitmap = Bitmap.new(4, 3); p.opacity = -5; p.ox = 7; "
          "p.dispose; p.bitmap.width == 4 && p.opacity == 0 && "
          "p.ox == 7 && p.disposed? ? 1 : 0", 1},
+        {"w = Window.new; w.visible && w.active && w.opacity == 255 && "
+         "w.openness == 255 && w.open? && w.contents.nil? ? 1 : 0", 1},
+        {"w = Window.new(1, 2, 100, 50); w.contents = Bitmap.new(68, 18); "
+         "w.opacity = 999; w.openness = 0; w.move(3, 4, 120, 60); "
+         "w.dispose; w.x == 3 && w.width == 120 && w.opacity == 255 && "
+         "w.close? && w.contents.width == 68 && w.disposed? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;

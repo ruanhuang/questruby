@@ -196,6 +196,20 @@ class NativeSmokeInstrumentedTest {
                     "p.ox == 7 && p.disposed? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "w = Window.new; w.visible && w.active && w.opacity == 255 && " +
+                    "w.openness == 255 && w.open? && w.contents.nil? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "w = Window.new(1, 2, 100, 50); w.contents = Bitmap.new(68, 18); " +
+                    "w.opacity = 999; w.openness = 0; w.move(3, 4, 120, 60); " +
+                    "w.dispose; w.x == 3 && w.width == 120 && w.opacity == 255 && " +
+                    "w.close? && w.contents.width == 68 && w.disposed? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

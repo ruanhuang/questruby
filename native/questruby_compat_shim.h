@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -30,7 +30,10 @@
  * rendering or font-file loading claimed; Viewport rect/visible/
  * z/ox/oy/color/tone state; Sprite viewport/bitmap/src_rect/
  * position/zoom/angle/opacity/blend state; Plane viewport/bitmap/
- * z/ox/oy/zoom/opacity/blend/color/tone state, no rendering claimed).
+ * z/ox/oy/zoom/opacity/blend/color/tone state; Window x/y/width/
+ * height/z/ox/oy/opacity/back_opacity/contents_opacity/openness/
+ * active/visible/cursor_rect/windowskin/contents state, no
+ * rendering claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -258,7 +261,42 @@ static const char questruby_compat_shim[] =
     "  def dispose; @disposed = true; nil; end\n"
     "  def flash(color, duration); nil; end\n"
     "  def update; nil; end\n"
+    "end\n"
+    "class Window\n"
+    "  attr_accessor :windowskin, :contents, :cursor_rect, :active,\n"
+    "    :visible, :arrows_visible, :pause, :x, :y, :width, :height,\n"
+    "    :z, :ox, :oy, :tone\n"
+    "  attr_reader :opacity, :back_opacity, :contents_opacity,\n"
+    "    :openness\n"
+    "  def initialize(x = 0, y = 0, width = 0, height = 0)\n"
+    "    @windowskin = nil; @contents = nil\n"
+    "    @cursor_rect = Rect.new(0, 0, 0, 0)\n"
+    "    @active = true; @visible = true\n"
+    "    @arrows_visible = true; @pause = false\n"
+    "    @x = x.to_i; @y = y.to_i\n"
+    "    @width = width.to_i; @height = height.to_i\n"
+    "    @z = 0; @ox = 0; @oy = 0; @tone = Tone.new(0, 0, 0, 0)\n"
+    "    @opacity = 255; @back_opacity = 255\n"
+    "    @contents_opacity = 255; @openness = 255\n"
+    "    @disposed = false\n"
+    "  end\n"
+    "  def opacity=(v); @opacity = [[v.to_i, 0].max, 255].min; end\n"
+    "  def back_opacity=(v)\n"
+    "    @back_opacity = [[v.to_i, 0].max, 255].min\n"
+    "  end\n"
+    "  def contents_opacity=(v)\n"
+    "    @contents_opacity = [[v.to_i, 0].max, 255].min\n"
+    "  end\n"
+    "  def openness=(v); @openness = [[v.to_i, 0].max, 255].min; end\n"
+    "  def move(x, y, width, height)\n"
+    "    @x = x.to_i; @y = y.to_i\n"
+    "    @width = width.to_i; @height = height.to_i; self\n"
+    "  end\n"
+    "  def open?; @openness >= 255; end\n"
+    "  def close?; @openness <= 0; end\n"
+    "  def disposed?; @disposed; end\n"
+    "  def dispose; @disposed = true; nil; end\n"
+    "  def update; nil; end\n"
     "end\n";
-
 
 #endif
