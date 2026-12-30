@@ -156,3 +156,21 @@ jobs:
             "$TOOLCHAIN/llvm-readelf" -d "libquestruby-smoke-$ABI.so" \
               | grep NEEDED
           done
+
+      - name: Run host CRuby smoke (step 3 slice B, host-side equivalent)
+        run: |
+          set -euo pipefail
+          mkdir build-host
+          cd build-host
+          ../ruby-src/configure \
+            --enable-shared \
+            --disable-install-doc \
+            --without-gmp
+          make -j"$(nproc)"
+          cd ..
+          LIBRUBY="$(ls build-host/libruby.so* | head -n 1)"
+          echo "host libruby=$LIBRUBY"
+          cc -Wall -Wextra -o questruby-host-smoke \
+            native/questruby_host_smoke.c "$LIBRUBY" \
+            -Wl,-rpath,"$PWD/build-host" -lm -ldl
+          ./questruby-host-smoke
