@@ -93,7 +93,9 @@ int main(int argc, char **argv) {
 
     /* Synthetic checks only: no game/RTP/proprietary data. Marshal is
      * core CRuby; encoding conversion covers the Shift_JIS -> UTF-8 path
-     * RGSS-era text needs. zlib (an extension) is a later slice. */
+     * RGSS-era text needs. zlib is a CRuby extension (not vendored
+     * here); the require proves the installed extension loadpath works
+     * and the synthetic round-trip matches RGSS script-data handling. */
     static const struct { const char *expr; long expected; } checks[] = {
         {"40 + 2", 42},
         {"GC.start; 7", 7},
@@ -102,6 +104,8 @@ int main(int argc, char **argv) {
         {"'abc'.encode('UTF-8').bytesize", 3},
         {"\"\\x82\\xa0\".dup.force_encoding('Shift_JIS')"
          ".encode('UTF-8').length", 1},
+        {"require 'zlib'; s = 'questruby-synthetic'; "
+         "Zlib::Inflate.inflate(Zlib::Deflate.deflate(s)) == s ? 1 : 0", 1},
     };
     for (size_t i = 0; i < sizeof(checks) / sizeof(checks[0]); i++) {
         int state = 0;
@@ -124,6 +128,6 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    printf("PASS: host CRuby smoke (eval + Marshal + encoding)\n");
+    printf("PASS: host CRuby smoke (eval + Marshal + encoding + zlib)\n");
     return 0;
 }
