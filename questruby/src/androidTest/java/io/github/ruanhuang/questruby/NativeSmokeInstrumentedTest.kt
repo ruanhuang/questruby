@@ -358,6 +358,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "st = RPG::State.new; st.name = 'synthetic'; st.id == 0 && st.name == 'synthetic' && st.animation_id == 0 && st.restriction == 0 && !st.nonresistance && !st.zero_hp && !st.cant_get_exp && !st.cant_evade && !st.slip_damage && st.rating == 5 && st.hit_rate == 100 && st.maxhp_rate == 100 && st.maxsp_rate == 100 && st.str_rate == 100 && st.dex_rate == 100 && st.agi_rate == 100 && st.int_rate == 100 && st.atk_rate == 100 && st.pdef_rate == 100 && st.mdef_rate == 100 && st.eva == 0 && st.battle_only && st.hold_turn == 0 && st.auto_release_prob == 0 && st.shock_release_prob == 0 && st.guard_element_set == [] && st.plus_state_set == [] && st.minus_state_set == [] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
