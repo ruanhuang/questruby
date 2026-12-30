@@ -348,6 +348,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "a = RPG::Armor.new; a.name = 'synthetic'; a.kind = 2; a.id == 0 && a.name == 'synthetic' && a.icon_name == '' && a.description == '' && a.kind == 2 && a.auto_state_id == 0 && a.price == 0 && a.pdef == 0 && a.mdef == 0 && a.eva == 0 && a.str_plus == 0 && a.dex_plus == 0 && a.agi_plus == 0 && a.int_plus == 0 && a.guard_element_set == [] && a.plus_state_set == [] && a.minus_state_set == [] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
