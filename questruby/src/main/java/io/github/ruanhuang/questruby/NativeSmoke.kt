@@ -20,4 +20,13 @@ internal object NativeSmoke {
     // break the JNI symbol lookup.
     @JvmName("evalLong")
     external fun evalLong(script: String): Long
+
+    /**
+     * Records the extracted runtime root (containing `lib/ruby/3.4.0/`
+     * stdlib) so native init can put it on Ruby's loadpath. Must be
+     * called before the first [evalLong]; returns false if Ruby already
+     * started or [runtimeRoot] is not an absolute path.
+     */
+    @JvmName("configure")
+    external fun configure(runtimeRoot: String): Boolean
 }

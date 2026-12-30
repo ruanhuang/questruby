@@ -51,3 +51,23 @@ never touched from the UI thread.
   generated data), never commercial games or extracted default scripts.
 - CI builds the AAR and sample APK and runs unit tests on every push.
   Emulator smoke tests join once a synthetic game can boot.
+
+## Packaged Ruby runtime layout (decided 2026-12-30, emulator slice b)
+
+- Native: `libquestruby.so` + `libruby.so` in `jniLibs/<abi>/` (SONAME /
+  DT_NEEDED patched to `libruby.so`, CI-verified). CRuby extensions
+  (zlib, encodings/transcoding, ...) are to be static-linked into
+  libruby (`--with-static-linked-ext`, to verify next) instead of
+  shipping extension `.so` files: that avoids per-extension DT_NEEDED
+  patching and dlopen from the app data directory.
+- Stdlib: CRuby 3.4.0 `.rb` files ship as AAR assets under
+  `assets/questruby/ruby/3.4.0/`; the host extracts them once to
+  `<filesDir>/questruby-runtime/` so the tree is
+  `<runtimeRoot>/lib/ruby/3.4.0/...`, then calls
+  `NativeSmoke.configure(runtimeRoot)` before the first eval. Native
+  init passes `-I<runtimeRoot>/lib/ruby/3.4.0` and
+  `-I<runtimeRoot>/lib/ruby/3.4.0/<arch>-linux-android` to
+  `ruby_options`, which fixes `$LOAD_PATH` at startup; there is no
+  installed prefix on Android to derive it from.
+- Not yet proven: static-linked extensions build/load, asset extraction,
+  and any on-device execution (emulator slice d).

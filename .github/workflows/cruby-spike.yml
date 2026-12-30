@@ -153,6 +153,8 @@ jobs:
             ls -l "libquestruby-smoke-$ABI.so" "$LIBRUBY"
             "$TOOLCHAIN/llvm-nm" -D "libquestruby-smoke-$ABI.so" \
               | grep " T Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong"
+            "$TOOLCHAIN/llvm-nm" -D "libquestruby-smoke-$ABI.so" \
+              | grep " T Java_io_github_ruanhuang_questruby_NativeSmoke_configure"
             "$TOOLCHAIN/llvm-readelf" -d "libquestruby-smoke-$ABI.so" \
               | grep NEEDED
           done

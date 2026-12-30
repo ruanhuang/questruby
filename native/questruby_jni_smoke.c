@@ -13,6 +13,8 @@
 #include <jni.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 
 typedef uintptr_t questruby_value;
 
@@ -26,6 +28,13 @@ extern long rb_num2long(questruby_value value);
 
 static int questruby_ruby_started = 0;
 static pthread_t questruby_ruby_thread;
+/* Packaged runtime layout (docs/ARCHITECTURE.md): the host extracts the
+ * AAR assets to <runtimeRoot>/lib/ruby/3.4.0/ (stdlib .rb files) and
+ * passes <runtimeRoot> via NativeSmoke.configure before the first eval.
+ * Extensions are to be static-linked into libruby (next slice verifies),
+ * so no extension .so loadpath/dlopen from the data dir is needed; the
+ * arch dir is still added for any .rb arch files CRuby installs there. */
+static char questruby_runtime_root[1024];
 
 /* Proven init sequence (host smoke, CI run 52687510352):
  * sysinit -> ruby_init_stack -> ruby_init -> ruby_options.
@@ -46,15 +55,38 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
         return pthread_equal(pthread_self(), questruby_ruby_thread) ? 0 : -1;
     }
     static char arg0[] = "questruby";
-    static char arg1[] = "-e";
-    static char arg2[] = "";
-    char *argv[] = {arg0, arg1, arg2, 0};
-    int argc = 3;
+    static char arg_e[] = "-e";
+    static char arg_empty[] = "";
+    static char inc_stdlib[1200];
+    static char inc_arch[1200];
+#if defined(__aarch64__)
+    static const char arch[] = "aarch64-linux-android";
+#elif defined(__x86_64__)
+    static const char arch[] = "x86_64-linux-android";
+#else
+    static const char arch[] = "unknown-linux-android";
+#endif
+    char *argv[6];
+    int argc = 0;
+    argv[argc++] = arg0;
+    if (questruby_runtime_root[0] != '\0') {
+        /* -I entries put the extracted stdlib on $LOAD_PATH; writable
+         * static buffers because ruby_options may write into argv. */
+        snprintf(inc_stdlib, sizeof inc_stdlib, "-I%s/lib/ruby/3.4.0",
+                 questruby_runtime_root);
+        snprintf(inc_arch, sizeof inc_arch, "-I%s/lib/ruby/3.4.0/%s",
+                 questruby_runtime_root, arch);
+        argv[argc++] = inc_stdlib;
+        argv[argc++] = inc_arch;
+    }
+    argv[argc++] = arg_e;
+    argv[argc++] = arg_empty;
+    argv[argc] = 0;
     char **argv_ptr = argv;
     ruby_sysinit(&argc, &argv_ptr);
     ruby_init_stack(stack_anchor);
     ruby_init();
-    void *node = ruby_options(3, argv);
+    void *node = ruby_options(argc, argv);
     int status = 0;
     if (!ruby_executable_node(node, &status)) {
         return -1;
@@ -87,4 +119,28 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong(
         return (jlong) INT64_MIN;
     }
     return (jlong) rb_num2long(result);
+}
+
+/* Records the extracted runtime root; must be called before the first
+ * evalLong (loadpath is fixed at ruby_options time). Returns JNI_FALSE
+ * if Ruby already started, the path is not absolute, or it is too long.
+ * Intended host: NativeSmoke.configure(String) */
+JNIEXPORT jboolean JNICALL
+Java_io_github_ruanhuang_questruby_NativeSmoke_configure(
+        JNIEnv *env, jclass clazz, jstring runtime_root) {
+    (void) clazz;
+    if (questruby_ruby_started || runtime_root == 0) {
+        return JNI_FALSE;
+    }
+    const char *utf = (*env)->GetStringUTFChars(env, runtime_root, 0);
+    if (utf == 0) {
+        return JNI_FALSE;
+    }
+    size_t len = strlen(utf);
+    int ok = len > 1 && len < sizeof questruby_runtime_root && utf[0] == '/';
+    if (ok) {
+        memcpy(questruby_runtime_root, utf, len + 1);
+    }
+    (*env)->ReleaseStringUTFChars(env, runtime_root, utf);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
