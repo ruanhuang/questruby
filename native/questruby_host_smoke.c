@@ -124,6 +124,11 @@ int main(int argc, char **argv) {
          "c.alpha == 255 ? 1 : 0", 1},
         {"c = Color.new(1, 2, 3, 4); c.set(9, 8, 7); "
          "c == Color.new(9, 8, 7, 255) ? 1 : 0", 1},
+        {"t = Tone.new(300, -300, 128, 999); "
+         "t.red == 255 && t.green == -255 && t.blue == 128 && "
+         "t.gray == 255 ? 1 : 0", 1},
+        {"t = Tone.new(1, 2, 3, 4); t.set(-9, 8, -7); "
+         "t == Tone.new(-9, 8, -7, 0) ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
