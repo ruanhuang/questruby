@@ -1,0 +1,62 @@
+name: CRuby spike
+
+# Phase 1 spike step 2, slice A: prove the pinned inputs in CI before the
+# full cross-compile. Downloads the pinned CRuby tarball, verifies its
+# SHA-256, installs the pinned NDK, and compiles a trivial C file for both
+# target ABIs. No interpreter code is linked yet; NOTICE is updated in the
+# change that first links it (see docs/LICENSE-POLICY.md).
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cruby-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CRUBY_VERSION: "3.4.13"
+  CRUBY_URL: "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz"
+  CRUBY_SHA256: "d0d3bf3dd8c224a3c3b7ecd816a0f1b2cbcf4f87b5afcbdbe91d3fef177f351a"
+  NDK_VERSION: "27.2.12479018"
+  ANDROID_API: "24"
+
+jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download pinned CRuby and verify SHA-256
+        run: |
+          set -euo pipefail
+          curl -fsSL -o ruby.tar.gz "$CRUBY_URL"
+          echo "$CRUBY_SHA256  ruby.tar.gz" | sha256sum -c -
+          ls -l ruby.tar.gz
+          mkdir ruby-src
+          tar -xzf ruby.tar.gz -C ruby-src --strip-components=1
+          test -f ruby-src/BSDL
+          test -f ruby-src/COPYING
+          grep -m1 "RUBY_VERSION" ruby-src/include/ruby/version.h || true
+
+      - name: Install pinned NDK
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Compile trivial C for arm64-v8a and x86_64
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$TOOLCHAIN/clang" --version
+          printf 'int questruby_spike_answer(void) { return 42; }\n' > spike.c
+          "$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang" \
+            -shared -fPIC -o libspike-arm64-v8a.so spike.c
+          "$TOOLCHAIN/x86_64-linux-android${ANDROID_API}-clang" \
+            -shared -fPIC -o libspike-x86_64.so spike.c
+          file libspike-arm64-v8a.so libspike-x86_64.so
+          ls -l libspike-*.so
