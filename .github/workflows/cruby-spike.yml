@@ -217,6 +217,18 @@ jobs:
               exit 1
             fi
           done
+          # Stdlib slice: stage CRuby stdlib .rb files as AAR assets
+          # (layout decided in docs/ARCHITECTURE.md; extraction to
+          # <runtimeRoot>/lib/ruby/3.4.0/ is a later slice). Source is
+          # the pinned, SHA-256-verified tarball extracted above;
+          # CRuby BSD-2-Clause text is already in NOTICE.
+          STDLIB_DEST="questruby/src/main/assets/questruby/ruby/3.4.0"
+          mkdir -p "$STDLIB_DEST"
+          cp -r ruby-src/lib/. "$STDLIB_DEST/"
+          echo "== staged stdlib assets ==" | tee -a packaging.log
+          find "$STDLIB_DEST" -name '*.rb' | wc -l | tee -a packaging.log
+          du -sh "$STDLIB_DEST" | tee -a packaging.log
+          ls "$STDLIB_DEST/set.rb" "$STDLIB_DEST/uri.rb" | tee -a packaging.log
           ./gradlew :questruby:assembleRelease :sample:assembleDebug --stacktrace
           AAR="$(ls questruby/build/outputs/aar/*.aar | head -n 1)"
           APK="$(ls sample/build/outputs/apk/debug/*.apk | head -n 1)"
@@ -232,6 +244,12 @@ jobs:
           unzip -l "$AAR" | grep -q 'jni/x86_64/libruby.so$'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libruby.so$'
           unzip -l "$APK" | grep -q 'lib/x86_64/libruby.so$'
+          # Stdlib assets must survive packaging into AAR and APK.
+          unzip -l "$AAR" | grep -E 'assets/questruby/ruby/3.4.0/(set|uri)\.rb' | tee -a packaging.log
+          unzip -l "$AAR" | grep -q 'assets/questruby/ruby/3.4.0/set.rb$'
+          unzip -l "$AAR" | grep -q 'assets/questruby/ruby/3.4.0/uri.rb$'
+          unzip -l "$APK" | grep -q 'assets/questruby/ruby/3.4.0/set.rb$'
+          unzip -l "$APK" | grep -q 'assets/questruby/ruby/3.4.0/uri.rb$'
           echo "packaging asserts passed" | tee -a packaging.log
 
       - name: Upload packaging log
