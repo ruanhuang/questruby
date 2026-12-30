@@ -293,6 +293,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "c = RPG::Event::Page::Condition.new; c.switch1_valid = true; c.self_switch_ch = 'B'; c.switch1_valid && !c.switch2_valid && !c.variable_valid && !c.self_switch_valid && c.switch1_id == 1 && c.switch2_id == 1 && c.variable_id == 1 && c.variable_value == 0 && c.self_switch_ch == 'B' ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0",
                 1L,
             )

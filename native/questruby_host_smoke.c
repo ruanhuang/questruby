@@ -212,6 +212,7 @@ int main(int argc, char **argv) {
         {"e = RPG::EventCommand.new; f = RPG::EventCommand.new(101, 2, ['x']); e.code == 0 && e.indent == 0 && e.parameters == [] && f.code == 101 && f.indent == 2 && f.parameters == ['x'] ? 1 : 0", 1},
         {"c = RPG::CommonEvent.new; c.name = 'synthetic'; c.trigger = 2; c.id == 0 && c.name == 'synthetic' && c.trigger == 2 && c.switch_id == 1 && c.list.size == 1 && c.list[0].is_a?(RPG::EventCommand) && c.list[0].code == 0 ? 1 : 0", 1},
         {"m = RPG::MapInfo.new; m.name = 'synthetic'; m.parent_id = 3; m.name == 'synthetic' && m.parent_id == 3 && m.order == 0 && !m.expanded && m.scroll_x == 0 && m.scroll_y == 0 ? 1 : 0", 1},
+        {"c = RPG::Event::Page::Condition.new; c.switch1_valid = true; c.self_switch_ch = 'B'; c.switch1_valid && !c.switch2_valid && !c.variable_valid && !c.self_switch_valid && c.switch1_id == 1 && c.switch2_id == 1 && c.variable_id == 1 && c.variable_value == 0 && c.self_switch_ch == 'B' ? 1 : 0", 1},
         {"g = RPG::Event::Page::Graphic.new; g.character_name = 'synthetic'; g.tile_id == 0 && g.character_name == 'synthetic' && g.character_hue == 0 && g.direction == 2 && g.pattern == 0 && g.opacity == 255 && g.blend_type == 0 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
