@@ -15,6 +15,7 @@ on:
     paths:
       - ".github/workflows/cruby-spike.yml"
       - "native/**"
+      - "questruby/src/**"  # emulator instrumented test exercises Kotlin + native
   workflow_dispatch:
 
 permissions:

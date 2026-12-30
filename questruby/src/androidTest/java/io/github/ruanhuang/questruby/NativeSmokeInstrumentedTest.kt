@@ -23,7 +23,8 @@ class NativeSmokeInstrumentedTest {
     fun evalLongEvaluatesSyntheticExpression() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val runtimeRoot = File(context.filesDir, "questruby-runtime")
-        assertTrue(runtimeRoot.mkdirs() || runtimeRoot.isDirectory)
+        val stdlibDir = StdlibExtractor.extractIfNeeded(context, runtimeRoot)
+        assertTrue(File(stdlibDir, "set.rb").isFile)
 
         RubyEngineThread().use { engine ->
             assertTrue(
@@ -33,6 +34,19 @@ class NativeSmokeInstrumentedTest {
             assertEquals(
                 42L,
                 engine.evalLong("40 + 2").get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+            )
+            // Stdlib .rb from extracted assets + static-linked zlib ext.
+            assertEquals(
+                2L,
+                engine.evalLong("require 'set'; Set[1, 2, 2].size")
+                    .get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+            )
+            assertEquals(
+                9L,
+                engine.evalLong(
+                    "require 'zlib'; " +
+                        "Zlib::Inflate.inflate(Zlib::Deflate.deflate('questruby')).bytesize"
+                ).get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
             )
         }
     }
