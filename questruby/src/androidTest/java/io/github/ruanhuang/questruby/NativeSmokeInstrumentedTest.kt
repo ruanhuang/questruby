@@ -328,6 +328,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "k = RPG::Class.new; k.name = 'synthetic'; k.learnings << RPG::Class::Learning.new; k.id == 0 && k.name == 'synthetic' && k.position == 0 && k.weapon_set == [] && k.armor_set == [] && k.element_ranks.is_a?(Table) && k.element_ranks.xsize == 1 && k.state_ranks.is_a?(Table) && k.state_ranks.xsize == 1 && k.learnings.size == 1 && k.learnings[0].level == 1 && k.learnings[0].skill_id == 1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
