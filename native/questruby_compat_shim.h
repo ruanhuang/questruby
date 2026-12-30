@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes + load_data/save_data + RPG::AudioFile/BGM/BGS/ME/SE: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport/Sprite/Plane/Window/Graphics/Input/Audio data classes + load_data/save_data + RPG::AudioFile/BGM/BGS/ME/SE + Tilemap: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -393,6 +393,19 @@ static const char questruby_compat_shim[] =
     "    def play; Audio.se_play(name, volume, pitch); end\n"
     "    def self.stop; Audio.se_stop; end\n"
     "  end\n"
+    "end\n"
+    "class Tilemap\n"
+    "  attr_accessor :viewport, :tileset, :map_data, :flash_data,\n"
+    "                :priorities, :visible, :ox, :oy\n"
+    "  attr_reader :autotiles\n"
+    "  def initialize(viewport = nil)\n"
+    "    @viewport = viewport; @tileset = nil; @map_data = nil\n"
+    "    @flash_data = nil; @priorities = nil; @visible = true\n"
+    "    @ox = 0; @oy = 0; @autotiles = Array.new(7); @disposed = false\n"
+    "  end\n"
+    "  def dispose; @disposed = true; nil; end\n"
+    "  def disposed?; @disposed; end\n"
+    "  def update; nil; end\n"
     "end\n"
     "module Kernel\n"
     "  def load_data(filename)\n"

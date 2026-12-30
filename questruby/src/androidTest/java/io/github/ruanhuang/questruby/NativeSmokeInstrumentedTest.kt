@@ -263,6 +263,14 @@ class NativeSmokeInstrumentedTest {
                     "RPG::SE.new('x').pitch == 100 ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "t = Tilemap.new; t.map_data = Table.new(2, 3); t.ox = 16; " +
+                    "t.visible && t.oy == 0 && t.autotiles.size == 7 && " +
+                    "t.map_data.xsize == 2 && t.map_data.ysize == 3 && " +
+                    "t.tileset.nil? && !t.disposed? && (t.dispose; t.disposed?) ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

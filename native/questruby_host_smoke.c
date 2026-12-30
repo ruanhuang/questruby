@@ -204,6 +204,10 @@ int main(int argc, char **argv) {
          "b.is_a?(RPG::AudioFile) && b == RPG::BGM.new('synthetic', 80, 90) && "
          "s == ['synthetic', 80, 90] && Audio.state(:bgm).nil? && "
          "RPG::SE.new('x').pitch == 100 ? 1 : 0", 1},
+        {"t = Tilemap.new; t.map_data = Table.new(2, 3); t.ox = 16; "
+         "t.visible && t.oy == 0 && t.autotiles.size == 7 && "
+         "t.map_data.xsize == 2 && t.map_data.ysize == 3 && "
+         "t.tileset.nil? && !t.disposed? && (t.dispose; t.disposed?) ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
