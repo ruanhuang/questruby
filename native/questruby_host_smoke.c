@@ -66,8 +66,16 @@ int main(int argc, char **argv) {
          * Discriminating test: if this goes green, prefix
          * resolution from argv[0] was the cause and the real fix is
          * explicit prefix/loadpath setup for embedding. */
-        char *options_argv[] = {(char *)"./host-prefix/bin/ruby",
-                                (char *)"-e", (char *)"", NULL};
+        /* Writable buffers, not string literals: run 52682403886
+         * segfaulted (exit 139) inside ruby_options even with the
+         * mimicked argv[0], so argv0 content was not the cause.
+         * ruby_options/setproctitle may write into argv strings in
+         * place; literals live in read-only memory. The real ruby
+         * binary passes its writable main() argv. */
+        char arg0[] = "./host-prefix/bin/ruby";
+        char arg1[] = "-e";
+        char arg2[] = "";
+        char *options_argv[] = {arg0, arg1, arg2, NULL};
         void *node = ruby_options(3, options_argv);
         int status = 0;
         int executable = ruby_executable_node(node, &status);
