@@ -153,6 +153,21 @@ class NativeSmokeInstrumentedTest {
                     "f.name.nil? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "v = Viewport.new(1, 2, 30, 40); " +
+                    "v.rect == Rect.new(1, 2, 30, 40) && v.visible && " +
+                    "v.z == 0 && v.ox == 0 && v.oy == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "v = Viewport.new(Rect.new(5, 6, 7, 8)); v.z = 10; " +
+                    "v.color = Color.new(1, 2, 3, 4); v.dispose; " +
+                    "v.rect == Rect.new(5, 6, 7, 8) && v.z == 10 && " +
+                    "v.color == Color.new(1, 2, 3, 4) && v.disposed? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

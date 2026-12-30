@@ -1,4 +1,4 @@
-/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font data classes: Ruby 1.8/1.9-isms that
+/* QuestRuby Phase 2 compat shim, slices A-D + Color/Tone/Rect/Table/Bitmap/Font/Viewport data classes: Ruby 1.8/1.9-isms that
  * RGSS-era scripts rely on but modern CRuby removed. Written from
  * scratch for this project (Apache-2.0); evaluated once right after
  * ruby_options succeeds, in both the JNI module and the host smoke
@@ -27,7 +27,8 @@
  * Table 1-3 dimensions, []/[]=, resize preserving overlap;
  * equality; Bitmap CPU pixel buffer, get/set_pixel, dispose;
  * Font name/size/bold/italic/color with class defaults, no
- * rendering or font-file loading claimed).
+ * rendering or font-file loading claimed; Viewport rect/visible/
+ * z/ox/oy/color/tone state, no rendering claimed).
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -193,7 +194,24 @@ static const char questruby_compat_shim[] =
     "      Color.new(255, 255, 255, 255)\n"
     "  end\n"
     "  def size=(v); @size = [[v.to_i, 1].max, 1000].min; end\n"
+    "end\n"
+    "class Viewport\n"
+    "  attr_accessor :visible, :z, :ox, :oy, :color, :tone\n"
+    "  attr_reader :rect\n"
+    "  def initialize(x = 0, y = 0, width = 0, height = 0)\n"
+    "    @rect = x.is_a?(Rect) ? Rect.new(x.x, x.y, x.width, x.height) :\n"
+    "      Rect.new(x, y, width, height)\n"
+    "    @visible = true; @z = 0; @ox = 0; @oy = 0\n"
+    "    @color = Color.new(0, 0, 0, 0); @tone = Tone.new(0, 0, 0, 0)\n"
+    "    @disposed = false\n"
+    "  end\n"
+    "  def rect=(r); @rect = Rect.new(r.x, r.y, r.width, r.height); end\n"
+    "  def disposed?; @disposed; end\n"
+    "  def dispose; @disposed = true; nil; end\n"
+    "  def flash(color, duration); nil; end\n"
+    "  def update; nil; end\n"
     "end\n";
+
 
 
 

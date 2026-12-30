@@ -154,6 +154,13 @@ int main(int argc, char **argv) {
          "f.color == Color.new(255, 255, 255, 255) ? 1 : 0", 1},
         {"Font.default_size = 18; f = Font.new; f.size == 18 && "
          "f.name.nil? ? 1 : 0", 1},
+        {"v = Viewport.new(1, 2, 30, 40); "
+         "v.rect == Rect.new(1, 2, 30, 40) && v.visible && "
+         "v.z == 0 && v.ox == 0 && v.oy == 0 ? 1 : 0", 1},
+        {"v = Viewport.new(Rect.new(5, 6, 7, 8)); v.z = 10; "
+         "v.color = Color.new(1, 2, 3, 4); v.dispose; "
+         "v.rect == Rect.new(5, 6, 7, 8) && v.z == 10 && "
+         "v.color == Color.new(1, 2, 3, 4) && v.disposed? ? 1 : 0", 1},
     };
     {
         int shim_state = 0;
