@@ -363,6 +363,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "tr = RPG::Troop.new; tr.name = 'synthetic'; tr.members << RPG::Troop::Member.new; tr.id == 0 && tr.name == 'synthetic' && tr.members.size == 1 && tr.members[0].enemy_id == 1 && tr.members[0].x == 0 && tr.members[0].y == 0 && !tr.members[0].hidden && !tr.members[0].immortal && tr.pages.size == 1 && tr.pages[0].span == 0 && tr.pages[0].list.size == 1 && tr.pages[0].list[0].is_a?(RPG::EventCommand) && !tr.pages[0].condition.turn_valid && !tr.pages[0].condition.enemy_valid && !tr.pages[0].condition.actor_valid && !tr.pages[0].condition.switch_valid && tr.pages[0].condition.turn_a == 0 && tr.pages[0].condition.turn_b == 1 && tr.pages[0].condition.enemy_index == 0 && tr.pages[0].condition.enemy_hp == 50 && tr.pages[0].condition.actor_id == 1 && tr.pages[0].condition.actor_hp == 50 && tr.pages[0].condition.switch_id == 1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
