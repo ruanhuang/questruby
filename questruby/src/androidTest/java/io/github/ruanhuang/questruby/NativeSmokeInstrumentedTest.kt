@@ -323,6 +323,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "a = RPG::Actor.new; a.name = 'synthetic'; a.id == 0 && a.name == 'synthetic' && a.class_id == 1 && a.initial_level == 1 && a.final_level == 99 && a.exp_basis == 30 && a.exp_inflation == 30 && a.character_name == '' && a.character_hue == 0 && a.battler_name == '' && a.battler_hue == 0 && a.parameters.is_a?(Table) && a.parameters.xsize == 6 && a.parameters.ysize == 100 && a.weapon_id == 0 && a.armor1_id == 0 && a.armor2_id == 0 && a.armor3_id == 0 && a.armor4_id == 0 && !a.weapon_fix && !a.armor1_fix && !a.armor2_fix && !a.armor3_fix && !a.armor4_fix ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
