@@ -16,6 +16,8 @@ extern void ruby_init_stack(volatile questruby_value *addr);
 extern void ruby_init(void);
 extern void ruby_init_loadpath(void);
 extern void ruby_script(const char *name);
+extern void *ruby_options(int argc, char **argv);
+extern int ruby_process_options(void *node);
 extern questruby_value rb_gc_disable(void);
 extern questruby_value rb_gc_enable(void);
 extern questruby_value rb_eval_string_protect(const char *str, int *state);
@@ -56,8 +58,19 @@ int main(int argc, char **argv) {
         printf("early probe after ruby_init state=%d: %s\n", state,
                rb_string_value_cstr(&inspected));
     }
-    ruby_init_loadpath();
-    ruby_script("questruby-host-smoke");
+    /* Canonical options sequence (2026-12-30): ruby_init alone loses
+     * Marshal.load/GC.start/RUBY_DESCRIPTION during init (runs
+     * 52671922509, 52675949026) and single-libruby was not the cause.
+     * ruby_options/ruby_process_options is the sequence the ruby
+     * binary itself uses after ruby_init; it also sets loadpath and
+     * script name, replacing ruby_init_loadpath/ruby_script here. */
+    {
+        char *options_argv[] = {(char *)"questruby-host-smoke",
+                                (char *)"-e", (char *)"", NULL};
+        void *node = ruby_options(3, options_argv);
+        int status = ruby_process_options(node);
+        printf("ruby_process_options status=%d\n", status);
+    }
 
     /* Diagnostics (2026-12-30): Marshal check raises NoMethodError
      * naming a garbled Symbol even after ruby_init_stack, while the
@@ -75,6 +88,10 @@ int main(int argc, char **argv) {
         ":load.inspect",
         "Marshal.private_instance_methods(false).sort.inspect",
         "defined?(RUBY_DESCRIPTION).inspect",
+        "GC.methods(false).sort.inspect",
+        "RUBY_VERSION",
+        "Marshal.respond_to?(:load).inspect",
+        "Object.constants.grep(/RUBY/).sort.inspect",
     };
     for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) {
         int state = 0;
