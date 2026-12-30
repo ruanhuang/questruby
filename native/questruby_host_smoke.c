@@ -58,7 +58,15 @@ int main(int argc, char **argv) {
      * this smoke only needs the initialized interpreter. */
     printf("host smoke: calling ruby_options\n");
     {
-        char *options_argv[] = {(char *)"questruby-host-smoke",
+        /* argv[0] mimics the installed ruby invocation that passes
+         * the same checks in smoke.log: ruby_options derives the
+         * interpreter prefix/loadpath from argv[0], and run
+         * 52680592162 died silently inside ruby_options with a bare
+         * "questruby-host-smoke" argv[0] (no slash, not on PATH).
+         * Discriminating test: if this goes green, prefix
+         * resolution from argv[0] was the cause and the real fix is
+         * explicit prefix/loadpath setup for embedding. */
+        char *options_argv[] = {(char *)"./host-prefix/bin/ruby",
                                 (char *)"-e", (char *)"", NULL};
         void *node = ruby_options(3, options_argv);
         int status = 0;

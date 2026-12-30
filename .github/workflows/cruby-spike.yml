@@ -197,8 +197,12 @@ jobs:
                      .encode("UTF-8").length]' || true
             echo "== host smoke =="
           } > smoke.log 2>&1
+          set +e
           ./questruby-host-smoke >> smoke.log 2>&1
+          smoke_code=$?
+          echo "host smoke exit=$smoke_code" >> smoke.log
           cat smoke.log
+          exit $smoke_code
 
       - name: Upload host smoke log on failure
         if: failure()
