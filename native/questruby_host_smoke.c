@@ -173,7 +173,8 @@ int main(int argc, char **argv) {
          "p.bitmap = Bitmap.new(4, 3); p.opacity = -5; p.ox = 7; "
          "p.dispose; p.bitmap.width == 4 && p.opacity == 0 && "
          "p.ox == 7 && p.disposed? ? 1 : 0", 1},
-        {"w = Window.new; w.visible && w.active && w.opacity == 255 && "
+        {"w = Window.new; w.padding == 12 && (w.padding = 20) == 20 && "
+         "w.visible && w.active && w.opacity == 255 && "
          "w.openness == 255 && w.open? && w.contents.nil? ? 1 : 0", 1},
         {"w = Window.new(1, 2, 100, 50); w.contents = Bitmap.new(68, 18); "
          "w.opacity = 999; w.openness = 0; w.move(3, 4, 120, 60); "
