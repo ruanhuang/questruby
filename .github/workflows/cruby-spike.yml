@@ -171,6 +171,10 @@ jobs:
       - name: Package native libs into AAR and sample APK
         run: |
           set -euo pipefail
+          # Evidence into packaging.log (uploaded always): the API log
+          # endpoint returns empty for this workflow, so the artifact
+          # is how the next session reads SONAME/NEEDED + listings.
+          : > packaging.log
           TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           for ABI in arm64-v8a x86_64; do
             DEST="questruby/src/main/jniLibs/$ABI"
@@ -178,21 +182,36 @@ jobs:
             cp "libquestruby-smoke-$ABI.so" "$DEST/libquestruby.so"
             LIBRUBY="$(ls build-"$ABI"/libruby.so* | head -n 1)"
             cp "$LIBRUBY" "$DEST/$(basename "$LIBRUBY")"
-            echo "== $ABI staged =="
-            ls -l "$DEST"
-            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' || true
-            "$TOOLCHAIN/llvm-readelf" -d "$DEST/$(basename "$LIBRUBY")" | grep -E 'NEEDED|SONAME' || true
+            echo "== $ABI staged libruby=$(basename "$LIBRUBY") ==" | tee -a packaging.log
+            ls -l "$DEST" | tee -a packaging.log
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/libquestruby.so" | grep -E 'NEEDED|SONAME' | tee -a packaging.log || true
+            "$TOOLCHAIN/llvm-readelf" -d "$DEST/$(basename "$LIBRUBY")" | grep -E 'NEEDED|SONAME' | tee -a packaging.log || true
           done
           ./gradlew :questruby:assembleRelease :sample:assembleDebug --stacktrace
           AAR="$(ls questruby/build/outputs/aar/*.aar | head -n 1)"
           APK="$(ls sample/build/outputs/apk/debug/*.apk | head -n 1)"
-          echo "AAR=$AAR APK=$APK"
-          unzip -l "$AAR" | grep -E 'jni/.*\.so' || true
-          unzip -l "$APK" | grep -E 'lib/.*\.so' || true
+          echo "AAR=$AAR APK=$APK" | tee -a packaging.log
+          unzip -l "$AAR" | grep -E 'jni/' | tee -a packaging.log || true
+          unzip -l "$APK" | grep -E 'lib/' | tee -a packaging.log || true
           unzip -l "$AAR" | grep -q 'jni/arm64-v8a/libquestruby.so'
           unzip -l "$AAR" | grep -q 'jni/x86_64/libquestruby.so'
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libquestruby.so'
           unzip -l "$APK" | grep -q 'lib/x86_64/libquestruby.so'
+          # libruby must survive packaging for both ABIs (any filename;
+          # a versioned name Android cannot load is fixed next slice).
+          unzip -l "$AAR" | grep -q 'jni/arm64-v8a/libruby'
+          unzip -l "$AAR" | grep -q 'jni/x86_64/libruby'
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libruby'
+          unzip -l "$APK" | grep -q 'lib/x86_64/libruby'
+          echo "packaging asserts passed" | tee -a packaging.log
+
+      - name: Upload packaging log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaging-log
+          path: packaging.log
+          if-no-files-found: ignore
 
       - name: Run host CRuby smoke (step 3 slice B, host-side equivalent)
         run: |
