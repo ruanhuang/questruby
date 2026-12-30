@@ -250,24 +250,31 @@ jobs:
       # Diagnostics go to emulator.log (uploaded always) because the
       # API log endpoint returns empty for this workflow.
       - name: Run instrumented eval test on x86_64 emulator
+        timeout-minutes: 20
         run: |
           set -uo pipefail
           : > emulator.log
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" "emulator" "platform-tools" \
+          timeout 600 "$SDKMANAGER" "emulator" "platform-tools" \
             "system-images;android-35;google_apis;x86_64" \
             >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
           echo no | "$AVDMANAGER" create avd -n questruby-test \
             -k "system-images;android-35;google_apis;x86_64" \
             --force >> emulator.log 2>&1 || { tail -n 50 emulator.log; exit 1; }
+          # GitHub-hosted runners expose /dev/kvm but not always with
+          # usable permissions; without KVM the x86_64 image boots
+          # extremely slowly or not at all.
+          ls -l /dev/kvm >> emulator.log 2>&1 || true
+          sudo chmod 666 /dev/kvm >> emulator.log 2>&1 || true
           "$ANDROID_HOME/emulator/emulator" -avd questruby-test \
             -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
             -no-snapshot -wipe-data >> emulator.log 2>&1 &
           EMU_PID=$!
           ADB="$ANDROID_HOME/platform-tools/adb"
-          "$ADB" wait-for-device
+          timeout 120 "$ADB" wait-for-device \
+            || { echo "adb wait-for-device timed out" | tee -a emulator.log; tail -n 50 emulator.log; kill $EMU_PID || true; exit 1; }
           for i in $(seq 1 60); do
             BOOT="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
             echo "boot poll $i: sys.boot_completed=$BOOT" >> emulator.log
@@ -281,7 +288,7 @@ jobs:
             exit 1
           fi
           set +e
-          ./gradlew :questruby:connectedDebugAndroidTest --stacktrace \
+          timeout 600 ./gradlew :questruby:connectedDebugAndroidTest --stacktrace \
             >> emulator.log 2>&1
           TEST_CODE=$?
           set -e
