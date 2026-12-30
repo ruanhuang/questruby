@@ -75,6 +75,11 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
         return -1;
     }
     static char arg0[] = "questruby";
+    /* No gems in the packaged runtime: with the extracted stdlib on
+     * the loadpath, RubyGems/default-gem activation made
+     * ruby_executable_node fail (status=1, errinfo=nil; CI run
+     * 52730894808). RGSS games need no gems, so disable them. */
+    static char arg_disable_gems[] = "--disable-gems";
     static char arg_e[] = "-e";
     static char arg_empty[] = "";
     static char inc_stdlib[1200];
@@ -86,9 +91,10 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
 #else
     static const char arch[] = "unknown-linux-android";
 #endif
-    char *argv[6];
+    char *argv[7];
     int argc = 0;
     argv[argc++] = arg0;
+    argv[argc++] = arg_disable_gems;
     if (questruby_runtime_root[0] != '\0') {
         /* -I entries put the extracted stdlib on $LOAD_PATH; writable
          * static buffers because ruby_options may write into argv. */
