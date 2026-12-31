@@ -351,6 +351,7 @@ int main(int argc, char **argv) {
         {"RPG::Cache.clear; a = RPG::Cache.empty_bitmap; b = RPG::Cache.empty_bitmap; ok0 = a.is_a?(Bitmap) && a.width == 32 && a.height == 32 && a.equal?(b); RPG::Cache.clear; c = RPG::Cache.empty_bitmap; ok1 = !c.equal?(a) && c.width == 32; RPG::Cache.clear; ok0 && ok1 ? 1 : 0", 1},
         {"t = Table.new(2, 2); t[0, 0] = 7; u = t.dup; u[0, 0] = 9; ok0 = t[0, 0] == 7 && u[0, 0] == 9 && u.xsize == 2 && u.ysize == 2; v = t.clone; v[1, 1] = 5; ok1 = t[1, 1] == 0 && v[1, 1] == 5; ok0 && ok1 ? 1 : 0", 1},
         {"b = Bitmap.new(2, 2); b.set_pixel(0, 0, Color.new(10, 20, 30, 255)); u = b.dup; u.set_pixel(0, 0, Color.new(99, 0, 0, 255)); ok0 = b.get_pixel(0, 0).red == 10 && u.get_pixel(0, 0).red == 99 && u.width == 2; v = b.clone; v.dispose; ok1 = v.disposed? && !b.disposed? && b.get_pixel(0, 0).green == 20; ok0 && ok1 ? 1 : 0", 1},
+        {"f = Font.new('Synthetic', 20); f.color = Color.new(10, 20, 30, 255); f.out_color = Color.new(1, 2, 3, 4); u = f.dup; u.color.red = 99; u.out_color.alpha = 200; u.name << 'X'; ok0 = f.color.red == 10 && f.out_color.alpha == 4 && f.name == 'Synthetic' && u.color.red == 99 && u.size == 20; v = f.clone; v.color.green = 77; ok1 = f.color.green == 20 && v.color.green == 77; ok0 && ok1 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {
