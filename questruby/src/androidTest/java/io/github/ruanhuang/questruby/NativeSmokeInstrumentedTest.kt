@@ -752,6 +752,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "i = RPG::MapInfo.new; i.name = 'Synthetic'; q = i.dup; q.name << 'X'; q.parent_id = 9; ok0 = i.name == 'Synthetic' && i.parent_id == 0 && q.name == 'SyntheticX'; m = RPG::Map.new(4, 3); m.bgm.name = 'bgm'; m.encounter_list = [1]; m.data[0, 0, 0] = 7; m.events = {1 => RPG::Event.new(1, 2)}; r = m.clone; r.bgm.name << 'X'; r.encounter_list << 2; r.data[0, 0, 0] = 9; r.events[1].name = 'changed'; r.events[2] = RPG::Event.new; ok1 = m.bgm.name == 'bgm' && m.encounter_list == [1] && m.data[0, 0, 0] == 7 && m.events.size == 1 && m.events[1].name == '' && r.width == 4 && r.events.size == 2; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
