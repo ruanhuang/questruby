@@ -277,6 +277,7 @@ int main(int argc, char **argv) {
          "a == 4321 && b == 876 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
         {"f = RPG::AudioFile.new('synthetic', 999, 999); a = [f.volume, f.pitch]; f.volume = -5; f.pitch = 1; a == [100, 150] && f.volume == 0 && f.pitch == 50 ? 1 : 0", 1},
         {"w = Window.new; w.padding = -5; w.padding_bottom = -1; a = [w.padding, w.padding_bottom]; w.padding = 20; a == [0, 0] && w.padding == 20 && w.padding_bottom == 0 ? 1 : 0", 1},
+        {"s = Sprite.new; s.bush_depth = -8; a = s.bush_depth; s.bush_depth = 16; a == 0 && s.bush_depth == 16 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
