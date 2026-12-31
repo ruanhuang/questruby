@@ -188,6 +188,12 @@ int main(int argc, char **argv) {
          "Rect.new(0, 0, 1, 1)).equal?(b) && "
          "b.get_pixel(1, 1) == Color.new(100, 0, 0, 255) && "
          "b.get_pixel(0, 1) == Color.new(100, 0, 0, 255) ? 1 : 0", 1},
+        {"b = Bitmap.new(2, 1); b.set_pixel(0, 0, "
+         "Color.new(255, 0, 0, 255)); b.set_pixel(1, 0, "
+         "Color.new(128, 128, 128, 200)); "
+         "b.hue_change(120).equal?(b) && "
+         "b.get_pixel(0, 0) == Color.new(0, 255, 0, 255) && "
+         "b.get_pixel(1, 0) == Color.new(128, 128, 128, 200) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
