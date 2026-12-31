@@ -807,7 +807,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "b = Bitmap.new('Graphics/Pictures/synthetic'); q = b.dup; q.filename << 'X'; ok0 = b.width == 32 && b.height == 32 && b.filename == 'Graphics/Pictures/synthetic' && q.filename == 'Graphics/Pictures/syntheticX' && !b.disposed?; c = Bitmap.new(4, 3); ok1 = c.width == 4 && c.height == 3 && c.filename.nil?; begin; Bitmap.new(4); ok2 = false; rescue ArgumentError; ok2 = true; end; b.dispose; c.dispose; ok0 && ok1 && ok2 && b.disposed? ? 1 : 0",
+                "b = Bitmap.new('Graphics/Pictures/synthetic'); q = b.dup; q.filename << 'X'; ok0 = b.width == 32 && b.height == 32 && b.filename == 'Graphics/Pictures/synthetic' && q.filename == 'Graphics/Pictures/synthetic' && !b.disposed?; c = Bitmap.new(4, 3); ok1 = c.width == 4 && c.height == 3 && c.filename.nil?; begin; Bitmap.new(4); ok2 = false; rescue ArgumentError; ok2 = true; end; b.dispose; c.dispose; ok0 && ok1 && ok2 && b.disposed? ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -823,6 +823,11 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "RPG::Cache.clear; s = 'synthetic'; a = RPG::Cache.picture(s); s << 'X'; b = RPG::Cache.picture('synthetic'); ok = a.equal?(b) && a.filename == 'synthetic' && s == 'syntheticX'; RPG::Cache.clear; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "RPG::Cache.clear; a = RPG::Cache.picture('synthetic'); a.filename << 'X'; b = RPG::Cache.picture('synthetic'); ok = a.equal?(b) && a.filename == 'synthetic' && b.filename == 'synthetic'; RPG::Cache.clear; ok ? 1 : 0",
                 1L,
             )
             assertEval(
