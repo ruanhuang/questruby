@@ -660,6 +660,11 @@ class NativeSmokeInstrumentedTest {
                 "b = RPG::BGM.new('synthetic', 80, 110); b.play; l = RPG::BGM.last; g = RPG::BGS.new('synthetic2', 70, 90); g.play; gl = RPG::BGS.last; ok = l.is_a?(RPG::BGM) && l.name == 'synthetic' && l.volume == 80 && l.pitch == 110 && !l.equal?(b) && gl.is_a?(RPG::BGS) && gl.name == 'synthetic2' && gl.volume == 70 && gl.pitch == 90; RPG::BGM.stop; RPG::BGS.stop; ok ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "w = Window.new(0, 0, 100, 50); w.openness = 0; ok0 = w.close? && !w.open?; w.open; w.update; ok1 = w.openness > 0 && w.openness < 255; 10.times { w.update }; ok2 = w.open? && w.openness == 255; w.close; w.update; ok3 = w.openness < 255 && w.openness > 0; 10.times { w.update }; ok4 = w.close? && w.openness == 0; w.dispose; ok0 && ok1 && ok2 && ok3 && ok4 && w.disposed? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
