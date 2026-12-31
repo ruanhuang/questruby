@@ -454,6 +454,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "v = Viewport.new(1, 2, -10, -20); a = [v.rect.x, v.rect.y, v.rect.width, v.rect.height]; v.rect = Rect.new(3, 4, 320, -1); b = [v.rect.width, v.rect.height]; v2 = Viewport.new(Rect.new(5, 6, -7, 240)); a == [1, 2, 0, 0] && b == [320, 0] && v2.rect.width == 0 && v2.rect.height == 240 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +

@@ -285,6 +285,7 @@ int main(int argc, char **argv) {
         {"Audio.bgm_play('synthetic', 100, 100, -99); a = Audio.bgm_pos; Audio.bgs_play('synthetic', 100, 100, -1); b = Audio.bgs_pos; Audio.bgm_play('synthetic', 100, 100, 42); c = Audio.bgm_pos; Audio.bgm_stop; Audio.bgs_stop; a == 0 && b == 0 && c == 42 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
         {"old = Font.default_size; Font.default_size = 0; a = Font.default_size; Font.default_size = 99999; b = Font.default_size; Font.default_size = 32; c = Font.new.size; Font.default_size = old; a == 1 && b == 1000 && c == 32 && Font.default_size == old ? 1 : 0", 1},
         {"w = Window.new(0, 0, -10, -20); a = [w.width, w.height]; w.width = 320; w.height = -1; b = [w.width, w.height]; w.move(5, 6, -3, 240); a == [0, 0] && b == [320, 0] && w.x == 5 && w.y == 6 && w.width == 0 && w.height == 240 ? 1 : 0", 1},
+        {"v = Viewport.new(1, 2, -10, -20); a = [v.rect.x, v.rect.y, v.rect.width, v.rect.height]; v.rect = Rect.new(3, 4, 320, -1); b = [v.rect.width, v.rect.height]; v2 = Viewport.new(Rect.new(5, 6, -7, 240)); a == [1, 2, 0, 0] && b == [320, 0] && v2.rect.width == 0 && v2.rect.height == 240 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
