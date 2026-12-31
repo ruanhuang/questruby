@@ -787,6 +787,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "y = RPG::System.new; y.party_members = [1, 2]; y.elements = [nil, 'fire']; y.switches = [nil, 'sw']; y.variables = [nil, 'var']; y.title_name = 'Title'; y.title_bgm.name = 'bgm'; y.cursor_se.name = 'cur'; y.words.gold = 'G'; y.test_battlers = [RPG::System::TestBattler.new]; q = y.dup; q.party_members << 3; q.elements[1] << 'X'; q.elements << 'ice'; q.switches[1] << 'X'; q.variables[1] << 'X'; q.title_name << 'X'; q.title_bgm.name << 'X'; q.cursor_se.name << 'X'; q.words.gold << 'X'; q.test_battlers[0].level = 9; q.test_battlers.clear; y.party_members == [1, 2] && y.elements == [nil, 'fire'] && y.switches == [nil, 'sw'] && y.variables == [nil, 'var'] && y.title_name == 'Title' && y.title_bgm.name == 'bgm' && y.cursor_se.name == 'cur' && y.words.gold == 'G' && y.test_battlers.size == 1 && y.test_battlers[0].level == 1 && q.title_name == 'TitleX' ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
