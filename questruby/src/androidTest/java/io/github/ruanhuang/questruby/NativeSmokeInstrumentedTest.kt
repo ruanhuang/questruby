@@ -434,6 +434,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "old = Graphics.frame_count; Graphics.frame_count = -5; a = Graphics.frame_count; Graphics.frame_count = 123; b = Graphics.frame_count; Graphics.frame_count = old; a == 0 && b == 123 && Graphics.frame_count == old ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +

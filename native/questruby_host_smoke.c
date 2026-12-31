@@ -281,6 +281,7 @@ int main(int argc, char **argv) {
         {"s = Sprite.new; s.wave_amp = -4; a = s.wave_amp; s.wave_amp = 6; a == 0 && s.wave_amp == 6 ? 1 : 0", 1},
         {"s = Sprite.new; s.wave_length = 0; a = s.wave_length; s.wave_length = -10; b = s.wave_length; s.wave_length = 90; a == 1 && b == 1 && s.wave_length == 90 ? 1 : 0", 1},
         {"Graphics.resize_screen(0, -5); a = [Graphics.width, Graphics.height]; Graphics.resize_screen(544, 416); b = [Graphics.width, Graphics.height]; Graphics.resize_screen(640, 480); a == [1, 1] && b == [544, 416] && Graphics.width == 640 && Graphics.height == 480 ? 1 : 0", 1},
+        {"old = Graphics.frame_count; Graphics.frame_count = -5; a = Graphics.frame_count; Graphics.frame_count = 123; b = Graphics.frame_count; Graphics.frame_count = old; a == 0 && b == 123 && Graphics.frame_count == old ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
