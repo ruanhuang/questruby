@@ -265,6 +265,9 @@ int main(int argc, char **argv) {
         {"Audio.bgm_play('synthetic', 80, 90, 12345); Audio.bgs_play('amb', 70, 100, 678); "
          "a = Audio.bgm_pos; b = Audio.bgs_pos; Audio.bgm_stop; Audio.bgs_stop; "
          "a == 12345 && b == 678 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
+        {"s = Sprite.new; d = s.bush_opacity; s.bush_opacity = 999; "
+         "a = s.bush_opacity; s.bush_opacity = -5; "
+         "d == 128 && a == 255 && s.bush_opacity == 0 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "

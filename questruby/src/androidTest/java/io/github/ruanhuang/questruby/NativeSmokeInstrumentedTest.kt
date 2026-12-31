@@ -379,6 +379,13 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "s = Sprite.new; d = s.bush_opacity; s.bush_opacity = 999; " +
+                    "a = s.bush_opacity; s.bush_opacity = -5; " +
+                    "d == 128 && a == 255 && s.bush_opacity == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +
