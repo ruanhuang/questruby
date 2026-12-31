@@ -439,6 +439,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Audio.bgm_play('synthetic', 100, 100, -99); a = Audio.bgm_pos; Audio.bgs_play('synthetic', 100, 100, -1); b = Audio.bgs_pos; Audio.bgm_play('synthetic', 100, 100, 42); c = Audio.bgm_pos; Audio.bgm_stop; Audio.bgs_stop; a == 0 && b == 0 && c == 42 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +

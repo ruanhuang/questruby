@@ -282,6 +282,7 @@ int main(int argc, char **argv) {
         {"s = Sprite.new; s.wave_length = 0; a = s.wave_length; s.wave_length = -10; b = s.wave_length; s.wave_length = 90; a == 1 && b == 1 && s.wave_length == 90 ? 1 : 0", 1},
         {"Graphics.resize_screen(0, -5); a = [Graphics.width, Graphics.height]; Graphics.resize_screen(544, 416); b = [Graphics.width, Graphics.height]; Graphics.resize_screen(640, 480); a == [1, 1] && b == [544, 416] && Graphics.width == 640 && Graphics.height == 480 ? 1 : 0", 1},
         {"old = Graphics.frame_count; Graphics.frame_count = -5; a = Graphics.frame_count; Graphics.frame_count = 123; b = Graphics.frame_count; Graphics.frame_count = old; a == 0 && b == 123 && Graphics.frame_count == old ? 1 : 0", 1},
+        {"Audio.bgm_play('synthetic', 100, 100, -99); a = Audio.bgm_pos; Audio.bgs_play('synthetic', 100, 100, -1); b = Audio.bgs_pos; Audio.bgm_play('synthetic', 100, 100, 42); c = Audio.bgm_pos; Audio.bgm_stop; Audio.bgs_stop; a == 0 && b == 0 && c == 42 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
