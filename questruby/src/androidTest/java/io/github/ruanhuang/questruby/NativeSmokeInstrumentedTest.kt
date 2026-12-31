@@ -705,6 +705,11 @@ class NativeSmokeInstrumentedTest {
                 "vp = Viewport.new(1, 2, 100, 50); vp.color = Color.new(10, 20, 30, 40); vp.tone = Tone.new(1, 2, 3, 4); u = vp.dup; u.rect.x = 99; u.color.red = 88; u.tone.gray = 77; ok0 = vp.rect.x == 1 && vp.color.red == 10 && vp.tone.gray == 4 && u.rect.width == 100; v = vp.clone; v.dispose; ok1 = v.disposed? && !vp.disposed? && vp.rect.y == 2; vp.dispose; ok0 && ok1 && vp.disposed? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "s = Sprite.new; s.bitmap = Bitmap.new(40, 30); s.color = Color.new(10, 20, 30, 40); s.tone = Tone.new(1, 2, 3, 4); u = s.dup; u.src_rect.x = 99; u.color.red = 88; u.tone.gray = 77; ok0 = s.src_rect.x == 0 && s.color.red == 10 && s.tone.gray == 4 && u.src_rect.width == 40 && u.bitmap.equal?(s.bitmap); v = s.clone; v.dispose; ok1 = v.disposed? && !s.disposed? && s.src_rect.y == 0; s.dispose; ok0 && ok1 && s.disposed? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
