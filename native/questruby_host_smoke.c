@@ -293,6 +293,7 @@ int main(int argc, char **argv) {
         {"w = Window.new; d = w.viewport; v = Viewport.new(0, 0, 64, 64); w.viewport = v; d.nil? && w.viewport.equal?(v) ? 1 : 0", 1},
         {"Font.default_name = ['QuestTestFont']; ok = Font.exist?('QuestTestFont') && Font.exist?(['Nope', 'QuestTestFont']) && !Font.exist?('Nope') && !Font.exist?(nil); Font.default_name = nil; ok && !Font.exist?('QuestTestFont') ? 1 : 0", 1},
         {"t = Table.new(2, 2); t[0, 0] = 99999; t[1, 0] = -99999; t[0, 1] = 123; t[0, 0] == 32767 && t[1, 0] == -32768 && t[0, 1] == 123 ? 1 : 0", 1},
+        {"c = Color.new(0, 0, 0, 0); c.set(Color.new(10, 20, 30, 40)); tn = Tone.new(0, 0, 0, 0); tn.set(Tone.new(-5, 6, 7, 8)); r = Rect.new; r.set(Rect.new(1, 2, 3, 4)); c == Color.new(10, 20, 30, 40) && tn == Tone.new(-5, 6, 7, 8) && r == Rect.new(1, 2, 3, 4) ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
