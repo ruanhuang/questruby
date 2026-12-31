@@ -199,6 +199,12 @@ int main(int argc, char **argv) {
          "b.radial_blur(120, 16).equal?(b) && "
          "b.get_pixel(1, 1) == Color.new(10, 20, 30, 255) && "
          "b.get_pixel(0, 0) == Color.new(10, 20, 30, 255) ? 1 : 0", 1},
+        {"b = Bitmap.new(64, 32); b.font.size == 24 && "
+         "b.text_size('AB') == Rect.new(0, 0, 24, 24) && "
+         "b.text_size('').width == 0 && "
+         "b.draw_text(0, 0, 64, 32, 'AB').equal?(b) && "
+         "b.draw_text(Rect.new(0, 0, 64, 32), 'AB', 1).equal?(b) "
+         "? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
