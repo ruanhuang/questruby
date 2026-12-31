@@ -429,6 +429,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Graphics.resize_screen(0, -5); a = [Graphics.width, Graphics.height]; Graphics.resize_screen(544, 416); b = [Graphics.width, Graphics.height]; Graphics.resize_screen(640, 480); a == [1, 1] && b == [544, 416] && Graphics.width == 640 && Graphics.height == 480 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +

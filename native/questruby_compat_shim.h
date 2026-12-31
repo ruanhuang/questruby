@@ -499,7 +499,7 @@ static const char questruby_compat_shim[] =
     "    end\n"
     "    attr_reader :width, :height\n"
     "    def resize_screen(w, h)\n"
-    "      @width = w.to_i; @height = h.to_i; nil\n"
+    "      @width = [w.to_i, 1].max; @height = [h.to_i, 1].max; nil\n"
     "    end\n"
     "    def update; @frame_count += 1; nil; end\n"
     "    def wait(duration); nil; end\n"
