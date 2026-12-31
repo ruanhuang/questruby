@@ -807,6 +807,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "b = Bitmap.new('Graphics/Pictures/synthetic'); q = b.dup; q.filename << 'X'; ok0 = b.width == 32 && b.height == 32 && b.filename == 'Graphics/Pictures/synthetic' && q.filename == 'Graphics/Pictures/syntheticX' && !b.disposed?; c = Bitmap.new(4, 3); ok1 = c.width == 4 && c.height == 3 && c.filename.nil?; begin; Bitmap.new(4); ok2 = false; rescue ArgumentError; ok2 = true; end; b.dispose; c.dispose; ok0 && ok1 && ok2 && b.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
