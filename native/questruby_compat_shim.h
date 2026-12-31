@@ -1115,6 +1115,7 @@ static const char questruby_compat_shim[] =
     "      retry\n"
     "    end\n"
     "  end\n"
+    "  def rgss_stop; raise SystemExit, 0; end\n"
     "  def msgbox(*args)\n"
     "    $stderr.puts(args.map { |a| a.to_s }.join)\n"
     "    nil\n"
