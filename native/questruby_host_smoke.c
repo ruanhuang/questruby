@@ -154,6 +154,15 @@ int main(int argc, char **argv) {
          "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) && "
          "b.get_pixel(2, 1) == Color.new(255, 0, 0, 255) && "
          "b.get_pixel(0, 2) == Color.new(0, 255, 0, 255) ? 1 : 0", 1},
+        {"b = Bitmap.new(3, 2); "
+         "b.gradient_fill_rect(0, 0, 3, 1, Color.new(0, 0, 0, 255), "
+         "Color.new(100, 200, 50, 255)); "
+         "b.gradient_fill_rect(Rect.new(0, 1, 1, 1), "
+         "Color.new(10, 20, 30, 40), Color.new(200, 0, 0, 255), true); "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 255) && "
+         "b.get_pixel(1, 0) == Color.new(50, 100, 25, 255) && "
+         "b.get_pixel(2, 0) == Color.new(100, 200, 50, 255) && "
+         "b.get_pixel(0, 1) == Color.new(10, 20, 30, 40) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
