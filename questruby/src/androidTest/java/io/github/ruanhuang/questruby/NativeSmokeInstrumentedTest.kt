@@ -747,6 +747,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "e = RPG::Event.new(3, 4); e.name = 'Synthetic'; e.pages[0].graphic.character_name = 'hero'; e.pages[0].list = [RPG::EventCommand.new(101, 0, ['x'])]; q = e.dup; q.name << 'X'; q.pages[0].graphic.character_name << 'X'; q.pages[0].condition.self_switch_ch.replace('B'); q.pages[0].move_route.list.clear; q.pages[0].list[0].parameters[0] = 'y'; q.pages << RPG::Event::Page.new; ok0 = e.name == 'Synthetic' && e.pages.size == 1 && e.pages[0].graphic.character_name == 'hero' && e.pages[0].condition.self_switch_ch == 'A' && e.pages[0].move_route.list.size == 1 && e.pages[0].list[0].parameters == ['x'] && q.x == 3 && q.y == 4; r = e.clone; r.pages.clear; ok1 = e.pages.size == 1 && r.pages.empty?; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
