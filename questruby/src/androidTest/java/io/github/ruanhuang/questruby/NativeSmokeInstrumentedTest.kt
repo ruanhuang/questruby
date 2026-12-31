@@ -444,6 +444,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "old = Font.default_size; Font.default_size = 0; a = Font.default_size; Font.default_size = 99999; b = Font.default_size; Font.default_size = 32; c = Font.new.size; Font.default_size = old; a == 1 && b == 1000 && c == 32 && Font.default_size == old ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +
