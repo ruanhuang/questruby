@@ -733,6 +733,10 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "a = RPG::BGM.new('Synthetic', 80, 90); q = a.dup; q.name << 'X'; q.volume = 10; ok0 = a.name == 'Synthetic' && a.volume == 80 && q.name == 'SyntheticX' && q.pitch == 90 && q.is_a?(RPG::BGM); r = a.clone; r.name.replace('Other'); ok1 = a.name == 'Synthetic' && r.name == 'Other' && r.volume == 80; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "m = RPG::MoveCommand.new(5, [1, 'a']); q = m.dup; q.parameters << 9; q.code = 7; ok0 = m.parameters == [1, 'a'] && m.code == 5 && q.parameters == [1, 'a', 9]; e = RPG::EventCommand.new(101, 2, ['x']); r = e.clone; r.parameters[0] = 'y'; r.indent = 3; ok1 = e.parameters == ['x'] && e.indent == 2 && r.parameters == ['y'] && r.code == 101; ok0 && ok1 ? 1 : 0",
                 1L,
             )
