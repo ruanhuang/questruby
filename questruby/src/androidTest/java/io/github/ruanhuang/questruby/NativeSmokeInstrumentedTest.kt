@@ -211,6 +211,15 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "b = Bitmap.new(3, 3); b.fill_rect(0, 0, 3, 3, " +
+                    "Color.new(10, 20, 30, 255)); " +
+                    "b.radial_blur(120, 16).equal?(b) && " +
+                    "b.get_pixel(1, 1) == Color.new(10, 20, 30, 255) && " +
+                    "b.get_pixel(0, 0) == Color.new(10, 20, 30, 255) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0",
                 1L,
             )

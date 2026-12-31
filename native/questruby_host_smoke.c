@@ -194,6 +194,11 @@ int main(int argc, char **argv) {
          "b.hue_change(120).equal?(b) && "
          "b.get_pixel(0, 0) == Color.new(0, 255, 0, 255) && "
          "b.get_pixel(1, 0) == Color.new(128, 128, 128, 200) ? 1 : 0", 1},
+        {"b = Bitmap.new(3, 3); b.fill_rect(0, 0, 3, 3, "
+         "Color.new(10, 20, 30, 255)); "
+         "b.radial_blur(120, 16).equal?(b) && "
+         "b.get_pixel(1, 1) == Color.new(10, 20, 30, 255) && "
+         "b.get_pixel(0, 0) == Color.new(10, 20, 30, 255) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
