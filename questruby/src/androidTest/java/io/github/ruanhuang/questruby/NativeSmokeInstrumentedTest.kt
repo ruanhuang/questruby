@@ -727,6 +727,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "c = Color.new(10, 20, 30, 40); q = c.dup; q.red = 99; ok0 = c.red == 10 && q.green == 20 && q == Color.new(99, 20, 30, 40); t = Tone.new(1, 2, 3, 4); r = t.clone; r.gray = 77; ok1 = t.gray == 4 && r.red == 1; x = Rect.new(1, 2, 100, 50); y = x.dup; y.x = 99; ok2 = x.x == 1 && y.width == 100 && !y.empty?; ok0 && ok1 && ok2 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
