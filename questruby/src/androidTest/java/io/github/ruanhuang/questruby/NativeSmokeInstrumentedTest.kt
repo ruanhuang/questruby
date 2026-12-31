@@ -301,7 +301,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "w = Window.new; w.padding == 12 && (w.padding = 20) == 20 && " +
+                "w = Window.new; w.padding == 12 && w.padding_bottom == 12 && (w.padding_bottom = 18) == 18 && (w.padding = 20) == 20 && " +
                     "w.visible && w.active && w.opacity == 255 && " +
                     "w.openness == 255 && w.open? && w.contents.nil? ? 1 : 0",
                 1L,
