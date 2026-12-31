@@ -275,6 +275,7 @@ int main(int argc, char **argv) {
          "RPG::BGS.new('amb', 70, 100).play(876); "
          "a = Audio.bgm_pos; b = Audio.bgs_pos; RPG::BGM.stop; RPG::BGS.stop; "
          "a == 4321 && b == 876 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
+        {"f = RPG::AudioFile.new('synthetic', 999, 999); a = [f.volume, f.pitch]; f.volume = -5; f.pitch = 1; a == [100, 150] && f.volume == 0 && f.pitch == 50 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
