@@ -23,6 +23,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: questruby-build
+          retention-days: 3
           path: |
             questruby/build/outputs/aar/
             sample/build/outputs/apk/debug/
