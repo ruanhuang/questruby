@@ -288,6 +288,7 @@ int main(int argc, char **argv) {
         {"v = Viewport.new(1, 2, -10, -20); a = [v.rect.x, v.rect.y, v.rect.width, v.rect.height]; v.rect = Rect.new(3, 4, 320, -1); b = [v.rect.width, v.rect.height]; v2 = Viewport.new(Rect.new(5, 6, -7, 240)); a == [1, 2, 0, 0] && b == [320, 0] && v2.rect.width == 0 && v2.rect.height == 240 ? 1 : 0", 1},
         {"w = Window.new(0, 0, 100, 100); w.cursor_rect = Rect.new(1, 2, -10, 30); a = [w.cursor_rect.x, w.cursor_rect.y, w.cursor_rect.width, w.cursor_rect.height]; w.cursor_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30] && w.cursor_rect.width == 50 && w.cursor_rect.height == 0 ? 1 : 0", 1},
         {"s = Sprite.new; s.src_rect = Rect.new(1, 2, -10, 30); a = [s.src_rect.x, s.src_rect.y, s.src_rect.width, s.src_rect.height, s.width, s.height]; s.src_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30, 0, 30] && s.src_rect.width == 50 && s.src_rect.height == 0 ? 1 : 0", 1},
+        {"s = Sprite.new; d = s.wave_speed; s.wave_speed = -90; a = s.wave_speed; s.wave_speed = 720; d == 360 && a == 0 && s.wave_speed == 720 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
