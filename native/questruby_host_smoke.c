@@ -254,6 +254,10 @@ int main(int argc, char **argv) {
          "Graphics.brightness = -5; b = Graphics.brightness; "
          "Graphics.brightness = 255; a == 255 && b == 0 && "
          "Graphics.brightness == 255 ? 1 : 0", 1},
+        {"Graphics.frame_rate = 999; a = Graphics.frame_rate; "
+         "Graphics.frame_rate = 1; b = Graphics.frame_rate; "
+         "Graphics.frame_rate = 60; a == 120 && b == 10 && "
+         "Graphics.frame_rate == 60 ? 1 : 0", 1},
         {"t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); "
          "t.flags = Table.new(4); t.bitmaps.size == 9 && "
          "t.bitmaps[0].width == 32 && t.bitmaps[8].nil? && "

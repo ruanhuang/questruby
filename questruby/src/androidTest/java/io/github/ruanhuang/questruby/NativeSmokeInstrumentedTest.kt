@@ -353,6 +353,14 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Graphics.frame_rate = 999; a = Graphics.frame_rate; " +
+                    "Graphics.frame_rate = 1; b = Graphics.frame_rate; " +
+                    "Graphics.frame_rate = 60; a == 120 && b == 10 && " +
+                    "Graphics.frame_rate == 60 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); " +
                     "t.flags = Table.new(4); t.bitmaps.size == 9 && " +
                     "t.bitmaps[0].width == 32 && t.bitmaps[8].nil? && " +
