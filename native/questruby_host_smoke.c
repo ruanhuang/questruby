@@ -148,6 +148,12 @@ int main(int argc, char **argv) {
          "b.set_pixel(1, 1, Color.new(10, 20, 30, 40)); "
          "b.get_pixel(1, 1) == Color.new(10, 20, 30, 40) && "
          "b.get_pixel(9, 9) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
+        {"b = Bitmap.new(3, 3); "
+         "b.fill_rect(1, 0, 2, 2, Color.new(255, 0, 0, 255)); "
+         "b.fill_rect(Rect.new(0, 2, 1, 1), Color.new(0, 255, 0, 255)); "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) && "
+         "b.get_pixel(2, 1) == Color.new(255, 0, 0, 255) && "
+         "b.get_pixel(0, 2) == Color.new(0, 255, 0, 255) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
