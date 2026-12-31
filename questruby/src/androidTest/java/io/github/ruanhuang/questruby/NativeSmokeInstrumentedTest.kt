@@ -463,6 +463,7 @@ class NativeSmokeInstrumentedTest {
             assertEval(engine, "s = Sprite.new; d = s.wave_phase; s.wave_phase = -45; a = s.wave_phase; s.wave_phase = 90; d == 0 && a == 0 && s.wave_phase == 90 ? 1 : 0", 1L)
             assertEval(engine, "w = Window.new; d = w.viewport; v = Viewport.new(0, 0, 64, 64); w.viewport = v; d.nil? && w.viewport.equal?(v) ? 1 : 0", 1L)
             assertEval(engine, "Font.default_name = ['QuestTestFont']; ok = Font.exist?('QuestTestFont') && Font.exist?(['Nope', 'QuestTestFont']) && !Font.exist?('Nope') && !Font.exist?(nil); Font.default_name = nil; ok && !Font.exist?('QuestTestFont') ? 1 : 0", 1L)
+            assertEval(engine, "t = Table.new(2, 2); t[0, 0] = 99999; t[1, 0] = -99999; t[0, 1] = 123; t[0, 0] == 32767 && t[1, 0] == -32768 && t[0, 1] == 123 ? 1 : 0", 1L)
             assertEval(
                 engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
