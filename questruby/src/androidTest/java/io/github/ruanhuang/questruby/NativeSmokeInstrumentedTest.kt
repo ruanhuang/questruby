@@ -720,6 +720,11 @@ class NativeSmokeInstrumentedTest {
                 "w = Window.new(1, 2, 100, 80); w.contents = Bitmap.new(10, 10); w.cursor_rect = Rect.new(3, 4, 5, 6); w.tone = Tone.new(1, 2, 3, 4); w.x = 7; q = w.dup; q.cursor_rect.x = 88; q.tone.gray = 77; q.x = 99; ok0 = w.cursor_rect.x == 3 && w.tone.gray == 4 && w.x == 7 && q.contents.equal?(w.contents); r = w.clone; r.dispose; ok1 = r.disposed? && !w.disposed?; w.dispose; ok0 && ok1 && w.disposed? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
