@@ -279,6 +279,7 @@ int main(int argc, char **argv) {
         {"w = Window.new; w.padding = -5; w.padding_bottom = -1; a = [w.padding, w.padding_bottom]; w.padding = 20; a == [0, 0] && w.padding == 20 && w.padding_bottom == 0 ? 1 : 0", 1},
         {"s = Sprite.new; s.bush_depth = -8; a = s.bush_depth; s.bush_depth = 16; a == 0 && s.bush_depth == 16 ? 1 : 0", 1},
         {"s = Sprite.new; s.wave_amp = -4; a = s.wave_amp; s.wave_amp = 6; a == 0 && s.wave_amp == 6 ? 1 : 0", 1},
+        {"s = Sprite.new; s.wave_length = 0; a = s.wave_length; s.wave_length = -10; b = s.wave_length; s.wave_length = 90; a == 1 && b == 1 && s.wave_length == 90 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
