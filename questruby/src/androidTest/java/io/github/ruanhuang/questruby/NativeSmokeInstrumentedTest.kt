@@ -782,6 +782,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "t = RPG::Troop.new; t.name = 'Synthetic'; t.members = [RPG::Troop::Member.new]; t.pages[0].condition.turn_a = 3; q = t.dup; q.name << 'X'; q.members[0].x = 9; q.members.clear; q.pages[0].condition.turn_a = 9; q.pages[0].list[0].code = 9; q.pages.clear; ok0 = t.name == 'Synthetic' && t.members.size == 1 && t.members[0].x == 0 && t.pages.size == 1 && t.pages[0].condition.turn_a == 3 && t.pages[0].list[0].code == 0 && q.name == 'SyntheticX'; a = RPG::Animation.new; a.name = 'Synthetic'; a.animation_name = 'anim'; a.frames[0].cell_data = Table.new(2, 1); a.frames[0].cell_data[0] = 5; a.timings = [RPG::Animation::Timing.new]; a.timings[0].se.name = 'se'; r = a.clone; r.name << 'X'; r.animation_name << 'X'; r.frames[0].cell_data[0] = 9; r.frames.clear; r.timings[0].se.name << 'X'; r.timings[0].flash_color.set(1, 2, 3, 4); r.timings.clear; ok1 = a.name == 'Synthetic' && a.animation_name == 'anim' && a.frames.size == 1 && a.frames[0].cell_data[0] == 5 && a.timings.size == 1 && a.timings[0].se.name == 'se' && a.timings[0].flash_color.red == 255 && r.name == 'SyntheticX'; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
