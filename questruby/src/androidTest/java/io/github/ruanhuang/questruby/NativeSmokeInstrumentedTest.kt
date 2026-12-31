@@ -713,6 +713,7 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "p = Plane.new; p.bitmap = Bitmap.new(40, 30); p.color = Color.new(10, 20, 30, 40); p.tone = Tone.new(1, 2, 3, 4); p.ox = 5; q = p.dup; q.color.red = 88; q.tone.gray = 77; q.ox = 99; ok0 = p.color.red == 10 && p.tone.gray == 4 && p.ox == 5 && q.bitmap.equal?(p.bitmap); r = p.clone; r.dispose; ok1 = r.disposed? && !p.disposed?; p.dispose; ok0 && ok1 && p.disposed? ? 1 : 0",
+                "w = Window.new(1, 2, 100, 80); w.contents = Bitmap.new(10, 10); w.cursor_rect = Rect.new(3, 4, 5, 6); w.tone = Tone.new(1, 2, 3, 4); w.x = 7; q = w.dup; q.cursor_rect.x = 88; q.tone.gray = 77; q.x = 99; ok0 = w.cursor_rect.x == 3 && w.tone.gray == 4 && w.x == 7 && q.contents.equal?(w.contents); r = w.clone; r.dispose; ok1 = r.disposed? && !w.disposed?; w.dispose; ok0 && ok1 && w.disposed? ? 1 : 0",
                 1L,
             )
             // Chdir wiring: '.' resolves to the game dir, so a
