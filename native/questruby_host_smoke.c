@@ -378,6 +378,7 @@ int main(int argc, char **argv) {
         {"RPG::Cache.clear; a = RPG::Cache.picture('synthetic'); a.dispose; b = RPG::Cache.picture('synthetic'); ok0 = !b.equal?(a) && !b.disposed? && b.filename == 'synthetic'; e = RPG::Cache.empty_bitmap; e.dispose; f = RPG::Cache.picture(''); ok1 = !f.equal?(e) && !f.disposed? && f.equal?(RPG::Cache.empty_bitmap); RPG::Cache.clear; ok0 && ok1 ? 1 : 0", 1},
         {"RPG::Cache.clear; s = 'synthetic'; a = RPG::Cache.picture(s); s << 'X'; b = RPG::Cache.picture('synthetic'); ok = a.equal?(b) && a.filename == 'synthetic' && s == 'syntheticX'; RPG::Cache.clear; ok ? 1 : 0", 1},
         {"RPG::Cache.clear; a = RPG::Cache.picture('synthetic'); a.filename << 'X'; b = RPG::Cache.picture('synthetic'); ok = a.equal?(b) && a.filename == 'synthetic' && b.filename == 'synthetic'; RPG::Cache.clear; ok ? 1 : 0", 1},
+        {"RPG::Cache.clear; a = RPG::Cache.picture('synthetic'); c = RPG::Cache.picture('synthetic', 90); e = RPG::Cache.empty_bitmap; RPG::Cache.clear; ok0 = a.disposed? && c.disposed? && e.disposed?; b = RPG::Cache.picture('synthetic'); f = RPG::Cache.empty_bitmap; ok1 = !b.equal?(a) && !b.disposed? && !f.equal?(e) && !f.disposed?; RPG::Cache.clear; ok0 && ok1 ? 1 : 0", 1},
         {"api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
