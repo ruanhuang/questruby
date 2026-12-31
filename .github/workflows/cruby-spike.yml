@@ -265,6 +265,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: packaging-log
+          retention-days: 3
           path: packaging.log
           if-no-files-found: ignore
 
@@ -338,6 +339,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: emulator-log
+          retention-days: 3
           path: emulator.log
           if-no-files-found: ignore
 
@@ -393,5 +395,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: host-smoke-log
+          retention-days: 3
           path: smoke.log
           if-no-files-found: ignore
