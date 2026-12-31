@@ -797,6 +797,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "vp = Viewport.new(0, 0, 10, 10); w = RPG::Weather.new(vp); w.type = 1; w.max = 20; w.ox = 5; q = w.dup; q.type = 2; q.max = 9; q.ox = 99; q.dispose; ok0 = w.type == 1 && w.max == 20 && w.ox == 5 && !w.disposed? && q.viewport.equal?(vp) && q.disposed?; r = w.clone; r.oy = 7; ok1 = w.oy == 0 && r.oy == 7 && !r.disposed?; w.dispose; ok0 && ok1 && w.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )

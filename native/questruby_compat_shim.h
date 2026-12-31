@@ -1394,6 +1394,7 @@ static const char questruby_compat_shim[] =
     "    def update; nil; end\n"
     "    def dispose; @disposed = true; nil; end\n"
     "    def disposed?; @disposed; end\n"
+    "    def initialize_copy(other); super; self; end\n"
     "  end\n"
     "end\n"
     "class Tilemap\n"
