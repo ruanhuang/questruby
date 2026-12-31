@@ -405,6 +405,10 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "f = RPG::AudioFile.new('synthetic', 999, 999); a = [f.volume, f.pitch]; f.volume = -5; f.pitch = 1; a == [100, 150] && f.volume == 0 && f.pitch == 50 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "w = Window.new; w.padding = -5; w.padding_bottom = -1; a = [w.padding, w.padding_bottom]; w.padding = 20; a == [0, 0] && w.padding == 20 && w.padding_bottom == 0 ? 1 : 0",
                 1L,
             )
