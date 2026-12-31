@@ -642,6 +642,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "old = Graphics.frame_count; Graphics.wait(3); a = Graphics.frame_count; Graphics.wait(-2); b = Graphics.frame_count; Graphics.frame_reset; c = Graphics.frame_count; Graphics.frame_count = old; a == old + 3 && b == a && c == 0 && Graphics.frame_count == old ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0",
                 1L,
             )
