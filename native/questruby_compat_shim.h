@@ -517,6 +517,8 @@ static const char questruby_compat_shim[] =
     "  end\n"
     "  def open?; @openness >= 255; end\n"
     "  def close?; @openness <= 0; end\n"
+    "  def opening?; !!@opening; end\n"
+    "  def closing?; !!@closing; end\n"
     "  def open; @opening = true; @closing = false; self; end\n"
     "  def close; @closing = true; @opening = false; self; end\n"
     "  def disposed?; @disposed; end\n"

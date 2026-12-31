@@ -665,6 +665,11 @@ class NativeSmokeInstrumentedTest {
                 "w = Window.new(0, 0, 100, 50); w.openness = 0; ok0 = w.close? && !w.open?; w.open; w.update; ok1 = w.openness > 0 && w.openness < 255; 10.times { w.update }; ok2 = w.open? && w.openness == 255; w.close; w.update; ok3 = w.openness < 255 && w.openness > 0; 10.times { w.update }; ok4 = w.close? && w.openness == 0; w.dispose; ok0 && ok1 && ok2 && ok3 && ok4 && w.disposed? ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "w = Window.new(0, 0, 100, 50); w.openness = 0; ok0 = !w.opening? && !w.closing?; w.open; ok1 = w.opening? && !w.closing?; 10.times { w.update }; ok2 = w.open? && !w.opening? && !w.closing?; w.close; ok3 = w.closing? && !w.opening?; 10.times { w.update }; ok4 = w.close? && !w.closing? && !w.opening?; w.dispose; ok0 && ok1 && ok2 && ok3 && ok4 && w.disposed? ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
