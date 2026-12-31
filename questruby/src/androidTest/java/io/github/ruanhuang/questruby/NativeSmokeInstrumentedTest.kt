@@ -345,6 +345,14 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); " +
+                    "t.flags = Table.new(4); t.bitmaps.size == 9 && " +
+                    "t.bitmaps[0].width == 32 && t.bitmaps[8].nil? && " +
+                    "t.flags.xsize == 4 && t.visible && !t.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +
