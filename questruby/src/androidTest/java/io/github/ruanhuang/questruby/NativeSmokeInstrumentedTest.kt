@@ -802,6 +802,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "c = Color.new(10, 20, 30, 40); q = c.dup; q.red = 99; q.alpha = 1; ok0 = c.red == 10 && c.alpha == 40 && q.green == 20 && q.blue == 30; t = Tone.new(-5, 6, 7, 8); u = t.clone; u.gray = 99; u.red = 50; ok1 = t.gray == 8 && t.red == -5 && u.green == 6; r = Rect.new(1, 2, 3, 4); v = r.dup; v.x = 99; v.width = 88; ok2 = r.x == 1 && r.width == 3 && v.y == 2 && v.height == 4; ok0 && ok1 && ok2 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
