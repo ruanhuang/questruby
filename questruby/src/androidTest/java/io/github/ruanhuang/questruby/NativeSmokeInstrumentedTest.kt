@@ -386,6 +386,14 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "s = Sprite.new; p = Plane.new; s.blend_type = 99; " +
+                    "p.blend_type = -1; a = s.blend_type; b = p.blend_type; " +
+                    "s.blend_type = 1; a == 2 && b == 0 && " +
+                    "s.blend_type == 1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
                     "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && " +
                     "!Input.press?(Input::C) && !Input.trigger?(Input::C) && " +
