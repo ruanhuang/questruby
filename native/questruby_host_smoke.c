@@ -250,6 +250,10 @@ int main(int argc, char **argv) {
          "Graphics.height == 416 ? 1 : 0", 1},
         {"Graphics.play_movie('synthetic.ogv').nil? ? 1 : 0", 1},
         {"b = Graphics.snap_to_bitmap; b.is_a?(Bitmap) && b.width == Graphics.width && b.height == Graphics.height ? 1 : 0", 1},
+        {"Graphics.brightness = 999; a = Graphics.brightness; "
+         "Graphics.brightness = -5; b = Graphics.brightness; "
+         "Graphics.brightness = 255; a == 255 && b == 0 && "
+         "Graphics.brightness == 255 ? 1 : 0", 1},
         {"t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); "
          "t.flags = Table.new(4); t.bitmaps.size == 9 && "
          "t.bitmaps[0].width == 32 && t.bitmaps[8].nil? && "

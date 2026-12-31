@@ -345,6 +345,14 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Graphics.brightness = 999; a = Graphics.brightness; " +
+                    "Graphics.brightness = -5; b = Graphics.brightness; " +
+                    "Graphics.brightness = 255; a == 255 && b == 0 && " +
+                    "Graphics.brightness == 255 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); " +
                     "t.flags = Table.new(4); t.bitmaps.size == 9 && " +
                     "t.bitmaps[0].width == 32 && t.bitmaps[8].nil? && " +
