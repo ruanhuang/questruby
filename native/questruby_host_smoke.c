@@ -168,6 +168,13 @@ int main(int argc, char **argv) {
          "b.blur.equal?(b) && "
          "b.get_pixel(1, 1) == Color.new(28, 28, 28, 28) && "
          "b.get_pixel(0, 0) == Color.new(64, 64, 64, 64) ? 1 : 0", 1},
+        {"b = Bitmap.new(3, 3); "
+         "b.fill_rect(0, 0, 3, 3, Color.new(9, 9, 9, 255)); "
+         "b.clear_rect(1, 1, 1, 1); "
+         "b.clear_rect(Rect.new(0, 0, 1, 1)); "
+         "b.get_pixel(1, 1) == Color.new(0, 0, 0, 0) && "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) && "
+         "b.get_pixel(2, 2) == Color.new(9, 9, 9, 255) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
