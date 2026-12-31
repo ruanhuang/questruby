@@ -680,6 +680,11 @@ class NativeSmokeInstrumentedTest {
                 "m = RPG::ME.new('synthetic', 80, 110); m.play; l = RPG::ME.last; e = RPG::SE.new('synthetic2', 70, 90); e.play; el = RPG::SE.last; ok = l.is_a?(RPG::ME) && l.name == 'synthetic' && l.volume == 80 && l.pitch == 110 && !l.equal?(m) && el.is_a?(RPG::SE) && el.name == 'synthetic2' && el.volume == 70 && el.pitch == 90 && !el.equal?(e); RPG::ME.stop; RPG::SE.stop; ok ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "RPG::Cache.clear; a = RPG::Cache.empty_bitmap; b = RPG::Cache.empty_bitmap; ok0 = a.is_a?(Bitmap) && a.width == 32 && a.height == 32 && a.equal?(b); RPG::Cache.clear; c = RPG::Cache.empty_bitmap; ok1 = !c.equal?(a) && c.width == 32; RPG::Cache.clear; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
