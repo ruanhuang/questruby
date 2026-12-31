@@ -349,6 +349,7 @@ int main(int argc, char **argv) {
         {"w = Window.new(0, 0, 100, 50); ok0 = w.contents_width == 76 && w.contents_height == 26; w.padding = 10; w.padding_bottom = 5; ok1 = w.contents_width == 80 && w.contents_height == 35; w.move(0, 0, 10, 10); ok2 = w.contents_width == 0 && w.contents_height == 0; w.dispose; ok0 && ok1 && ok2 && w.disposed? ? 1 : 0", 1},
         {"m = RPG::ME.new('synthetic', 80, 110); m.play; l = RPG::ME.last; e = RPG::SE.new('synthetic2', 70, 90); e.play; el = RPG::SE.last; ok = l.is_a?(RPG::ME) && l.name == 'synthetic' && l.volume == 80 && l.pitch == 110 && !l.equal?(m) && el.is_a?(RPG::SE) && el.name == 'synthetic2' && el.volume == 70 && el.pitch == 90 && !el.equal?(e); RPG::ME.stop; RPG::SE.stop; ok ? 1 : 0", 1},
         {"RPG::Cache.clear; a = RPG::Cache.empty_bitmap; b = RPG::Cache.empty_bitmap; ok0 = a.is_a?(Bitmap) && a.width == 32 && a.height == 32 && a.equal?(b); RPG::Cache.clear; c = RPG::Cache.empty_bitmap; ok1 = !c.equal?(a) && c.width == 32; RPG::Cache.clear; ok0 && ok1 ? 1 : 0", 1},
+        {"t = Table.new(2, 2); t[0, 0] = 7; u = t.dup; u[0, 0] = 9; ok0 = t[0, 0] == 7 && u[0, 0] == 9 && u.xsize == 2 && u.ysize == 2; v = t.clone; v[1, 1] = 5; ok1 = t[1, 1] == 0 && v[1, 1] == 5; ok0 && ok1 ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {
