@@ -291,6 +291,7 @@ int main(int argc, char **argv) {
         {"s = Sprite.new; d = s.wave_speed; s.wave_speed = -90; a = s.wave_speed; s.wave_speed = 720; d == 360 && a == 0 && s.wave_speed == 720 ? 1 : 0", 1},
         {"s = Sprite.new; d = s.wave_phase; s.wave_phase = -45; a = s.wave_phase; s.wave_phase = 90; d == 0 && a == 0 && s.wave_phase == 90 ? 1 : 0", 1},
         {"w = Window.new; d = w.viewport; v = Viewport.new(0, 0, 64, 64); w.viewport = v; d.nil? && w.viewport.equal?(v) ? 1 : 0", 1},
+        {"Font.default_name = ['QuestTestFont']; ok = Font.exist?('QuestTestFont') && Font.exist?(['Nope', 'QuestTestFont']) && !Font.exist?('Nope') && !Font.exist?(nil); Font.default_name = nil; ok && !Font.exist?('QuestTestFont') ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "
