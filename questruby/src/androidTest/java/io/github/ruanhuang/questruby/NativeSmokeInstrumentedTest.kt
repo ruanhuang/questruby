@@ -858,6 +858,7 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "RPG::Cache.clear; a = RPG::Cache.picture(:synthetic); b = RPG::Cache.picture('synthetic'); c = RPG::Cache.load_bitmap(nil, 'synthetic'); d = RPG::Cache.load_bitmap('', :synthetic); ok = a.equal?(b) && a.filename == 'synthetic' && c.equal?(d) && c.filename == 'synthetic' && !a.equal?(c); RPG::Cache.clear; ok ? 1 : 0",
+                "RPG::Cache.clear; a = RPG::Cache.picture('synthetic', 90); b = RPG::Cache.picture('synthetic', 90.0); c = RPG::Cache.tile('synthetic', 1); d = RPG::Cache.tile('synthetic', 1.0); e = RPG::Cache.load_bitmap('Graphics/Pictures/', 'synthetic', '90'); f = RPG::Cache.load_bitmap('Graphics/Pictures/', 'synthetic', 90); ok = a.equal?(b) && c.equal?(d) && e.equal?(f) && !a.equal?(e); RPG::Cache.clear; ok ? 1 : 0",
                 1L,
             )
             assertEval(

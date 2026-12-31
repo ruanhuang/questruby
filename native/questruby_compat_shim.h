@@ -1361,7 +1361,7 @@ static const char questruby_compat_shim[] =
     "      def fetch(kind, filename, *extra)\n"
     "        name = filename.to_s.dup\n"
     "        return empty_bitmap if name.empty?\n"
-    "        key = [kind, name, extra]\n"
+    "        key = [kind, name, extra.map { |v| v.to_i }]\n"
     "        cached = @store[key]\n"
     "        if cached.nil? || cached.disposed?\n"
     "          cached = Bitmap.new(name); @store[key] = cached\n"
