@@ -742,6 +742,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "r = RPG::MoveRoute.new; r.list = [RPG::MoveCommand.new(5, [1])]; q = r.dup; q.list << RPG::MoveCommand.new; q.list[0].parameters << 9; q.repeat = false; ok0 = r.list.size == 1 && r.list[0].parameters == [1] && r.repeat && q.list.size == 2 && q.list[0].code == 5; e = RPG::CommonEvent.new; e.name = 'Synthetic'; e.list = [RPG::EventCommand.new(101, 0, ['x'])]; f = e.clone; f.name << 'X'; f.list[0].parameters[0] = 'y'; f.list.clear; ok1 = e.name == 'Synthetic' && e.list.size == 1 && e.list[0].parameters == ['x'] && f.name == 'SyntheticX'; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
