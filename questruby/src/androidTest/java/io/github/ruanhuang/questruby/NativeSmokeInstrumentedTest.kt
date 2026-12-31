@@ -732,6 +732,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "a = RPG::BGM.new('Synthetic', 80, 90); q = a.dup; q.name << 'X'; q.volume = 10; ok0 = a.name == 'Synthetic' && a.volume == 80 && q.name == 'SyntheticX' && q.pitch == 90 && q.is_a?(RPG::BGM); r = a.clone; r.name.replace('Other'); ok1 = a.name == 'Synthetic' && r.name == 'Other' && r.volume == 80; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
