@@ -175,6 +175,13 @@ int main(int argc, char **argv) {
          "b.get_pixel(1, 1) == Color.new(0, 0, 0, 0) && "
          "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) && "
          "b.get_pixel(2, 2) == Color.new(9, 9, 9, 255) ? 1 : 0", 1},
+        {"s = Bitmap.new(2, 1); s.fill_rect(0, 0, 2, 1, "
+         "Color.new(100, 0, 0, 255)); b = Bitmap.new(3, 2); "
+         "b.blt(1, 1, s, Rect.new(0, 0, 2, 1)).equal?(b) && "
+         "b.get_pixel(1, 1) == Color.new(100, 0, 0, 255) && "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) && "
+         "b.blt(0, 0, s, Rect.new(0, 0, 1, 1), 0) && "
+         "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
