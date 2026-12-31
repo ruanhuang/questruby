@@ -722,6 +722,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "t = Tilemap.new; t.bitmaps[0] = Bitmap.new(32, 32); t.autotiles[0] = Bitmap.new(16, 16); t.ox = 5; q = t.dup; q.bitmaps[0] = nil; q.autotiles[0] = nil; q.ox = 99; ok0 = !t.bitmaps[0].nil? && !t.autotiles[0].nil? && t.ox == 5 && q.bitmaps.size == 9 && q.autotiles.size == 7; r = t.clone; r.dispose; ok1 = r.disposed? && !t.disposed? && r.bitmaps[0].equal?(t.bitmaps[0]); t.dispose; ok0 && ok1 && t.disposed? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
