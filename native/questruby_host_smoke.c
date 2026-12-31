@@ -342,6 +342,7 @@ int main(int argc, char **argv) {
         {"n = 0; r = rgss_main { n += 1; raise RGSSReset if n == 1; 7 }; ok0 = n == 2 && r == 7; ok1 = msgbox('hi').nil? && msgbox_p('hi').nil?; ok0 && ok1 ? 1 : 0", 1},
         {"old = Graphics.frame_count; Graphics.wait(3); a = Graphics.frame_count; Graphics.wait(-2); b = Graphics.frame_count; Graphics.frame_reset; c = Graphics.frame_count; Graphics.frame_count = old; a == old + 3 && b == a && c == 0 && Graphics.frame_count == old ? 1 : 0", 1},
         {"w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0", 1},
+        {"RPG::Cache.clear; a = RPG::Cache.system('synthetic'); b = RPG::Cache.system('synthetic'); c = RPG::Cache.face('synthetic'); ok = a.equal?(b) && !a.equal?(c) && a.width == 32 && [:title1, :title2, :battleback1, :battleback2, :parallax].all? { |m| RPG::Cache.respond_to?(m) && RPG::Cache.send(m, 'synthetic').width == 32 }; RPG::Cache.clear; ok ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {

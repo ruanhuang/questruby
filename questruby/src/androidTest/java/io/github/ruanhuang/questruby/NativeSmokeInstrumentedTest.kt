@@ -650,6 +650,11 @@ class NativeSmokeInstrumentedTest {
                 "w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "RPG::Cache.clear; a = RPG::Cache.system('synthetic'); b = RPG::Cache.system('synthetic'); c = RPG::Cache.face('synthetic'); ok = a.equal?(b) && !a.equal?(c) && a.width == 32 && [:title1, :title2, :battleback1, :battleback2, :parallax].all? { |m| RPG::Cache.respond_to?(m) && RPG::Cache.send(m, 'synthetic').width == 32 }; RPG::Cache.clear; ok ? 1 : 0",
+                1L,
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")
