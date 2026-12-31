@@ -249,6 +249,7 @@ int main(int argc, char **argv) {
          "Graphics.brightness == 255 && Graphics.width == 544 && "
          "Graphics.height == 416 ? 1 : 0", 1},
         {"Graphics.play_movie('synthetic.ogv').nil? ? 1 : 0", 1},
+        {"b = Graphics.snap_to_bitmap; b.is_a?(Bitmap) && b.width == Graphics.width && b.height == Graphics.height ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "

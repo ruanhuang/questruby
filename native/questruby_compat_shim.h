@@ -489,6 +489,7 @@ static const char questruby_compat_shim[] =
     "    def transition(*args); nil; end\n"
     "    def frame_reset; nil; end\n"
     "    def play_movie(filename); @last_movie = filename.to_s; nil; end\n"
+    "    def snap_to_bitmap; Bitmap.new(@width, @height); end\n"
     "  end\n"
     "end\n"
     "module Input\n"
