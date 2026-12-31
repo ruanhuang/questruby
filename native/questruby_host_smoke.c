@@ -343,6 +343,7 @@ int main(int argc, char **argv) {
         {"old = Graphics.frame_count; Graphics.wait(3); a = Graphics.frame_count; Graphics.wait(-2); b = Graphics.frame_count; Graphics.frame_reset; c = Graphics.frame_count; Graphics.frame_count = old; a == old + 3 && b == a && c == 0 && Graphics.frame_count == old ? 1 : 0", 1},
         {"w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0", 1},
         {"RPG::Cache.clear; a = RPG::Cache.system('synthetic'); b = RPG::Cache.system('synthetic'); c = RPG::Cache.face('synthetic'); ok = a.equal?(b) && !a.equal?(c) && a.width == 32 && [:title1, :title2, :battleback1, :battleback2, :parallax].all? { |m| RPG::Cache.respond_to?(m) && RPG::Cache.send(m, 'synthetic').width == 32 }; RPG::Cache.clear; ok ? 1 : 0", 1},
+        {"b = RPG::BGM.new('synthetic', 80, 110); b.play; l = RPG::BGM.last; g = RPG::BGS.new('synthetic2', 70, 90); g.play; gl = RPG::BGS.last; ok = l.is_a?(RPG::BGM) && l.name == 'synthetic' && l.volume == 80 && l.pitch == 110 && !l.equal?(b) && gl.is_a?(RPG::BGS) && gl.name == 'synthetic2' && gl.volume == 70 && gl.pitch == 90; RPG::BGM.stop; RPG::BGS.stop; ok ? 1 : 0", 1},
         {"begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end", 1},
     };
     {
