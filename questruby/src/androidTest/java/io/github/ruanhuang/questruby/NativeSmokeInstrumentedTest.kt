@@ -248,6 +248,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "f = Font.new; ok = f.outline && !f.shadow && f.out_color == Color.new(0, 0, 0, 128); f.outline = false; f.shadow = true; f.out_color = Color.new(1, 2, 3, 4); ok && !f.outline && f.shadow && f.out_color == Color.new(1, 2, 3, 4) && Font.default_outline && !Font.default_shadow ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "v = Viewport.new(1, 2, 30, 40); " +
                     "v.rect == Rect.new(1, 2, 30, 40) && v.visible && " +
                     "v.z == 0 && v.ox == 0 && v.oy == 0 ? 1 : 0",

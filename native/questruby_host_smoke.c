@@ -211,6 +211,7 @@ int main(int argc, char **argv) {
          "f.color == Color.new(255, 255, 255, 255) ? 1 : 0", 1},
         {"Font.default_size = 18; f = Font.new; f.size == 18 && "
          "f.name.nil? ? 1 : 0", 1},
+        {"f = Font.new; ok = f.outline && !f.shadow && f.out_color == Color.new(0, 0, 0, 128); f.outline = false; f.shadow = true; f.out_color = Color.new(1, 2, 3, 4); ok && !f.outline && f.shadow && f.out_color == Color.new(1, 2, 3, 4) && Font.default_outline && !Font.default_shadow ? 1 : 0", 1},
         {"v = Viewport.new(1, 2, 30, 40); "
          "v.rect == Rect.new(1, 2, 30, 40) && v.visible && "
          "v.z == 0 && v.ox == 0 && v.oy == 0 ? 1 : 0", 1},
