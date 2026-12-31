@@ -287,6 +287,7 @@ int main(int argc, char **argv) {
         {"w = Window.new(0, 0, -10, -20); a = [w.width, w.height]; w.width = 320; w.height = -1; b = [w.width, w.height]; w.move(5, 6, -3, 240); a == [0, 0] && b == [320, 0] && w.x == 5 && w.y == 6 && w.width == 0 && w.height == 240 ? 1 : 0", 1},
         {"v = Viewport.new(1, 2, -10, -20); a = [v.rect.x, v.rect.y, v.rect.width, v.rect.height]; v.rect = Rect.new(3, 4, 320, -1); b = [v.rect.width, v.rect.height]; v2 = Viewport.new(Rect.new(5, 6, -7, 240)); a == [1, 2, 0, 0] && b == [320, 0] && v2.rect.width == 0 && v2.rect.height == 240 ? 1 : 0", 1},
         {"w = Window.new(0, 0, 100, 100); w.cursor_rect = Rect.new(1, 2, -10, 30); a = [w.cursor_rect.x, w.cursor_rect.y, w.cursor_rect.width, w.cursor_rect.height]; w.cursor_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30] && w.cursor_rect.width == 50 && w.cursor_rect.height == 0 ? 1 : 0", 1},
+        {"s = Sprite.new; s.src_rect = Rect.new(1, 2, -10, 30); a = [s.src_rect.x, s.src_rect.y, s.src_rect.width, s.src_rect.height, s.width, s.height]; s.src_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30, 0, 30] && s.src_rect.width == 50 && s.src_rect.height == 0 ? 1 : 0", 1},
         {"Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && "
          "Input::UP == 8 && Input.dir4 == 0 && Input.dir8 == 0 && "
          "!Input.press?(Input::C) && !Input.trigger?(Input::C) && "

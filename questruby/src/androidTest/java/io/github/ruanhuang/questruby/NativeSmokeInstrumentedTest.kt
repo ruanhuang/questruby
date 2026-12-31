@@ -458,6 +458,7 @@ class NativeSmokeInstrumentedTest {
                 1L,
             )
             assertEval(engine, "w = Window.new(0, 0, 100, 100); w.cursor_rect = Rect.new(1, 2, -10, 30); a = [w.cursor_rect.x, w.cursor_rect.y, w.cursor_rect.width, w.cursor_rect.height]; w.cursor_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30] && w.cursor_rect.width == 50 && w.cursor_rect.height == 0 ? 1 : 0", 1L)
+            assertEval(engine, "s = Sprite.new; s.src_rect = Rect.new(1, 2, -10, 30); a = [s.src_rect.x, s.src_rect.y, s.src_rect.width, s.src_rect.height, s.width, s.height]; s.src_rect = Rect.new(3, 4, 50, -1); a == [1, 2, 0, 30, 0, 30] && s.src_rect.width == 50 && s.src_rect.height == 0 ? 1 : 0", 1L)
             assertEval(
                 engine,
                 "Input::DOWN == 2 && Input::LEFT == 4 && Input::RIGHT == 6 && " +
