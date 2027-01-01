@@ -84,5 +84,8 @@ filters that direct-file listing by extension, and
 `countChildDirectories` / `countChildFiles` count the immediate
 subdirectories and direct files of one folder level, and
 `hasChildDirectories` / `hasChildFiles` answer whether a folder
-level holds any subdirectory or direct file at all.
+level holds any subdirectory or direct file at all, and
+`hasChildFilesWithExtensions` answers the same for one file kind
+on one level, and `hasUnder` answers whether anything lives below
+a directory at all.
 Table parsing and decryption are pending.

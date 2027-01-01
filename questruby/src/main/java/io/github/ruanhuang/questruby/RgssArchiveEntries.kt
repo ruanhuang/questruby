@@ -336,6 +336,23 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Whether [directory] holds at least one direct file entry
+     * whose name ends in one of [extensions], for callers deciding
+     * whether a folder level has anything of one file kind to
+     * scan. Null for an unsafe directory query, false when
+     * nothing matches.
+     */
+    fun hasChildFilesWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Boolean? {
+        val count = countChildFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return count > 0
+    }
+
+    /**
      * Lists every entry at or below [directory] in an [index] built
      * by [index], recursively, sorted by path ignoring case: the
      * set a caller would extract or scan when a script walks a
@@ -432,6 +449,20 @@ object RgssArchiveEntries {
     ): Int? {
         val entries = entriesUnder(index, directory) ?: return null
         return entries.size
+    }
+
+    /**
+     * Whether anything lives strictly below [directory] (root ""
+     * or "." means the whole archive), for callers deciding
+     * whether a subtree is worth walking at all. Null for an
+     * unsafe directory query, false when nothing lives there.
+     */
+    fun hasUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Boolean? {
+        val count = countUnder(index, directory) ?: return null
+        return count > 0
     }
 
     /**
