@@ -1,0 +1,51 @@
+package io.github.ruanhuang.questruby
+
+import java.nio.charset.Charset
+
+/**
+ * Sanitizes an entry path stored inside a user-supplied encrypted
+ * archive before it is ever joined onto an extraction directory.
+ *
+ * Entry paths are raw bytes in the game's encoding (often Shift-JIS,
+ * see docs/ARCHIVE-FORMAT.md). The bytes are decoded first and only
+ * then split on `\`, because a Shift-JIS trail byte can equal the
+ * backslash byte and must not become a separator.
+ *
+ * Returns a normalized relative path using `/` separators, or null
+ * when the entry must be rejected: empty, absolute, drive-qualified,
+ * containing a NUL, or escaping the extraction root via `..`.
+ * `.` segments and duplicate separators are collapsed. Table parsing
+ * and decryption are not implemented yet; this is the path-safety
+ * half of archive support, usable on its own.
+ */
+object RgssArchivePath {
+
+    private val SHIFT_JIS: Charset = Charset.forName("Shift_JIS")
+
+    /** Sanitizes raw entry-path [bytes] decoded as Shift-JIS. */
+    fun sanitize(bytes: ByteArray): String? =
+        sanitize(String(bytes, SHIFT_JIS))
+
+    /** Sanitizes an already-decoded entry [path]. */
+    fun sanitize(path: String): String? {
+        if (path.isEmpty() || path.indexOf('\u0000') >= 0) return null
+        val unified = path.replace('\\', '/')
+        if (unified.startsWith("/")) return null
+        // Drive-qualified Windows path, e.g. "C:/..." or "C:...".
+        if (unified.length >= 2 && unified[1] == ':' &&
+            unified[0].isLetter()
+        ) {
+            return null
+        }
+        val segments = mutableListOf<String>()
+        for (segment in unified.split('/')) {
+            when (segment) {
+                "", "." -> Unit // collapse duplicate separators and "."
+                ".." -> return null
+                else -> segments.add(segment)
+            }
+        }
+        if (segments.isEmpty()) return null
+        return segments.joinToString("/")
+    }
+}
