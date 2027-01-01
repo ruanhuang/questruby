@@ -302,6 +302,19 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Smallest single content size below [directory] (root "" or "."
+     * means the whole archive). Zero when nothing lives there; null
+     * for an unsafe directory query.
+     */
+    fun minContentSizeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.minOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
      * Entries below [directory] whose file name ends in one of
      * [extensions], sorted by path ignoring case like
      * [entriesUnder]: the set a caller scans when loading every
@@ -414,5 +427,21 @@ object RgssArchiveEntries {
         val entries = entriesUnderWithExtensions(
             index, directory, extensions) ?: return null
         return entries.minOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
+     * The smallest entry [entriesUnderWithExtensions] would return
+     * for [directory] and [extensions] itself. Ties resolve to the
+     * first path in case-insensitive order. Null when nothing
+     * matches, and null for an unsafe directory query.
+     */
+    fun smallestEntryUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): RgssArchiveEntry? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.minByOrNull { it.contentSize }
     }
 }

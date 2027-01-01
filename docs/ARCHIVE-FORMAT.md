@@ -72,5 +72,7 @@ totals, and `maxContentSizeUnderWithExtensions` reports its
 largest single entry for buffer sizing, and
 `largestEntryUnderWithExtensions` names that entry itself, and
 `minContentSizeUnderWithExtensions` reports its smallest single
-entry.
+entry, and `minContentSizeUnder` reports the smallest single entry
+below a directory, and `smallestEntryUnderWithExtensions` names
+the smallest entry of the filtered set itself.
 Table parsing and decryption are pending.
