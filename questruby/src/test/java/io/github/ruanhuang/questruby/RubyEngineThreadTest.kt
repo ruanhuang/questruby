@@ -26,6 +26,10 @@ class RubyEngineThreadTest {
             return true
         }
 
+        override fun lastErrorRecord(): String = ""
+
+        override fun lastError(): String = ""
+
         override fun evalLong(script: String): Long {
             calls.add("eval:$script")
             threadNames.add(Thread.currentThread().name)

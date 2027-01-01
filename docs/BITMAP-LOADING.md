@@ -1,11 +1,11 @@
 # Bitmap filename loading: design
 
-Status: first slice implemented (2027-01-01). The pure-Ruby PNG
-decoder is pushed and in CI; `Bitmap.new(filename)` wiring (resolve
-under `QuestRuby.game_root`, name then name + `.png`, missing file
-keeps the 32x32 transparent placeholder, found non-PNG raises
-`RGSSError`) is prepared locally and pushes after the decoder CI is
-green. This note records the route and why it was chosen.
+Status: implemented and CI-proven (2027-01-01). The pure-Ruby PNG
+decoder and `Bitmap.new(filename)` wiring (resolve under
+`QuestRuby.game_root`, name then name + `.png`, missing file keeps
+the 32x32 transparent placeholder, found non-PNG raises
+`RGSSError`) pass host smoke and the Android x86_64 emulator test.
+JPEG/WebP route: docs/BITMAPFACTORY-BRIDGE.md.
 
 ## Requirements
 

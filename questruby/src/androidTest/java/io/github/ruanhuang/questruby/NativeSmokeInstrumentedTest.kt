@@ -975,6 +975,21 @@ class NativeSmokeInstrumentedTest {
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
+            // Structured error reporting: a broken synthetic script
+            // surfaces kind/script/class/message through evalResult,
+            // and a plain success stays Success.
+            val failure = engine.evalResult(
+                "require 'zlib'; QuestRuby::ScriptBundle.load_entries(" +
+                    "[[13, 'BrokenRec', Zlib::Deflate.deflate(\"raise 'rec boom'\")]])"
+            ).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            assertEquals(
+                EngineResult.Failure("BrokenRec", "RuntimeError", "rec boom"),
+                failure,
+            )
+            assertEquals(
+                EngineResult.Success(42L),
+                engine.evalResult("40 + 2").get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+            )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.
             val gameDir = File(context.filesDir, "questruby-game-test")

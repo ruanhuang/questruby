@@ -47,4 +47,12 @@ internal object NativeSmoke {
     /** Last native start/eval failure text, empty if none recorded. */
     @JvmName("lastError")
     external fun lastError(): String
+
+    /**
+     * Structured last-error record from the shim (kind, script name,
+     * error class, message) joined with unit separators, empty when
+     * none. Call on the Ruby thread; see [EngineResult].
+     */
+    @JvmName("lastErrorRecord")
+    external fun lastErrorRecord(): String
 }

@@ -25,6 +25,8 @@ internal class RubyEngineThread(
         fun configure(runtimeRoot: String): Boolean
         fun evalLong(script: String): Long
         fun chdir(dir: String): Boolean
+        fun lastErrorRecord(): String
+        fun lastError(): String
     }
 
     private object NativeBackend : Backend {
@@ -36,6 +38,11 @@ internal class RubyEngineThread(
 
         override fun chdir(dir: String): Boolean =
             NativeSmoke.chdir(dir)
+
+        override fun lastErrorRecord(): String =
+            NativeSmoke.lastErrorRecord()
+
+        override fun lastError(): String = NativeSmoke.lastError()
     }
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
@@ -53,6 +60,29 @@ internal class RubyEngineThread(
     /** Queues [Backend.evalLong] on the dedicated thread. */
     fun evalLong(script: String): Future<Long> =
         executor.submit<Long> { backend.evalLong(script) }
+
+    /**
+     * Queues an eval and maps the outcome to [EngineResult] using the
+     * structured last-error record read on the same thread, so a
+     * script failure surfaces its name/class instead of a sentinel.
+     */
+    fun evalResult(script: String): Future<EngineResult> =
+        executor.submit<EngineResult> {
+            val value = backend.evalLong(script)
+            if (value != Long.MIN_VALUE) {
+                EngineResult.Success(value)
+            } else {
+                parseEngineResult(
+                    value,
+                    backend.lastErrorRecord(),
+                    backend.lastError(),
+                )
+            }
+        }
+
+    /** Queues reading the structured last-error record. */
+    fun lastErrorRecord(): Future<String> =
+        executor.submit<String> { backend.lastErrorRecord() }
 
     override fun close() {
         executor.shutdown()

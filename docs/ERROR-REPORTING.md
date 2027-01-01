@@ -1,6 +1,7 @@
 # Error reporting to the host: design
 
-Status: design only (2027-01-01). Today the host sees failures through
+Status: first slice implemented locally 2027-01-01 (structured
+last-error record + EngineResult mapping; CI proof pending). Today the host sees failures through
 two spike-era channels: `evalLong` returns `Long.MIN_VALUE` on native
 start failure or a Ruby exception, and `NativeSmoke.lastError()` returns
 the recorded stage + exception inspect text (empty when none). Inside

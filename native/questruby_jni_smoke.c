@@ -193,6 +193,28 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_lastError(
     return (*env)->NewStringUTF(env, questruby_last_error);
 }
 
+/* Returns the structured last-error record the shim filled in
+ * (QuestRuby.last_error: kind, script, class, message), joined with
+ * unit separators; empty when none or Ruby not started. Must run on
+ * the Ruby thread. Intended host: NativeSmoke.lastErrorRecord() */
+JNIEXPORT jstring JNICALL
+Java_io_github_ruanhuang_questruby_NativeSmoke_lastErrorRecord(
+        JNIEnv *env, jclass clazz) {
+    (void) clazz;
+    if (!questruby_ruby_started ||
+        !pthread_equal(pthread_self(), questruby_ruby_thread)) {
+        return (*env)->NewStringUTF(env, "");
+    }
+    int state = 0;
+    questruby_value joined = rb_eval_string_protect(
+        "(QuestRuby.last_error || []).join(\"\\x1f\")", &state);
+    if (state != 0) {
+        return (*env)->NewStringUTF(env, "");
+    }
+    const char *text = rb_string_value_cstr(&joined);
+    return (*env)->NewStringUTF(env, text != 0 ? text : "");
+}
+
 /* Changes the process working directory to the game directory so the
  * shim's '.' $LOAD_PATH entry (slice C) resolves game-relative
  * requires the way RGSS-era scripts expect. Process-wide, so call it
