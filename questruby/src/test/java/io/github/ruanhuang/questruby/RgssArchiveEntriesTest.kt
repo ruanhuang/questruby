@@ -3163,7 +3163,7 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeAtOrAboveMedianShareUnder(
                 index, "../Data"))
         assertEquals(
-            0.794,
+            0.976,
             RgssArchiveEntries
                 .contentSizeAtOrAboveMedianShareUnderWithExtensions(
                     index, "DATA", listOf(".rxdata", "../txt"))!!,
@@ -3243,7 +3243,7 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeAtOrBelowMedianShareUnder(
                 index, "../Data"))
         assertEquals(
-            0.024,
+            0.206,
             RgssArchiveEntries
                 .contentSizeAtOrBelowMedianShareUnderWithExtensions(
                     index, "DATA", listOf(".rxdata", "../txt"))!!,
@@ -3417,6 +3417,486 @@ class RgssArchiveEntriesTest {
         assertNull(
             RgssArchiveEntries
                 .contentSizeAtMedianShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeNotAtMeanShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.childFileSizeNotAtMeanShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeNotAtMeanShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeNotAtMeanShare(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .childFileSizeNotAtMeanShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeNotAtMeanShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeNotAtMeanShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeNotAtMeanShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.contentSizeNotAtMeanShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeNotAtMeanShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeNotAtMeanShareUnder(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .contentSizeNotAtMeanShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeNotAtMeanShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeNotAtMeanShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeNotAtMedianShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.788,
+            RgssArchiveEntries.childFileSizeNotAtMedianShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeNotAtMedianShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeNotAtMedianShare(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .childFileSizeNotAtMedianShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeNotAtMedianShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeNotAtMedianShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeNotAtMedianShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.contentSizeNotAtMedianShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeNotAtMedianShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeNotAtMedianShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.817,
+            RgssArchiveEntries
+                .contentSizeNotAtMedianShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeNotAtMedianShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeNotAtMedianShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAboveFirstQuartileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.909,
+            RgssArchiveEntries.childFileSizeAboveFirstQuartileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAboveFirstQuartileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAboveFirstQuartileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAboveFirstQuartileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAboveFirstQuartileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAboveFirstQuartileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAboveFirstQuartileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.977,
+            RgssArchiveEntries.contentSizeAboveFirstQuartileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAboveFirstQuartileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAboveFirstQuartileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.976,
+            RgssArchiveEntries
+                .contentSizeAboveFirstQuartileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAboveFirstQuartileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAboveFirstQuartileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeBelowFirstQuartileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.091,
+            RgssArchiveEntries.childFileSizeBelowFirstQuartileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeBelowFirstQuartileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeBelowFirstQuartileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeBelowFirstQuartileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeBelowFirstQuartileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeBelowFirstQuartileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeBelowFirstQuartileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.023,
+            RgssArchiveEntries.contentSizeBelowFirstQuartileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeBelowFirstQuartileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeBelowFirstQuartileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.024,
+            RgssArchiveEntries
+                .contentSizeBelowFirstQuartileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeBelowFirstQuartileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeBelowFirstQuartileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAboveThirdQuartileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.697,
+            RgssArchiveEntries.childFileSizeAboveThirdQuartileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAboveThirdQuartileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAboveThirdQuartileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAboveThirdQuartileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAboveThirdQuartileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAboveThirdQuartileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAboveThirdQuartileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.752,
+            RgssArchiveEntries.contentSizeAboveThirdQuartileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAboveThirdQuartileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAboveThirdQuartileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.794,
+            RgssArchiveEntries
+                .contentSizeAboveThirdQuartileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAboveThirdQuartileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAboveThirdQuartileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeBelowThirdQuartileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.303,
+            RgssArchiveEntries.childFileSizeBelowThirdQuartileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeBelowThirdQuartileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeBelowThirdQuartileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeBelowThirdQuartileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeBelowThirdQuartileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeBelowThirdQuartileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeBelowThirdQuartileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.248,
+            RgssArchiveEntries.contentSizeBelowThirdQuartileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeBelowThirdQuartileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeBelowThirdQuartileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.206,
+            RgssArchiveEntries
+                .contentSizeBelowThirdQuartileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeBelowThirdQuartileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeBelowThirdQuartileShareUnderWithExtensions(
                     index, "../Data", listOf("rxdata")))
     }
 }

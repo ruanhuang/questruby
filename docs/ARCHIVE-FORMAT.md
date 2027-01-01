@@ -302,6 +302,48 @@ size of one level, overall or for one file kind, and
 `contentSizeAtMedianShareUnder` /
 `contentSizeAtMedianShareUnderWithExtensions` give the
 same atMedian share for a whole folder tree, overall or
+for one file kind, and `childFileSizeNotAtMeanShare` /
+`childFileSizeNotAtMeanShareWithExtensions` give the byte
+share of direct files not equal to the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeNotAtMeanShareUnder` /
+`contentSizeNotAtMeanShareUnderWithExtensions` give the
+same notAtMean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeNotAtMedianShare` /
+`childFileSizeNotAtMedianShareWithExtensions` give the byte
+share of direct files not equal to the median direct-file
+size of one level, overall or for one file kind, and
+`contentSizeNotAtMedianShareUnder` /
+`contentSizeNotAtMedianShareUnderWithExtensions` give the
+same notAtMedian share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAboveFirstQuartileShare` /
+`childFileSizeAboveFirstQuartileShareWithExtensions` give the byte
+share of direct files above the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAboveFirstQuartileShareUnder` /
+`contentSizeAboveFirstQuartileShareUnderWithExtensions` give the
+same aboveFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeBelowFirstQuartileShare` /
+`childFileSizeBelowFirstQuartileShareWithExtensions` give the byte
+share of direct files below the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeBelowFirstQuartileShareUnder` /
+`contentSizeBelowFirstQuartileShareUnderWithExtensions` give the
+same belowFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAboveThirdQuartileShare` /
+`childFileSizeAboveThirdQuartileShareWithExtensions` give the byte
+share of direct files above the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAboveThirdQuartileShareUnder` /
+`contentSizeAboveThirdQuartileShareUnderWithExtensions` give the
+same aboveThirdQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeBelowThirdQuartileShare` /
+`childFileSizeBelowThirdQuartileShareWithExtensions` give the byte
+share of direct files below the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeBelowThirdQuartileShareUnder` /
+`contentSizeBelowThirdQuartileShareUnderWithExtensions` give the
+same belowThirdQuartile share for a whole folder tree, overall or
 for one file kind.
 Table parsing
 and decryption are pending.
