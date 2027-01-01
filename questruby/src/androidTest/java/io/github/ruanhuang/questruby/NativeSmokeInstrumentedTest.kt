@@ -1521,7 +1521,6 @@ class NativeSmokeInstrumentedTest {
                 1L,
             )
             assertEval(
-            assertEval(
                 engine,
                     "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
                     "; Viewport.clear_registry; vp = Viewport.new(0, 0, 100, 100); vp.tone = Tone.new(1, 2, 3, " +
