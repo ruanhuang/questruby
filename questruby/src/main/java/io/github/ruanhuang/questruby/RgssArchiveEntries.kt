@@ -1547,6 +1547,81 @@ object RgssArchiveEntries {
         return sizeMedianAbsDev(entries)
     }
 
+    /**
+     * Gini coefficient (0 = equal, approaching 1 = one file
+     * holds nearly all bytes) of the direct file sizes inside
+     * [directory]. Zero when fewer than two files live there
+     * or their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeGini(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeGini(files)
+    }
+
+    /**
+     * Gini coefficient of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions].
+     * Zero when fewer than two files match or their total
+     * size is zero; null for an unsafe directory query.
+     */
+    fun childFileSizeGiniWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeGini(files)
+    }
+
+    /**
+     * Gini coefficient of every entry size below [directory]
+     * (root "" or "." means the whole archive). Zero when
+     * fewer than two entries live there or their total size
+     * is zero; null for an unsafe directory query.
+     */
+    fun contentSizeGiniUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeGini(entries)
+    }
+
+    /**
+     * Gini coefficient of the entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when fewer than two
+     * entries match or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun contentSizeGiniUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeGini(entries)
+    }
+
+    private fun sizeGini(entries: List<RgssArchiveEntry>): Double {
+        if (entries.size < 2) return 0.0
+        val sizes = entries.map { it.contentSize.toDouble() }.sorted()
+        val total = sizes.sum()
+        if (total == 0.0) return 0.0
+        var weighted = 0.0
+        for ((i, size) in sizes.withIndex()) {
+            weighted += (i + 1) * size
+        }
+        val n = sizes.size.toDouble()
+        return 2.0 * weighted / (n * total) - (n + 1.0) / n
+    }
+
     private fun sizeIqr(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val sizes = entries.map { it.contentSize.toDouble() }.sorted()
