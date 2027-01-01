@@ -1456,6 +1456,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; Graphics.resize_screen(4, 2); Graphics.brightness = 255; m = Sprite.new; m.bitmap = Bitmap.new(2, 1); m.bitmap.set_pixel(0, 0, Color.new(255, 0, 0, 255)); m.bitmap.set_pixel(1, 0, Color.new(0, 255, 0, 255)); m.mirror = true; snap = Graphics.snap_to_bitmap; ok = snap.get_pixel(0, 0) == Color.new(0, 255, 0, 255) && snap.get_pixel(1, 0) == Color.new(255, 0, 0, 255); Sprite.clear_registry; t = Sprite.new; t.bitmap = Bitmap.new(1, 1); t.bitmap.fill_rect(0, 0, 1, 1, Color.new(100, 100, 100, 255)); t.tone = Tone.new(50, 0, 0, 0); ok = ok && Graphics.snap_to_bitmap.get_pixel(0, 0) == Color.new(150, 100, 100, 255); t.tone = Tone.new(0, 0, 0, 0); t.color = Color.new(0, 0, 255, 255); ok = ok && Graphics.snap_to_bitmap.get_pixel(0, 0) == Color.new(0, 0, 255, 255); Sprite.clear_registry; bg = Sprite.new; bg.bitmap = Bitmap.new(1, 1); bg.bitmap.fill_rect(0, 0, 1, 1, Color.new(0, 0, 255, 255)); fg = Sprite.new; fg.z = 1; fg.bitmap = Bitmap.new(1, 1); fg.bitmap.fill_rect(0, 0, 1, 1, Color.new(255, 0, 0, 255)); fg.blend_type = 1; ok = ok && Graphics.snap_to_bitmap.get_pixel(0, 0) == Color.new(255, 0, 255, 255); bg.bitmap.fill_rect(0, 0, 1, 1, Color.new(255, 255, 255, 255)); fg.bitmap.fill_rect(0, 0, 1, 1, Color.new(100, 0, 0, 255)); fg.blend_type = 2; ok = ok && Graphics.snap_to_bitmap.get_pixel(0, 0) == Color.new(155, 255, 255, 255); Graphics.resize_screen(6, 6); Sprite.clear_registry; a = Sprite.new; a.x = 3; a.y = 4; a.bitmap = Bitmap.new(2, 1); a.bitmap.set_pixel(0, 0, Color.new(255, 0, 0, 255)); a.bitmap.set_pixel(1, 0, Color.new(0, 255, 0, 255)); a.angle = 90; snap = Graphics.snap_to_bitmap; ok = ok && snap.get_pixel(3, 3) == Color.new(255, 0, 0, 255) && snap.get_pixel(3, 2) == Color.new(0, 255, 0, 255) && snap.get_pixel(3, 4).alpha == 0; Graphics.resize_screen(640, 480); Sprite.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Tilemap.registry.each(&:dispose); " +
                     "Tilemap.clear_registry; " +
                     "a5 = Bitmap.new(256, 64); " +
