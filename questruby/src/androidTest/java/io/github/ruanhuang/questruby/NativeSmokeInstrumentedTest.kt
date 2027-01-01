@@ -1293,7 +1293,7 @@ class NativeSmokeInstrumentedTest {
                 0xFFFFFF00.toInt(), renderer.framebuffer[8 * 64 + 40],
             )
             assertEquals(
-                0xFFFF0000.toInt(), renderer.framebuffer[40 * 64 + 32],
+                0xFFFF0000.toInt(), renderer.framebuffer[24 * 64 + 32],
             )
             assertEval(
                 engine,
@@ -1336,6 +1336,45 @@ class NativeSmokeInstrumentedTest {
                 engine,
                 "Plane.registry.each(&:dispose); " +
                     "Plane.clear_registry; Graphics.update; 1",
+                1L,
+            )
+            assertTrue(HostBridge.latestSceneSprites().isEmpty())
+        }
+        HostBridge.publishScene("")
+    }
+
+    @Test
+    fun tilemapLayersPublishSceneToHostBridge() {
+        HostBridge.publishScene("")
+        sharedEngine().let { engine ->
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; " +
+                    "Plane.clear_registry; Tilemap.clear_registry; " +
+                    "Graphics.resize_screen(64, 32); " +
+                    "ts = Bitmap.new(256, 64); " +
+                    "ts.fill_rect(0, 0, 32, 32, Color.new(255, 0, 0, 255)); " +
+                    "ts.fill_rect(32, 0, 32, 32, Color.new(0, 255, 0, 255)); " +
+                    "md = Table.new(2, 1, 3); md[0, 0, 0] = 384; " +
+                    "md[1, 0, 0] = 385; pr = Table.new(400); pr[385] = 1; " +
+                    "tm = Tilemap.new; tm.tileset = ts; tm.map_data = md; " +
+                    "tm.priorities = pr; Graphics.update; 1",
+                1L,
+            )
+            val sprites = HostBridge.latestSceneSprites()
+            assertEquals(2, sprites.size)
+            assertEquals(0, sprites[0].z)
+            assertEquals(100, sprites[1].z)
+            val renderer = SoftwareRenderer(64, 32)
+            renderer.clear(0xFF000000.toInt())
+            renderer.renderScene(sprites)
+            assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[0])
+            assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[32])
+            assertEval(
+                engine,
+                "Tilemap.registry.each(&:dispose); " +
+                    "Tilemap.clear_registry; " +
+                    "Graphics.resize_screen(640, 480); Graphics.update; 1",
                 1L,
             )
             assertTrue(HostBridge.latestSceneSprites().isEmpty())

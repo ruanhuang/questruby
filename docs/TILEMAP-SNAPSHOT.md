@@ -1,6 +1,6 @@
 # Tilemap snapshot design
 
-Status: XP regular-tile composition implemented locally 2027-01-01 (registry, ground+priority cached layers, autotiles skipped); awaiting push + CI proof. XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
+Status: XP regular-tile composition pushed 2027-01-01 (commit 5e4b12b, registry, ground+priority cached layers, autotiles skipped); scene publish to HostBridge was blocked by Float color channels in rgba_rows, fixed in commit b0667a3, CI proof pending. Instrumented tilemap publish test prepared locally. XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
 generations (XP: `tileset`, `autotiles`, `map_data`, `priorities`;
 VX/VX Ace: `bitmaps[9]`, `flags`) and renders nothing.
 

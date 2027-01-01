@@ -1,8 +1,9 @@
 # Window snapshot design
 
-Status: contents slice pushed 2027-01-01 (commit 2712f05, CI
-proof pending at writing); frame slice implemented locally
-2027-01-01, awaiting CI proof. The frame is composed in Ruby
+Status: contents + frame slices pushed 2027-01-01 (commits
+2712f05, 07219d2); scene publish to HostBridge was blocked by
+Float color channels in rgba_rows, fixed in commit b0667a3,
+CI proof pending. The frame is composed in Ruby
 into a cached Bitmap from a 128x128 windowskin and published as
 a scene row before the contents row (same z/order, insertion
 order breaks the tie).
