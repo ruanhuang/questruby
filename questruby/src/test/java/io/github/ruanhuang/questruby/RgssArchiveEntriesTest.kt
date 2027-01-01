@@ -11257,4 +11257,964 @@ class RgssArchiveEntriesTest {
                     index, "../Data", listOf("rxdata")))
     }
 
+    @Test
+    fun childFileSizeAboveSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.909,
+            RgssArchiveEntries.childFileSizeAboveSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAboveSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAboveSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAboveSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAboveSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAboveSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAboveSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.977,
+            RgssArchiveEntries.contentSizeAboveSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAboveSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAboveSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.976,
+            RgssArchiveEntries
+                .contentSizeAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeBelowSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.091,
+            RgssArchiveEntries.childFileSizeBelowSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeBelowSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeBelowSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeBelowSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeBelowSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeBelowSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeBelowSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.023,
+            RgssArchiveEntries.contentSizeBelowSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeBelowSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeBelowSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.024,
+            RgssArchiveEntries
+                .contentSizeBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAboveNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.697,
+            RgssArchiveEntries.childFileSizeAboveNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAboveNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAboveNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAboveNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.752,
+            RgssArchiveEntries.contentSizeAboveNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAboveNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAboveNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.794,
+            RgssArchiveEntries
+                .contentSizeAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeBelowNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.303,
+            RgssArchiveEntries.childFileSizeBelowNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeBelowNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeBelowNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeBelowNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.248,
+            RgssArchiveEntries.contentSizeBelowNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeBelowNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeBelowNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.206,
+            RgssArchiveEntries
+                .contentSizeBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtOrAboveSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.909,
+            RgssArchiveEntries.childFileSizeAtOrAboveSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtOrAboveSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtOrAboveSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtOrAboveSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.977,
+            RgssArchiveEntries.contentSizeAtOrAboveSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtOrAboveSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtOrAboveSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.976,
+            RgssArchiveEntries
+                .contentSizeAtOrAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtOrAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtOrAboveSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtOrBelowSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.091,
+            RgssArchiveEntries.childFileSizeAtOrBelowSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtOrBelowSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtOrBelowSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtOrBelowSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.023,
+            RgssArchiveEntries.contentSizeAtOrBelowSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtOrBelowSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtOrBelowSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.024,
+            RgssArchiveEntries
+                .contentSizeAtOrBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtOrBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtOrBelowSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtOrAboveNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.697,
+            RgssArchiveEntries.childFileSizeAtOrAboveNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtOrAboveNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtOrAboveNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.885,
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtOrAboveNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtOrAboveNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.752,
+            RgssArchiveEntries.contentSizeAtOrAboveNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtOrAboveNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtOrAboveNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.794,
+            RgssArchiveEntries
+                .contentSizeAtOrAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtOrAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtOrAboveNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtOrBelowNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.303,
+            RgssArchiveEntries.childFileSizeAtOrBelowNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtOrBelowNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtOrBelowNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.115,
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtOrBelowNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtOrBelowNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.248,
+            RgssArchiveEntries.contentSizeAtOrBelowNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtOrBelowNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtOrBelowNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.206,
+            RgssArchiveEntries
+                .contentSizeAtOrBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtOrBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtOrBelowNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.000,
+            RgssArchiveEntries.childFileSizeAtSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.000,
+            RgssArchiveEntries
+                .childFileSizeAtSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.000,
+            RgssArchiveEntries.contentSizeAtSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.000,
+            RgssArchiveEntries
+                .contentSizeAtSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeAtNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.000,
+            RgssArchiveEntries.childFileSizeAtNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeAtNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeAtNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            0.000,
+            RgssArchiveEntries
+                .childFileSizeAtNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeAtNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeAtNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeAtNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.000,
+            RgssArchiveEntries.contentSizeAtNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeAtNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeAtNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            0.000,
+            RgssArchiveEntries
+                .contentSizeAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeNotAtSeventhPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.childFileSizeNotAtSeventhPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeNotAtSeventhPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeNotAtSeventhPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .childFileSizeNotAtSeventhPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeNotAtSeventhPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeNotAtSeventhPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeNotAtSeventhPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.contentSizeNotAtSeventhPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeNotAtSeventhPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeNotAtSeventhPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .contentSizeNotAtSeventhPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeNotAtSeventhPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeNotAtSeventhPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun childFileSizeNotAtNinetyThirdPercentileShareUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.childFileSizeNotAtNinetyThirdPercentileShare(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeNotAtNinetyThirdPercentileShare(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeNotAtNinetyThirdPercentileShare(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .childFileSizeNotAtNinetyThirdPercentileShareWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeNotAtNinetyThirdPercentileShareWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeNotAtNinetyThirdPercentileShareWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeNotAtNinetyThirdPercentileShareUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.000,
+            RgssArchiveEntries.contentSizeNotAtNinetyThirdPercentileShareUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeNotAtNinetyThirdPercentileShareUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeNotAtNinetyThirdPercentileShareUnder(
+                index, "../Data"))
+        assertEquals(
+            1.000,
+            RgssArchiveEntries
+                .contentSizeNotAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeNotAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeNotAtNinetyThirdPercentileShareUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
 }

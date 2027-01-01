@@ -402,7 +402,7 @@ size of one level, overall or for one file kind, and
 same notAtThirdQuartile share for a whole folder tree, overall or
 for one file kind..
 Percentile byte-share statistics follow the same pattern for the
-tenth, ninetieth, fifth, ninety-fifth, first, ninety-ninth, second, ninety-eighth, third, ninety-seventh, fourth, ninety-sixth, sixth, and ninety-fourth percentile entry sizes
+tenth, ninetieth, fifth, ninety-fifth, first, ninety-ninth, second, ninety-eighth, third, ninety-seventh, fourth, ninety-sixth, sixth, ninety-fourth, seventh, and ninety-third percentile entry sizes
 (linear-interpolation percentile): for each percentile there are
 above, below, at-or-above, at-or-below, at, and not-at variants,
 each as direct-file (`childFileSize...Share`, optionally filtered
