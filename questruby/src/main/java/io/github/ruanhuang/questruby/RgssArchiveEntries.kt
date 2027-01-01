@@ -10,17 +10,58 @@ package io.github.ruanhuang.questruby
  * ambiguous at lookup time (and would collide outright if extracted
  * onto a case-insensitive volume). Such a table is rejected whole
  * rather than silently keeping one of the duplicates.
+ *
+ * Two further whole-table guards: the entry count is capped (the
+ * documented format limit is 2^20 entries; a table claiming more is
+ * corrupt or hostile and must not drive unbounded allocation), and
+ * non-empty content ranges must not overlap (each entry's bytes are
+ * stored once, so overlapping ranges mean a corrupt table; zero-size
+ * entries may share an offset), and no content may start before the
+ * end of the entry table itself (content overlapping the header or
+ * table would mean the table describes its own bytes as a file).
  */
 object RgssArchiveEntries {
 
+    /** Maximum entries accepted from one archive table. */
+    const val MAX_ENTRIES: Int = 1 shl 20
+
     /**
-     * Returns [entries] unchanged when every path is unique ignoring
-     * case, or null when two entries collide.
+     * Returns [entries] unchanged when the table is acceptable, or
+     * null when it has too many entries, two paths collide ignoring
+     * case, or two non-empty content ranges overlap.
      */
-    fun validate(entries: List<RgssArchiveEntry>): List<RgssArchiveEntry>? {
+    fun validate(entries: List<RgssArchiveEntry>): List<RgssArchiveEntry>? =
+        validate(entries, contentFloor = 0)
+
+    /**
+     * As [validate], plus every non-empty entry's content must start
+     * at or after [contentFloor] (the first byte past the entry
+     * table). A negative floor is malformed input, not "no floor".
+     */
+    fun validate(
+        entries: List<RgssArchiveEntry>,
+        contentFloor: Long,
+    ): List<RgssArchiveEntry>? {
+        if (contentFloor < 0) return null
+        if (entries.size > MAX_ENTRIES) return null
+        for (entry in entries) {
+            if (entry.contentSize > 0 && entry.contentOffset < contentFloor) {
+                return null
+            }
+        }
         val seen = HashSet<String>(entries.size)
         for (entry in entries) {
             if (!seen.add(entry.path.lowercase())) return null
+        }
+        val ranges = entries
+            .filter { it.contentSize > 0 }
+            .sortedBy { it.contentOffset }
+        var coveredUntil = 0L
+        for (entry in ranges) {
+            if (entry.contentOffset < coveredUntil) return null
+            // Entry bounds were checked against the archive size in
+            // RgssArchiveEntry.create, so this sum cannot overflow.
+            coveredUntil = entry.contentOffset + entry.contentSize
         }
         return entries
     }

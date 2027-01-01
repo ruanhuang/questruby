@@ -34,6 +34,8 @@ games fail with a precise error, and entry-path sanitization
 (`RgssArchivePath`: Shift-JIS decode before splitting, traversal and
 absolute/drive paths rejected), entry bounds validation
 (`RgssArchiveEntry`: content must lie inside the archive file), and
-whole-table duplicate-path rejection (`RgssArchiveEntries`: paths must
-be unique ignoring case, matching case-insensitive game-file lookup).
+whole-table validation (`RgssArchiveEntries`: paths unique ignoring
+case, matching case-insensitive game-file lookup; at most 2^20
+entries, the documented format limit; non-empty content ranges must
+not overlap, and content must start past the entry table).
 Table parsing and decryption are pending.

@@ -9,6 +9,9 @@ class RgssArchiveEntriesTest {
     private fun entry(path: String): RgssArchiveEntry =
         RgssArchiveEntry(0, 0, 0, path)
 
+    private fun entry(path: String, offset: Long, size: Long) =
+        RgssArchiveEntry(offset, size, 0, path)
+
     @Test
     fun acceptsUniquePaths() {
         val entries = listOf(
@@ -39,5 +42,68 @@ class RgssArchiveEntriesTest {
                 listOf(entry("Data/A.rxdata"), entry("data/a.RXDATA")),
             ),
         )
+    }
+
+    @Test
+    fun rejectsTooManyEntries() {
+        val entries = List(RgssArchiveEntries.MAX_ENTRIES + 1) {
+            entry("Data/f$it.rxdata")
+        }
+        assertNull(RgssArchiveEntries.validate(entries))
+    }
+
+    @Test
+    fun rejectsOverlappingContent() {
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(
+                    entry("Data/a.rxdata", 100, 50),
+                    entry("Data/b.rxdata", 149, 10),
+                ),
+            ),
+        )
+        // Same overlap, listed in the other order.
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(
+                    entry("Data/b.rxdata", 149, 10),
+                    entry("Data/a.rxdata", 100, 50),
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun rejectsContentBeforeTableEnd() {
+        // Table ends at byte 200; content starting inside it is corrupt.
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(entry("Data/a.rxdata", 199, 10)),
+                contentFloor = 200,
+            ),
+        )
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(entry("Data/a.rxdata", 200, 10)),
+                contentFloor = -1,
+            ),
+        )
+        val entries = listOf(
+            entry("Data/a.rxdata", 200, 10),
+            // Zero-size entries carry no bytes, so their offset is free.
+            entry("Data/empty.rxdata", 0, 0),
+        )
+        assertEquals(entries, RgssArchiveEntries.validate(entries, 200))
+    }
+
+    @Test
+    fun acceptsAdjacentAndZeroSizeContent() {
+        val entries = listOf(
+            entry("Data/a.rxdata", 100, 50),
+            entry("Data/b.rxdata", 150, 10),
+            entry("Data/empty.rxdata", 100, 0),
+            entry("Data/empty2.rxdata", 100, 0),
+        )
+        assertEquals(entries, RgssArchiveEntries.validate(entries))
     }
 }

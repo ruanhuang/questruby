@@ -195,3 +195,13 @@ black-box check against a real game or a version-pinned
 source resolves which assignment VX/VX Ace A2 uses, the
 A2 quarter picks above stay provisional and XP autotiles
 stay unimplemented.
+
+A4 structure evidence (recorded 2027-01-01): public forum
+descriptions (forums.rpgmakerweb.com threads 63592 and 22352) say
+A4 pairs ceiling autotiles in the regular 64x96 block with wall
+autotiles in 64x64 blocks, each shown as one editor tile; one
+thread says wall autotiles are 96x96, conflicting with the 64x64
+figure. The sheet is 512x480 and the A4 id range holds 48 slots,
+which fits 24 ceiling+wall pairs, but the slot ordering (which
+slots are ceiling vs wall, and their positions in the sheet) is
+still NOT verified, so A3/A4 composition still skips those ids.
