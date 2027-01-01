@@ -1671,6 +1671,85 @@ object RgssArchiveEntries {
         return sizeHerfindahl(entries)
     }
 
+    /**
+     * Shannon entropy, in bits, of the byte shares of the
+     * direct file sizes inside [directory] (near log2 of the
+     * file count when equal, near 0 when one file holds
+     * nearly all bytes). Zero when fewer than two files live
+     * there or their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeEntropy(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeEntropy(files)
+    }
+
+    /**
+     * Shannon entropy, in bits, of the byte shares of the
+     * direct file sizes inside [directory] whose name ends
+     * in one of [extensions]. Zero when fewer than two files
+     * match or their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeEntropyWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeEntropy(files)
+    }
+
+    /**
+     * Shannon entropy, in bits, of the byte shares of every
+     * entry size below [directory] (root "" or "." means the
+     * whole archive). Zero when fewer than two entries live
+     * there or their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeEntropyUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeEntropy(entries)
+    }
+
+    /**
+     * Shannon entropy, in bits, of the byte shares of the
+     * entry sizes [entriesUnderWithExtensions] would return
+     * for [directory] and [extensions]. Zero when fewer than
+     * two entries match or their total size is zero; null
+     * for an unsafe directory query.
+     */
+    fun contentSizeEntropyUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeEntropy(entries)
+    }
+
+    private fun sizeEntropy(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.size < 2) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val log2 = kotlin.math.ln(2.0)
+        return entries.sumOf {
+            val share = it.contentSize.toDouble() / total
+            if (share == 0.0) 0.0
+            else -share * kotlin.math.ln(share) / log2
+        }
+    }
+
     private fun sizeHerfindahl(
         entries: List<RgssArchiveEntry>,
     ): Double {

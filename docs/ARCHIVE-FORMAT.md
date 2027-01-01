@@ -178,6 +178,12 @@ file kind, and `childFileSizeHerfindahl` /
 index of direct-file sizes of one level, overall or for one
 file kind, and `contentSizeHerfindahlUnder` /
 `contentSizeHerfindahlUnderWithExtensions` give the same
-index for a whole folder tree, overall or for one file kind.
+index for a whole folder tree, overall or for one file kind,
+and `childFileSizeEntropy` /
+`childFileSizeEntropyWithExtensions` give the Shannon entropy
+in bits of the byte shares of direct-file sizes of one level,
+overall or for one file kind, and `contentSizeEntropyUnder` /
+`contentSizeEntropyUnderWithExtensions` give the same entropy
+for a whole folder tree, overall or for one file kind.
 Table parsing
 and decryption are pending.
