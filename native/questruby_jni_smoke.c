@@ -371,6 +371,155 @@ static void questruby_install_host_bridge(JNIEnv *env) {
     }
 }
 
+
+/* Text bridge (docs/DRAW-TEXT.md): QuestRuby.render_text /
+ * QuestRuby.measure_text call TextBridge.render/measure through JNI
+ * reflection. Render returns RGBA channels comma-joined for exactly
+ * the requested rect; any failure returns nil / -1 so the shim keeps
+ * its no-op / estimate behaviour. No Java exception crosses into
+ * Ruby. Runs only on the Ruby thread, like the other bridges. */
+static jclass questruby_text_bridge = 0;
+static jmethodID questruby_render_text_method = 0;
+static jmethodID questruby_measure_text_method = 0;
+
+static questruby_value questruby_render_text(
+        questruby_value self, questruby_value text_value,
+        questruby_value size_value, questruby_value bold_value,
+        questruby_value italic_value, questruby_value argb_value,
+        questruby_value width_value, questruby_value height_value,
+        questruby_value align_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_text_bridge == 0 ||
+        questruby_render_text_method == 0) {
+        return questruby_nil_value;
+    }
+    volatile questruby_value text_copy = text_value;
+    const char *text = rb_string_value_cstr(&text_copy);
+    if (text == 0) {
+        return questruby_nil_value;
+    }
+    jstring jtext = (*env)->NewStringUTF(env, text);
+    if (jtext == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return questruby_nil_value;
+    }
+    jobject result = (*env)->CallStaticObjectMethod(
+        env, questruby_text_bridge, questruby_render_text_method,
+        jtext, (jint) rb_num2long(size_value),
+        (jint) rb_num2long(bold_value),
+        (jint) rb_num2long(italic_value),
+        (jint) rb_num2long(argb_value),
+        (jint) rb_num2long(width_value),
+        (jint) rb_num2long(height_value),
+        (jint) rb_num2long(align_value));
+    (*env)->DeleteLocalRef(env, jtext);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return questruby_nil_value;
+    }
+    if (result == 0) {
+        return questruby_nil_value;
+    }
+    const char *csv = (*env)->GetStringUTFChars(env, (jstring) result, 0);
+    questruby_value out = questruby_nil_value;
+    if (csv != 0) {
+        out = rb_str_new_cstr(csv);
+        (*env)->ReleaseStringUTFChars(env, (jstring) result, csv);
+    } else if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+    }
+    (*env)->DeleteLocalRef(env, result);
+    return out;
+}
+
+static questruby_value questruby_measure_text(
+        questruby_value self, questruby_value text_value,
+        questruby_value size_value, questruby_value bold_value,
+        questruby_value italic_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_text_bridge == 0 ||
+        questruby_measure_text_method == 0) {
+        return rb_int2inum(-1);
+    }
+    volatile questruby_value text_copy = text_value;
+    const char *text = rb_string_value_cstr(&text_copy);
+    if (text == 0) {
+        return rb_int2inum(-1);
+    }
+    jstring jtext = (*env)->NewStringUTF(env, text);
+    if (jtext == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return rb_int2inum(-1);
+    }
+    jint width = (*env)->CallStaticIntMethod(
+        env, questruby_text_bridge, questruby_measure_text_method,
+        jtext, (jint) rb_num2long(size_value),
+        (jint) rb_num2long(bold_value),
+        (jint) rb_num2long(italic_value));
+    (*env)->DeleteLocalRef(env, jtext);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return rb_int2inum(-1);
+    }
+    return rb_int2inum((long) width);
+}
+
+/* Looks up TextBridge and registers both hooks independently, so a
+ * missing method never blocks interpreter start or the other hook. */
+static void questruby_install_text_bridge(JNIEnv *env) {
+    if (questruby_nil_value == 0) {
+        int nil_state = 0;
+        questruby_nil_value = rb_eval_string_protect("nil", &nil_state);
+    }
+    jclass local = (*env)->FindClass(
+        env, "io/github/ruanhuang/questruby/TextBridge");
+    if (local == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_text_bridge = (jclass) (*env)->NewGlobalRef(env, local);
+    (*env)->DeleteLocalRef(env, local);
+    if (questruby_text_bridge == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_value module = rb_define_module("QuestRuby");
+    questruby_render_text_method = (*env)->GetStaticMethodID(
+        env, questruby_text_bridge, "render",
+        "(Ljava/lang/String;IIIIIII)Ljava/lang/String;");
+    if (questruby_render_text_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "render_text",
+            (questruby_value (*)()) questruby_render_text, 8);
+    }
+    questruby_measure_text_method = (*env)->GetStaticMethodID(
+        env, questruby_text_bridge, "measure",
+        "(Ljava/lang/String;III)I");
+    if (questruby_measure_text_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "measure_text",
+            (questruby_value (*)()) questruby_measure_text, 4);
+    }
+}
+
 static int questruby_ruby_started = 0;
 /* Last start/eval failure, for NativeSmoke.lastError() diagnostics.
  * Written on the Ruby thread (or before start); read after a failed
@@ -471,6 +620,7 @@ static int questruby_start_ruby(JNIEnv *env,
     }
     questruby_install_bitmap_bridge(env);
     questruby_install_host_bridge(env);
+    questruby_install_text_bridge(env);
     questruby_ruby_thread = pthread_self();
     questruby_ruby_started = 1;
     return 0;

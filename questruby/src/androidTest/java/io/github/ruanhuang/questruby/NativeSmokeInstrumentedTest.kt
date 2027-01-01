@@ -223,11 +223,23 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "b = Bitmap.new(64, 32); b.font.size == 24 && " +
-                    "b.text_size('AB') == Rect.new(0, 0, 24, 24) && " +
+                    "b.text_size('AB').width > 0 && " +
+                    "b.text_size('AB').height == 24 && " +
                     "b.text_size('').width == 0 && " +
                     "b.draw_text(0, 0, 64, 32, 'AB').equal?(b) && " +
                     "b.draw_text(Rect.new(0, 0, 64, 32), 'AB', 1)" +
                     ".equal?(b) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "b = Bitmap.new(64, 32); b.font.color = " +
+                    "Color.new(255, 255, 255, 255); " +
+                    "b.draw_text(0, 0, 64, 32, 'AB'); n = 0; " +
+                    "32.times { |y| 64.times { |x| " +
+                    "n += 1 if b.get_pixel(x, y).alpha > 0 } }; " +
+                    "n > 0 && QuestRuby.respond_to?(:render_text) && " +
+                    "QuestRuby.respond_to?(:measure_text) ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1125,14 +1137,41 @@ class NativeSmokeInstrumentedTest {
                     "s = Sprite.new; s.bitmap = b; s.x = 3; s.y = 4; " +
                     "QuestRuby.last_error = nil; " +
                     "r = QuestRuby.scene_snapshot.size; " +
+                    "class << QuestRuby; " +
+                    "alias_method :orig_hps, :host_publish_scene; " +
+                    "alias_method :orig_hpb, :host_publish_bitmap; " +
+                    "def host_publish_scene(csv); $pub_csv = csv; " +
+                    "$pub_need = orig_hps(csv); end; " +
+                    "def host_publish_bitmap(*a); " +
+                    "$pub_bmp = orig_hpb(*a); end; end; " +
                     "Graphics.update; " +
+                    "class << QuestRuby; " +
+                    "remove_method :host_publish_scene; " +
+                    "remove_method :host_publish_bitmap; " +
+                    "alias_method :host_publish_scene, :orig_hps; " +
+                    "alias_method :host_publish_bitmap, :orig_hpb; " +
+                    "remove_method :orig_hps; " +
+                    "remove_method :orig_hpb; end; " +
+                    "$pub_diag = $pub_csv.to_s.split(',').size * 100 + " +
+                    "$pub_need.to_s.split(',').reject(&:empty?).size * 10 + " +
+                    "($pub_bmp ? 1 : 0); " +
                     "(r == 1 && " +
                     "QuestRuby.respond_to?(:host_publish_scene) && " +
+                    "QuestRuby.respond_to?(:host_publish_bitmap) && " +
                     "QuestRuby.last_error.nil?) ? 1 : 0",
                 1L,
             )
+            assertEval(engine, "$pub_diag", 1611L)
             val sprites = HostBridge.latestSceneSprites()
-            assertEquals(1, sprites.size)
+            val heldRows = HostBridge.sceneHolder.latest()?.rows
+            assertEquals(
+                "sprites=${sprites.size} rows=${heldRows?.size} " +
+                    "bitmapId=${heldRows?.firstOrNull()?.bitmapId} " +
+                    "cacheHit=" + (heldRows?.firstOrNull()?.let {
+                        HostBridge.bitmapCache.get(it.bitmapId) != null
+                    }),
+                1, sprites.size,
+            )
             assertEquals(3, sprites[0].x)
             assertEquals(4, sprites[0].y)
             val renderer = SoftwareRenderer(6, 6)

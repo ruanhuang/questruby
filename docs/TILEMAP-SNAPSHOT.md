@@ -1,6 +1,6 @@
 # Tilemap snapshot design
 
-Status: design only. The shim's `Tilemap` holds state for all three
+Status: design; XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
 generations (XP: `tileset`, `autotiles`, `map_data`, `priorities`;
 VX/VX Ace: `bitmaps[9]`, `flags`) and renders nothing.
 
@@ -57,3 +57,19 @@ ground to stand on.
 
 Autotile animation, flash_data, VX/VX Ace layouts (until XP is
 proven), and any claim beyond the synthetic asserts.
+
+## XP tile-id evidence (recorded 2027-01-01)
+
+From public documentation of the XP data format (not from any
+GPL implementation): tile id 0 is empty; ids 48-383 are
+autotiles (slot = id/48 - 1, variant = id % 48, seven slots);
+ids >= 384 are regular tiles in the tileset bitmap at
+col = (id - 384) % 8, row = (id - 384) / 8, 32x32 px each.
+Map data has three layers (z 0..2); the priorities table marks
+tiles drawn above characters (priority > 0). Sources:
+github.com/SerifeusStudio/rpgmaker-xp-mcp README (tile-id
+ranges and layer roles) and vectree.io/c/rgss (XP single
+tileset + seven autotiles + priorities vs VX sheets + flags).
+The 48-variant autotile quadrant table is NOT yet verified:
+the first composition slice draws regular tiles only and
+skips autotile ids rather than guessing their layout.

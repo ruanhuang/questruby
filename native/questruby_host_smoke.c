@@ -205,6 +205,7 @@ int main(int argc, char **argv) {
          "b.draw_text(0, 0, 64, 32, 'AB').equal?(b) && "
          "b.draw_text(Rect.new(0, 0, 64, 32), 'AB', 1).equal?(b) "
          "? 1 : 0", 1},
+        {"def QuestRuby.render_text(str, size, bold, italic, argb, w, h, align); ([255, 0, 0, 255] + [0, 0, 0, 0] * (w * h - 1)).join(','); end; def QuestRuby.measure_text(str, size, bold, italic); str.length * 7; end; b = Bitmap.new(4, 2); b.draw_text(1, 1, 2, 1, 'AB'); ok = b.get_pixel(1, 1) == Color.new(255, 0, 0, 255) && b.get_pixel(2, 1) == Color.new(0, 0, 0, 0) && b.text_size('ABC') == Rect.new(0, 0, 21, 24); class << QuestRuby; remove_method :render_text; remove_method :measure_text; end; ok && b.text_size('AB') == Rect.new(0, 0, 24, 24) ? 1 : 0", 1},
         {"b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0", 1},
         {"f = Font.new('Synthetic', 20); f.name == 'Synthetic' && "
          "f.size == 20 && !f.bold && !f.italic && "
