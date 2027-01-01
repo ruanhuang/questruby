@@ -962,6 +962,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'zlib'; def qr_png_chunk(t, d); [d.bytesize].pack('N') + t + d + [Zlib.crc32(t + d)].pack('N'); end; sig = [137, 80, 78, 71, 13, 10, 26, 10].pack('C*'); ihdr = [2, 4].pack('NN') + [8, 6, 0, 0, 0].pack('C*'); raw = [1, 255, 0, 0, 255, 1, 255, 0, 129, 2, 1, 0, 255, 0, 10, 21, 30, 168, 4, 100, 100, 101, 0, 100, 206, 226, 215, 3, 0, 10, 20, 209, 221, 45, 75, 209].pack('C*'); png = sig + qr_png_chunk('IHDR', ihdr) + qr_png_chunk('IDAT', Zlib::Deflate.deflate(raw)) + qr_png_chunk('IEND', ''); w, h, rows = QuestRuby::PngDecoder.decode(png); ok0 = w == 2 && h == 4 && rows == [[[255, 0, 0, 255], [0, 255, 0, 128]], [[0, 0, 255, 255], [10, 20, 30, 40]], [[100, 100, 100, 255], [200, 50, 0, 255]], [[50, 60, 70, 80], [90, 100, 110, 120]]]; ihdr2 = [1, 1].pack('NN') + [8, 3, 0, 0, 0].pack('C*'); png2 = sig + qr_png_chunk('IHDR', ihdr2) + qr_png_chunk('PLTE', [9, 8, 7].pack('C*')) + qr_png_chunk('tRNS', [128].pack('C*')) + qr_png_chunk('IDAT', Zlib::Deflate.deflate([0, 0].pack('C*'))) + qr_png_chunk('IEND', ''); ok1 = QuestRuby::PngDecoder.decode(png2) == [1, 1, [[[9, 8, 7, 128]]]]; begin; QuestRuby::PngDecoder.decode(png.byteslice(0, 20)); ok2 = false; rescue RGSSError; ok2 = true; end; ok0 && ok1 && ok2 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
