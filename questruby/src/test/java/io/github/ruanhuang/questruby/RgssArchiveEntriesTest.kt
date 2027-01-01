@@ -560,6 +560,28 @@ class RgssArchiveEntriesTest {
         assertNull(RgssArchiveEntries.minContentSizeUnder(index, "../Data"))
     }
     @Test
+    fun smallestEntryUnderNamesSmallest() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            "Data/notes.txt",
+            RgssArchiveEntries.smallestEntryUnder(index, "DATA")?.path)
+        assertEquals(
+            "Data/notes.txt",
+            RgssArchiveEntries.smallestEntryUnder(index, "")?.path)
+        assertEquals(
+            "data/Sub/extra.RXDATA",
+            RgssArchiveEntries.smallestEntryUnder(index, "data/sub")?.path)
+        assertNull(RgssArchiveEntries.smallestEntryUnder(index, "Audio"))
+        assertNull(RgssArchiveEntries.smallestEntryUnder(index, "../Data"))
+    }
+
+    @Test
     fun smallestEntryUnderWithExtensionsNamesSmallestFiltered() {
         val index = RgssArchiveEntries.index(
             listOf(

@@ -315,6 +315,22 @@ object RgssArchiveEntries {
     }
 
     /**
+     * The smallest entry below [directory] itself (root "" or "."
+     * means the whole archive). Ties resolve to the first path in
+     * case-insensitive order, matching [entriesUnder]. Null when
+     * nothing lives there, and null for an unsafe directory query;
+     * callers that must tell those apart can probe with
+     * [isDirectory] first.
+     */
+    fun smallestEntryUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): RgssArchiveEntry? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.minByOrNull { it.contentSize }
+    }
+
+    /**
      * Entries below [directory] whose file name ends in one of
      * [extensions], sorted by path ignoring case like
      * [entriesUnder]: the set a caller scans when loading every
