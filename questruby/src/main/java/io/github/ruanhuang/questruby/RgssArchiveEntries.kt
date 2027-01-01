@@ -3260,6 +3260,390 @@ object RgssArchiveEntries {
         return sizeBelowThirdQuartileShare(entries)
     }
 
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the first-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveFirstQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the first-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveFirstQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the first-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveFirstQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the first-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveFirstQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the first-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowFirstQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the first-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowFirstQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the first-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowFirstQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the first-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowFirstQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the third-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveThirdQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the third-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveThirdQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the third-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveThirdQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveThirdQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the third-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveThirdQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveThirdQuartileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the third-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowThirdQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the third-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowThirdQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the third-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowThirdQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowThirdQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the third-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowThirdQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowThirdQuartileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is equal to the first-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtFirstQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is equal to the first-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtFirstQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtFirstQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is equal to the first-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtFirstQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is equal to the first-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtFirstQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtFirstQuartileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is equal to the third-quartile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtThirdQuartileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is equal to the third-quartile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtThirdQuartileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtThirdQuartileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is equal to the third-quartile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtThirdQuartileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtThirdQuartileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is equal to the third-quartile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtThirdQuartileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtThirdQuartileShare(entries)
+    }
+
     private fun sizeAtMeanShare(
         entries: List<RgssArchiveEntry>,
     ): Double {
@@ -3377,6 +3761,84 @@ object RgssArchiveEntries {
         val upper = minOf(lower + 1, sizes.size - 1)
         return sizes[lower] +
             fraction * (sizes[upper] - sizes[lower])
+    }
+
+    private fun sizeAtOrAboveFirstQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.25)
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrBelowFirstQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.25)
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrAboveThirdQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.75)
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrBelowThirdQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.75)
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtFirstQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.25)
+        val matched = entries.filter {
+            it.contentSize.toDouble() == threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtThirdQuartileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.75)
+        val matched = entries.filter {
+            it.contentSize.toDouble() == threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
     }
 
     private fun sizeAboveMedianShare(

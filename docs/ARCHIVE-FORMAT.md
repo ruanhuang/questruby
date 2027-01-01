@@ -344,6 +344,48 @@ size of one level, overall or for one file kind, and
 `contentSizeBelowThirdQuartileShareUnder` /
 `contentSizeBelowThirdQuartileShareUnderWithExtensions` give the
 same belowThirdQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrAboveFirstQuartileShare` /
+`childFileSizeAtOrAboveFirstQuartileShareWithExtensions` give the byte
+share of direct files at or above the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrAboveFirstQuartileShareUnder` /
+`contentSizeAtOrAboveFirstQuartileShareUnderWithExtensions` give the
+same atOrAboveFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrBelowFirstQuartileShare` /
+`childFileSizeAtOrBelowFirstQuartileShareWithExtensions` give the byte
+share of direct files at or below the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrBelowFirstQuartileShareUnder` /
+`contentSizeAtOrBelowFirstQuartileShareUnderWithExtensions` give the
+same atOrBelowFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrAboveThirdQuartileShare` /
+`childFileSizeAtOrAboveThirdQuartileShareWithExtensions` give the byte
+share of direct files at or above the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrAboveThirdQuartileShareUnder` /
+`contentSizeAtOrAboveThirdQuartileShareUnderWithExtensions` give the
+same atOrAboveThirdQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrBelowThirdQuartileShare` /
+`childFileSizeAtOrBelowThirdQuartileShareWithExtensions` give the byte
+share of direct files at or below the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrBelowThirdQuartileShareUnder` /
+`contentSizeAtOrBelowThirdQuartileShareUnderWithExtensions` give the
+same atOrBelowThirdQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtFirstQuartileShare` /
+`childFileSizeAtFirstQuartileShareWithExtensions` give the byte
+share of direct files equal to the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtFirstQuartileShareUnder` /
+`contentSizeAtFirstQuartileShareUnderWithExtensions` give the
+same atFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtThirdQuartileShare` /
+`childFileSizeAtThirdQuartileShareWithExtensions` give the byte
+share of direct files equal to the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtThirdQuartileShareUnder` /
+`contentSizeAtThirdQuartileShareUnderWithExtensions` give the
+same atThirdQuartile share for a whole folder tree, overall or
 for one file kind.
 Table parsing
 and decryption are pending.
