@@ -92,12 +92,17 @@ colour mixes by its alpha. Sprite angle rotates
 counter-clockwise (RGSS manual: up to 360 degrees CCW) about
 the sprite origin (x, y) with nearest-neighbour inverse
 sampling. Flash (Sprite/Viewport/Plane: colour alpha fades linearly
-over `duration` update calls, `flash(nil, d)` cancels)
-and Viewport tone/colour merge into contained rows'
-tone/colour fields (tones add clamped; colours
-alpha-composite object, object flash, viewport,
-viewport flash). Provisional: viewport effects do not
-cover empty viewport background. Graphics.brightness below
+over `duration` update calls, `flash(nil, d)` cancels).
+Viewport tone merges into contained rows' tone fields
+(tones add clamped), but viewport colour/flash is NOT
+merged into rows: each visible viewport with a colour
+or flash emits one overlay row over its whole rect
+(cached 1x1 solid bitmap of the composited colour,
+opacity = composited alpha, z at the top of the
+viewport group), so it covers empty background (a
+flash-only viewport still flashes the screen) and is
+never applied twice. Object colour/flash still
+alpha-composite into the object's own row. Graphics.brightness below
 255 appends a full-screen black overlay row (opacity
 255 - brightness, cached 1x1 bitmap stretched to the
 screen, z 10000000) so fadeout/fadein darken the frame.

@@ -1521,20 +1521,26 @@ class NativeSmokeInstrumentedTest {
                 1L,
             )
             assertEval(
+            assertEval(
                 engine,
                     "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
-                    "; vp = Viewport.new(0, 0, 100, 100); vp.tone = Tone.new(1, 2, 3, 4); vp.color = Color.new(" +
-                    "0, 0, 255, 128); s = Sprite.new(vp); s.bitmap = Bitmap.new(2, 2); s.tone = Tone.new(10, 0," +
-                    " 0, 0); s.flash(Color.new(255, 0, 0, 200), 4); r = QuestRuby.scene_snapshot[0]; ok = r[20]" +
-                    " == 11 && r[23] == 4 && r[24] == 112 && r[25] == 0 && r[26] == 143 && r[27] == 228; s.upda" +
-                    "te; s.update; vp.flash(Color.new(0, 255, 0, 255), 2); r = QuestRuby.scene_snapshot[0]; ok " +
-                    "= ok && r[24] == 0 && r[25] == 255 && r[27] == 255; vp.update; vp.update; s.update; s.upda" +
-                    "te; r = QuestRuby.scene_snapshot[0]; ok = ok && r[24] == 0 && r[26] == 255 && r[27] == 128" +
-                    " && s.flash_rgba.nil? && vp.flash_rgba.nil?; s.flash(Color.new(255, 0, 0, 255), 5); s.flas" +
-                    "h(nil, 5); ok = ok && s.flash_rgba.nil?; s.dispose; pl = Plane.new; pl.bitmap = Bitmap.new" +
-                    "(4, 4); pl.flash(Color.new(10, 20, 30, 90), 3); pl.update; r = QuestRuby.scene_snapshot[0]" +
-                    "; ok = ok && r[24] == 10 && r[25] == 20 && r[26] == 30 && r[27] == 60; pl.dispose; vp.disp" +
-                    "ose; Sprite.clear_registry; Plane.clear_registry; ok ? 1 : 0",
+                    "; Viewport.clear_registry; vp = Viewport.new(0, 0, 100, 100); vp.tone = Tone.new(1, 2, 3, " +
+                    "4); vp.color = Color.new(0, 0, 255, 128); s = Sprite.new(vp); s.bitmap = Bitmap.new(2, 2);" +
+                    " s.tone = Tone.new(10, 0, 0, 0); s.flash(Color.new(255, 0, 0, 200), 4); rows = QuestRuby.s" +
+                    "cene_snapshot; r = rows[0]; ok = rows.size == 2 && r[20] == 11 && r[23] == 4 && r[24] == 2" +
+                    "55 && r[25] == 0 && r[26] == 0 && r[27] == 200 && rows[1][0] == 4999 && rows[1][8] == 128 " +
+                    "&& rows[1][16] == 100 && rows[1][17] == 100 && QuestRuby.bitmap_rows(rows[1][13])[2] == [0" +
+                    ", 0, 255, 255]; s.update; s.update; vp.flash(Color.new(0, 255, 0, 255), 2); rows = QuestRu" +
+                    "by.scene_snapshot; ok = ok && rows[0][24] == 255 && rows[0][27] == 100 && rows[1][8] == 25" +
+                    "5 && QuestRuby.bitmap_rows(rows[1][13])[2] == [0, 255, 0, 255]; vp.update; vp.update; s.up" +
+                    "date; s.update; rows = QuestRuby.scene_snapshot; ok = ok && rows.size == 2 && rows[0][27] " +
+                    "== 0 && rows[1][8] == 128 && QuestRuby.bitmap_rows(rows[1][13])[2] == [0, 0, 255, 255] && " +
+                    "s.flash_rgba.nil? && vp.flash_rgba.nil?; s.flash(Color.new(255, 0, 0, 255), 5); s.flash(ni" +
+                    "l, 5); ok = ok && s.flash_rgba.nil?; s.dispose; ok = ok && QuestRuby.scene_snapshot.size =" +
+                    "= 1; pl = Plane.new; pl.bitmap = Bitmap.new(4, 4); pl.flash(Color.new(10, 20, 30, 90), 3);" +
+                    " pl.update; r = QuestRuby.scene_snapshot[0]; ok = ok && r[24] == 10 && r[25] == 20 && r[26" +
+                    "] == 30 && r[27] == 60; pl.dispose; vp.dispose; ok = ok && QuestRuby.scene_snapshot.empty?" +
+                    "; Sprite.clear_registry; Plane.clear_registry; Viewport.clear_registry; ok ? 1 : 0",
                 1L,
             )
             assertEval(
