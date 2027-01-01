@@ -1599,4 +1599,74 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeSkewnessUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeKurtosisUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            -1.5,
+            RgssArchiveEntries.childFileSizeKurtosis(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeKurtosis(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeKurtosis(index, "../Data"))
+        assertEquals(
+            -2.0,
+            RgssArchiveEntries.childFileSizeKurtosisWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeKurtosisWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeKurtosisWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeKurtosisUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            -0.7712722455662693,
+            RgssArchiveEntries.contentSizeKurtosisUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeKurtosisUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeKurtosisUnder(index, "../Data"))
+        assertEquals(
+            -1.5,
+            RgssArchiveEntries.contentSizeKurtosisUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeKurtosisUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeKurtosisUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

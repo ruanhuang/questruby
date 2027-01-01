@@ -147,6 +147,13 @@ kind, and `childFileSizeSkewness` /
 skewness of direct-file sizes of one level, overall or for one
 file kind, and `contentSizeSkewnessUnder` /
 `contentSizeSkewnessUnderWithExtensions` give the same skewness
-for a whole folder tree, overall or for one file kind.
+for a whole folder tree, overall or for one file kind, and
+`childFileSizeKurtosis` / `childFileSizeKurtosisWithExtensions`
+give the population excess kurtosis of direct-file sizes of
+one level, overall or for one file kind, and
+`contentSizeKurtosisUnder` /
+`contentSizeKurtosisUnderWithExtensions` give the same excess
+kurtosis for a whole folder tree, overall or for one file
+kind.
 Table parsing
 and decryption are pending.
