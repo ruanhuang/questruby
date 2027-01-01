@@ -605,4 +605,50 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.smallestEntryUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childDirectoriesListsOnlySubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/Pictures/hero.png", 130, 50),
+                entry("readme.txt", 180, 5),
+            ))!!
+        assertEquals(
+            listOf("Data", "Graphics"),
+            RgssArchiveEntries.childDirectories(index, ""))
+        assertEquals(
+            listOf("Sub"),
+            RgssArchiveEntries.childDirectories(index, "DATA"))
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.childDirectories(index, "Graphics/Pictures"))
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.childDirectories(index, "Missing"))
+        assertNull(RgssArchiveEntries.childDirectories(index, "../Data"))
+    }
+
+    @Test
+    fun childFilesListsOnlyDirectFiles() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("readme.txt", 130, 5),
+            ))!!
+        assertEquals(
+            listOf("readme.txt"),
+            RgssArchiveEntries.childFiles(index, "")?.map { it.path })
+        assertEquals(
+            listOf("Data/Map001.rxdata", "Data/notes.txt"),
+            RgssArchiveEntries.childFiles(index, "DATA")?.map { it.path })
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.childFiles(index, "Missing")?.map { it.path })
+        assertNull(RgssArchiveEntries.childFiles(index, "../Data"))
+    }
 }

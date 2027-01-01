@@ -75,5 +75,8 @@ largest single entry for buffer sizing, and
 entry, and `minContentSizeUnder` reports the smallest single entry
 below a directory, and `smallestEntryUnder` names that smallest
 entry itself, and `smallestEntryUnderWithExtensions` names
-the smallest entry of the filtered set itself.
+the smallest entry of the filtered set itself, and
+`childDirectories` lists only immediate subdirectory names for
+level-by-level tree walks, and `childFiles` lists direct file
+entries of one folder level.
 Table parsing and decryption are pending.

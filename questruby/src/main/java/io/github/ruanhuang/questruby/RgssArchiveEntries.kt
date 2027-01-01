@@ -172,6 +172,66 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Lists only the immediate subdirectory names inside
+     * [directory] (not direct files), for callers walking the
+     * archive folder tree level by level. Same sanitization,
+     * case-insensitive matching, stored-case, deduplication and
+     * sorting as [childNames]; "" and "." mean the archive root.
+     * Returns null for an unsafe directory query, an empty list
+     * when no subdirectory lives there.
+     */
+    fun childDirectories(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): List<String>? {
+        val dirSegments = if (directory.isEmpty() || directory == ".") {
+            emptyList()
+        } else {
+            val normalized = RgssArchivePath.sanitize(directory)
+                ?: return null
+            normalized.split('/').map { it.lowercase() }
+        }
+        val names = LinkedHashMap<String, String>()
+        for (entry in index.values) {
+            val segments = entry.path.split('/')
+            if (segments.size <= dirSegments.size + 1) continue
+            val parent = segments.subList(0, dirSegments.size)
+                .map { it.lowercase() }
+            if (parent != dirSegments) continue
+            val name = segments[dirSegments.size]
+            names.putIfAbsent(name.lowercase(), name)
+        }
+        return names.values.sortedBy { it.lowercase() }
+    }
+
+    /**
+     * Lists the file entries directly inside [directory] (not
+     * files in subdirectories), sorted by path ignoring case, for
+     * callers scanning one folder level without recursing. Same
+     * sanitization and case-insensitive matching as [childNames];
+     * "" and "." mean the archive root. Returns null for an unsafe
+     * directory query, an empty list when no file lives there.
+     */
+    fun childFiles(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): List<RgssArchiveEntry>? {
+        val dirSegments = if (directory.isEmpty() || directory == ".") {
+            emptyList()
+        } else {
+            val normalized = RgssArchivePath.sanitize(directory)
+                ?: return null
+            normalized.split('/').map { it.lowercase() }
+        }
+        return index.values.filter { entry ->
+            val segments = entry.path.split('/')
+            segments.size == dirSegments.size + 1 &&
+                segments.subList(0, dirSegments.size)
+                    .map { it.lowercase() } == dirSegments
+        }.sortedBy { it.path.lowercase() }
+    }
+
+    /**
      * Lists every entry at or below [directory] in an [index] built
      * by [index], recursively, sorted by path ignoring case: the
      * set a caller would extract or scan when a script walks a
