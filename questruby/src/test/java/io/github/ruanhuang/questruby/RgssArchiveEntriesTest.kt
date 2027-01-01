@@ -240,4 +240,41 @@ class RgssArchiveEntriesTest {
         assertNull(RgssArchiveEntries.childNames(index, "../Data"))
         assertNull(RgssArchiveEntries.childNames(index, "/Data"))
     }
+
+    @Test
+    fun entriesUnderListsRecursivelySorted() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map002.rxdata"),
+                entry("Data/Sub/extra.rxdata"),
+                entry("data/Map001.rxdata"),
+                entry("Graphics/hero.png"),
+                entry("Database/notes.txt"),
+            ))!!
+        // Recursive, case-insensitive directory match, sorted by
+        // path; "Database" is not under "Data".
+        assertEquals(
+            listOf(
+                "data/Map001.rxdata",
+                "Data/Map002.rxdata",
+                "Data/Sub/extra.rxdata",
+            ),
+            RgssArchiveEntries.entriesUnder(index, "DATA")
+                ?.map { it.path },
+        )
+        assertEquals(
+            5,
+            RgssArchiveEntries.entriesUnder(index, "")?.size,
+        )
+        assertEquals(
+            5,
+            RgssArchiveEntries.entriesUnder(index, ".")?.size,
+        )
+        assertEquals(
+            emptyList<RgssArchiveEntry>(),
+            RgssArchiveEntries.entriesUnder(index, "Audio"),
+        )
+        assertNull(RgssArchiveEntries.entriesUnder(index, "../Data"))
+        assertNull(RgssArchiveEntries.entriesUnder(index, "/Data"))
+    }
 }

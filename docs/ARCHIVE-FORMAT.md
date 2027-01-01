@@ -53,5 +53,7 @@ the extension list for extensionless requests (`lookupWithExtensions`, exact
 match first, malformed extensions skipped). Directory listing over the index
 (`childNames`: direct file and subdirectory names, stored case,
 case-insensitive directory match, root as "" or ".") supports
-scripts that enumerate a folder inside the archive.
+scripts that enumerate a folder inside the archive, and
+`entriesUnder` lists every entry below a directory recursively,
+sorted by path, for extraction or tree scans.
 Table parsing and decryption are pending.

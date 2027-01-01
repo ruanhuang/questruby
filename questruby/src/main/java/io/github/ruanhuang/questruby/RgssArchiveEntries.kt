@@ -170,4 +170,31 @@ object RgssArchiveEntries {
         }
         return names.values.sortedBy { it.lowercase() }
     }
+
+    /**
+     * Lists every entry at or below [directory] in an [index] built
+     * by [index], recursively, sorted by path ignoring case: the
+     * set a caller would extract or scan when a script walks a
+     * folder tree inside the archive. The directory query is
+     * sanitized and matched ignoring case like [lookup]; "" and
+     * "." mean the archive root (every entry). A file entry whose
+     * path equals the directory is not itself "under" it, so the
+     * result holds only entries strictly below. Returns null for
+     * an unsafe directory query, an empty list when nothing lives
+     * there.
+     */
+    fun entriesUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): List<RgssArchiveEntry>? {
+        if (directory.isEmpty() || directory == ".") {
+            return index.values.sortedBy { it.path.lowercase() }
+        }
+        val normalized = RgssArchivePath.sanitize(directory)
+            ?: return null
+        val prefix = normalized.lowercase() + "/"
+        return index.values
+            .filter { it.path.lowercase().startsWith(prefix) }
+            .sortedBy { it.path.lowercase() }
+    }
 }
