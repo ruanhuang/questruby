@@ -173,6 +173,11 @@ of direct-file sizes of one level, overall or for one
 file kind, and `contentSizeGiniUnder` /
 `contentSizeGiniUnderWithExtensions` give the same
 coefficient for a whole folder tree, overall or for one
-file kind.
+file kind, and `childFileSizeHerfindahl` /
+`childFileSizeHerfindahlWithExtensions` give the Herfindahl
+index of direct-file sizes of one level, overall or for one
+file kind, and `contentSizeHerfindahlUnder` /
+`contentSizeHerfindahlUnderWithExtensions` give the same
+index for a whole folder tree, overall or for one file kind.
 Table parsing
 and decryption are pending.

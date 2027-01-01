@@ -1609,6 +1609,80 @@ object RgssArchiveEntries {
         return sizeGini(entries)
     }
 
+    /**
+     * Herfindahl index (sum of squared byte shares; near
+     * 1/n when equal, near 1 when one file holds nearly all
+     * bytes) of the direct file sizes inside [directory].
+     * Zero when fewer than two files live there or their
+     * total size is zero; null for an unsafe directory query.
+     */
+    fun childFileSizeHerfindahl(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeHerfindahl(files)
+    }
+
+    /**
+     * Herfindahl index of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions].
+     * Zero when fewer than two files match or their total
+     * size is zero; null for an unsafe directory query.
+     */
+    fun childFileSizeHerfindahlWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeHerfindahl(files)
+    }
+
+    /**
+     * Herfindahl index of every entry size below [directory]
+     * (root "" or "." means the whole archive). Zero when
+     * fewer than two entries live there or their total size
+     * is zero; null for an unsafe directory query.
+     */
+    fun contentSizeHerfindahlUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeHerfindahl(entries)
+    }
+
+    /**
+     * Herfindahl index of the entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when fewer than
+     * two entries match or their total size is zero; null
+     * for an unsafe directory query.
+     */
+    fun contentSizeHerfindahlUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeHerfindahl(entries)
+    }
+
+    private fun sizeHerfindahl(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.size < 2) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        return entries.sumOf {
+            val share = it.contentSize.toDouble() / total
+            share * share
+        }
+    }
+
     private fun sizeGini(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val sizes = entries.map { it.contentSize.toDouble() }.sorted()
