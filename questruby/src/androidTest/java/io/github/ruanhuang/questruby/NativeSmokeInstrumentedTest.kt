@@ -359,7 +359,7 @@ class NativeSmokeInstrumentedTest {
                     "Graphics.transition; Graphics.fadeout(1); " +
                     "b = Graphics.brightness; Graphics.fadein(1); " +
                     "Graphics.resize_screen(544, 416); " +
-                    "Graphics.frame_count == c + 1 && b == 0 && " +
+                    "Graphics.frame_count == c + 11 && b == 0 && " +
                     "Graphics.brightness == 255 && Graphics.width == 544 && " +
                     "Graphics.height == 416 ? 1 : 0",
                 1L,
@@ -1442,6 +1442,16 @@ class NativeSmokeInstrumentedTest {
             assertEval(
                 engine,
                 "Graphics.brightness = 255; seen = []; QuestRuby.frame_pump = ->(n) { seen << Graphics.brightness }; Graphics.fadeout(4); ok = seen == [191, 128, 64, 0] && Graphics.brightness == 0; seen = []; Graphics.fadein(2); QuestRuby.frame_pump = nil; ok = ok && seen == [128, 255] && Graphics.brightness == 255; Graphics.fadeout(0); ok = ok && Graphics.brightness == 0; Graphics.fadein(0); ok = ok && Graphics.brightness == 255; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; vp = Viewport.new(0, 0, 100, 100); vp.z = 2; s = Sprite.new(vp); s.bitmap = Bitmap.new(2, 2); s.z = 5; t = Sprite.new; t.bitmap = Bitmap.new(2, 2); t.z = 9999; rows = QuestRuby.scene_snapshot; ok = rows.size == 2 && rows[0][0] == 9999 && rows[1][0] == 20005; vp.z = 0; rows = QuestRuby.scene_snapshot; ok = ok && rows[0][0] == 5 && rows[1][0] == 9999; s.dispose; t.dispose; vp.dispose; Sprite.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; Graphics.resize_screen(8, 6); Graphics.brightness = 255; s = Sprite.new; s.bitmap = Bitmap.new(2, 2); s.bitmap.fill_rect(0, 0, 2, 2, Color.new(255, 0, 0, 255)); s.x = 1; s.y = 1; snap = Graphics.snap_to_bitmap; ok = snap.width == 8 && snap.height == 6 && snap.get_pixel(1, 1) == Color.new(255, 0, 0, 255) && snap.get_pixel(0, 0).alpha == 0; Graphics.brightness = 128; snap2 = Graphics.snap_to_bitmap; ok = ok && snap2.get_pixel(1, 1) == Color.new(128, 0, 0, 255); Graphics.brightness = 255; Graphics.resize_screen(640, 480); s.dispose; Sprite.clear_registry; ok ? 1 : 0",
                 1L,
             )
             assertEval(

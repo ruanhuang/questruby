@@ -127,3 +127,16 @@ frame_count and paces like Graphics.update; the final
 step publishes the current scene alone and clears the
 frozen payload. Filename/vague (graphic transition) are
 ignored, provisional.
+
+Row z for objects inside a viewport encodes the viewport
+group first: row_z = clamp(vp.z, -900, 900) * 10000 +
+clamp(object z, -5000, 4999), so viewport ordering
+dominates object z (provisional encoding; objects
+without a viewport keep their raw z, and the brightness
+overlay at z 10000000 stays above every viewport row).
+
+Graphics.snap_to_bitmap composes the current scene rows
+into a screen-sized Bitmap (source rect, dest size,
+clip and opacity honoured, brightness overlay included;
+mirror, angle, tone, colour and blend_type are not yet
+applied in the snapshot, provisional).
