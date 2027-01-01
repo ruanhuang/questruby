@@ -51,6 +51,25 @@ class RgssArchivePathTest {
     }
 
     @Test
+    fun rejectsOverlongSegmentsAndPaths() {
+        // 255 UTF-8 bytes is the filesystem segment limit (NAME_MAX).
+        val longest = "a".repeat(255)
+        assertEquals(
+            "Data/$longest",
+            RgssArchivePath.sanitize("Data\\$longest"),
+        )
+        assertNull(RgssArchivePath.sanitize("Data\\" + "a".repeat(256)))
+        // Multibyte characters count by UTF-8 bytes, not characters:
+        // 86 x U+8868 is 258 bytes in 86 characters.
+        assertNull(
+            RgssArchivePath.sanitize("Data\\" + "\u8868".repeat(86)),
+        )
+        // A normalized path past PATH_MAX (4096) is rejected whole.
+        val deep = List(20) { "d".repeat(220) }.joinToString("\\")
+        assertNull(RgssArchivePath.sanitize(deep))
+    }
+
+    @Test
     fun decodesShiftJisBeforeSplitting() {
         // U+8868 encodes in Shift-JIS as 0x95 0x5C: the trail byte is
         // the backslash byte and must not become a path separator.

@@ -14,7 +14,11 @@ import java.nio.charset.Charset
  * Returns a normalized relative path using `/` separators, or null
  * when the entry must be rejected: empty, absolute, drive-qualified,
  * containing a control character or a `:` (drive/ADS separator on
- * Windows-authored archives), or escaping the root via `..`.
+ * Windows-authored archives), escaping the root via `..`, or longer
+ * than the filesystem can hold (a segment over 255 UTF-8 bytes, the
+ * ext4/f2fs NAME_MAX, or a normalized path over 4096 characters,
+ * PATH_MAX; such an entry could never be extracted or looked up on
+ * Android, so it marks a corrupt or hostile table).
  * `.` segments and duplicate separators are collapsed. Table parsing
  * and decryption are not implemented yet; this is the path-safety
  * half of archive support, usable on its own.
@@ -44,10 +48,17 @@ object RgssArchivePath {
             when (segment) {
                 "", "." -> Unit // collapse duplicate separators and "."
                 ".." -> return null
-                else -> segments.add(segment)
+                else -> {
+                    if (segment.toByteArray(Charsets.UTF_8).size > 255) {
+                        return null
+                    }
+                    segments.add(segment)
+                }
             }
         }
         if (segments.isEmpty()) return null
-        return segments.joinToString("/")
+        val normalized = segments.joinToString("/")
+        if (normalized.length > 4096) return null
+        return normalized
     }
 }

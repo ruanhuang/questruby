@@ -38,5 +38,7 @@ whole-table validation (`RgssArchiveEntries`: paths unique ignoring
 case, matching case-insensitive game-file lookup; at most 2^20
 entries, the documented format limit; non-empty content ranges must
 not overlap, content must start past the entry table, and no entry
-path may be a directory prefix of another).
+path may be a directory prefix of another). Entry paths are also
+capped at filesystem limits (255 UTF-8 bytes per segment, 4096
+characters normalized) in `RgssArchivePath`.
 Table parsing and decryption are pending.
