@@ -59,8 +59,13 @@
  * QuestRuby::PngDecoder.decode(bytes) decodes 8-bit PNGs
  * (gray/RGB/palette/gray+alpha/RGBA, all filters, CRC checked,
  * interlaced rejected) to [width, height, RGBA rows]; clean-room
- * from the PNG spec, zlib inflate only. Bitmap filename wiring
- * is NOT claimed yet (docs/BITMAP-LOADING.md).
+ * from the PNG spec, zlib inflate only. Bitmap.new(filename)
+ * resolves case-insensitively under QuestRuby.game_root (set by
+ * Boot.load_game_scripts, else the working directory), tries the
+ * name then name + '.png', and fills pixels from PngDecoder; a
+ * missing file keeps the 32x32 transparent placeholder (Cache
+ * compatibility) and a found non-PNG raises RGSSError until the
+ * BitmapFactory bridge exists (docs/BITMAP-LOADING.md).
  * QuestRuby::Boot.load_game_scripts(root) resolves the first
  * Data/Scripts.rxdata/.rvdata/.rvdata2 bundle case-insensitively
  * and evaluates it, raising RGSSError when none exists.
@@ -215,6 +220,17 @@ static const char questruby_compat_shim[] =
     "  def initialize(*args)\n"
     "    if args.size == 1 && args[0].is_a?(String)\n"
     "      @filename = args[0].dup; @width = 32; @height = 32\n"
+    "      loaded = nil\n"
+    "      if defined?(QuestRuby) &&\n"
+    "         QuestRuby.respond_to?(:load_bitmap_pixels)\n"
+    "        loaded = QuestRuby.load_bitmap_pixels(@filename)\n"
+    "      end\n"
+    "      if loaded\n"
+    "        @width, @height, rows = loaded\n"
+    "        @pixels = rows.flatten(1).map do |px|\n"
+    "          Color.new(px[0], px[1], px[2], px[3])\n"
+    "        end\n"
+    "      end\n"
     "    elsif args.size == 2\n"
     "      @filename = nil\n"
     "      @width = [args[0].to_i, 1].max\n"
@@ -222,7 +238,7 @@ static const char questruby_compat_shim[] =
     "    else\n"
     "      raise ArgumentError, 'wrong number of arguments'\n"
     "    end\n"
-    "    @pixels = Array.new(@width * @height) { Color.new(0, 0, 0, 0) }\n"
+    "    @pixels ||= Array.new(@width * @height) { Color.new(0, 0, 0, 0) }\n"
     "    @font = Font.new; @disposed = false\n"
     "  end\n"
     "  def initialize_copy(other)\n"
@@ -1501,6 +1517,28 @@ static const char questruby_compat_shim[] =
     "class RGSSError < StandardError; end\n"
     "class RGSSReset < StandardError; end\n"
     "module QuestRuby\n"
+    "  class << self\n"
+    "    attr_accessor :game_root\n"
+    "    def load_bitmap_pixels(name)\n"
+    "      path = nil\n"
+    "      if name.start_with?('/')\n"
+    "        path = [name, name + '.png'].find { |c| File.file?(c) }\n"
+    "      else\n"
+    "        root = @game_root || Dir.pwd\n"
+    "        [name, name + '.png'].each do |rel|\n"
+    "          found = GameFiles.resolve(root, rel)\n"
+    "          if found && File.file?(found)\n"
+    "            path = found; break\n"
+    "          end\n"
+    "        end\n"
+    "      end\n"
+    "      return nil unless path\n"
+    "      unless path.downcase.end_with?('.png')\n"
+    "        raise RGSSError, \"unsupported bitmap format: #{name}\"\n"
+    "      end\n"
+    "      PngDecoder.decode(File.binread(path))\n"
+    "    end\n"
+    "  end\n"
     "  module ScriptBundle\n"
     "    def self.normalize_source(source)\n"
     "      src = source.to_s.dup\n"
@@ -1675,6 +1713,7 @@ static const char questruby_compat_shim[] =
     "    SCRIPT_CANDIDATES = ['Data/Scripts.rxdata',\n"
     "      'Data/Scripts.rvdata', 'Data/Scripts.rvdata2'].freeze\n"
     "    def self.load_game_scripts(root)\n"
+    "      QuestRuby.game_root = root.to_s\n"
     "      SCRIPT_CANDIDATES.each do |rel|\n"
     "        path = GameFiles.resolve(root, rel)\n"
     "        return ScriptBundle.load_file(path) if path\n"

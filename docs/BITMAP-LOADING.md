@@ -1,8 +1,11 @@
 # Bitmap filename loading: design
 
-Status: design only (2027-01-01). `Bitmap.new(filename)` currently
-records the filename and creates a 32x32 transparent buffer; no file
-is read. This note fixes the route before code is written.
+Status: first slice implemented (2027-01-01). The pure-Ruby PNG
+decoder is pushed and in CI; `Bitmap.new(filename)` wiring (resolve
+under `QuestRuby.game_root`, name then name + `.png`, missing file
+keeps the 32x32 transparent placeholder, found non-PNG raises
+`RGSSError`) is prepared locally and pushes after the decoder CI is
+green. This note records the route and why it was chosen.
 
 ## Requirements
 

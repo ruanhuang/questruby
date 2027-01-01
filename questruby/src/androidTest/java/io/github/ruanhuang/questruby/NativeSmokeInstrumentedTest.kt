@@ -967,6 +967,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'fileutils'; require 'zlib'; def qr_png_chunk(t, d); [d.bytesize].pack('N') + t + d + [Zlib.crc32(t + d)].pack('N'); end; sig = [137, 80, 78, 71, 13, 10, 26, 10].pack('C*'); ihdr = [2, 1].pack('NN') + [8, 6, 0, 0, 0].pack('C*'); raw = [0, 255, 0, 0, 255, 0, 255, 0, 128].pack('C*'); png = sig + qr_png_chunk('IHDR', ihdr) + qr_png_chunk('IDAT', Zlib::Deflate.deflate(raw)) + qr_png_chunk('IEND', ''); root = '${runtimeRoot.absolutePath}/questruby_bitmap_synthetic'; FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/Graphics/Pictures'); File.binwrite(root + '/Graphics/Pictures/Title.PNG', png); QuestRuby.game_root = root; b = Bitmap.new('graphics/pictures/title'); c0 = b.get_pixel(0, 0); c1 = b.get_pixel(1, 0); ok0 = b.width == 2 && b.height == 1 && c0.red == 255 && c0.alpha == 255 && c1.green == 255 && c1.alpha == 128; m = Bitmap.new('Graphics/Pictures/Missing'); ok1 = m.width == 32 && m.height == 32 && m.get_pixel(0, 0).alpha == 0; RPG::Cache.clear; cb = RPG::Cache.load_bitmap('Graphics/Pictures/', 'title'); ok2 = cb.width == 2 && cb.height == 1; RPG::Cache.clear; File.binwrite(root + '/Graphics/Pictures/Photo.jpg', 'notajpeg'); begin; Bitmap.new('Graphics/Pictures/Photo.jpg'); ok3 = false; rescue RGSSError; ok3 = true; end; QuestRuby.game_root = nil; FileUtils.rm_rf(root); ok0 && ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
