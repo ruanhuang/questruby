@@ -244,6 +244,25 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Sprite.clear_registry; Window.clear_registry; " +
+                    "Plane.clear_registry; Tilemap.clear_registry; " +
+                    "ts = Bitmap.new(256, 64); " +
+                    "ts.fill_rect(0, 0, 32, 32, Color.new(255, 0, 0, 255)); " +
+                    "ts.fill_rect(32, 0, 32, 32, Color.new(0, 255, 0, 255)); " +
+                    "md = Table.new(2, 1, 3); md[0, 0, 0] = 384; " +
+                    "md[1, 0, 0] = 385; pr = Table.new(400); pr[385] = 1; " +
+                    "tm = Tilemap.new; tm.tileset = ts; tm.map_data = md; " +
+                    "tm.priorities = pr; layers = tm.composed_layers(64, 32); " +
+                    "ok = layers.size == 2 && " +
+                    "layers[0][1].get_pixel(32, 32) == Color.new(255, 0, 0, 255) && " +
+                    "layers[1][1].get_pixel(64, 32) == Color.new(0, 255, 0, 255) && " +
+                    "QuestRuby.scene_snapshot.size == 2; tm.dispose; " +
+                    "ok = ok && QuestRuby.scene_snapshot.empty?; " +
+                    "Tilemap.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "b = Bitmap.new(1, 1); b.dispose; b.disposed? ? 1 : 0",
                 1L,
             )
@@ -1140,10 +1159,10 @@ class NativeSmokeInstrumentedTest {
                     "class << QuestRuby; " +
                     "alias_method :orig_hps, :host_publish_scene; " +
                     "alias_method :orig_hpb, :host_publish_bitmap; " +
-                    "def host_publish_scene(csv); $pub_csv = csv; " +
-                    "$pub_need = orig_hps(csv); end; " +
+                    "def host_publish_scene(csv); \$pub_csv = csv; " +
+                    "\$pub_need = orig_hps(csv); end; " +
                     "def host_publish_bitmap(*a); " +
-                    "$pub_bmp = orig_hpb(*a); end; end; " +
+                    "\$pub_bmp = orig_hpb(*a); end; end; " +
                     "Graphics.update; " +
                     "class << QuestRuby; " +
                     "remove_method :host_publish_scene; " +
@@ -1152,16 +1171,16 @@ class NativeSmokeInstrumentedTest {
                     "alias_method :host_publish_bitmap, :orig_hpb; " +
                     "remove_method :orig_hps; " +
                     "remove_method :orig_hpb; end; " +
-                    "$pub_diag = $pub_csv.to_s.split(',').size * 100 + " +
-                    "$pub_need.to_s.split(',').reject(&:empty?).size * 10 + " +
-                    "($pub_bmp ? 1 : 0); " +
+                    "\$pub_diag = \$pub_csv.to_s.split(',').size * 100 + " +
+                    "\$pub_need.to_s.split(',').reject(&:empty?).size * 10 + " +
+                    "(\$pub_bmp ? 1 : 0); " +
                     "(r == 1 && " +
                     "QuestRuby.respond_to?(:host_publish_scene) && " +
                     "QuestRuby.respond_to?(:host_publish_bitmap) && " +
                     "QuestRuby.last_error.nil?) ? 1 : 0",
                 1L,
             )
-            assertEval(engine, "$pub_diag", 1611L)
+            assertEval(engine, "\$pub_diag", 1611L)
             val sprites = HostBridge.latestSceneSprites()
             val heldRows = HostBridge.sceneHolder.latest()?.rows
             assertEquals(

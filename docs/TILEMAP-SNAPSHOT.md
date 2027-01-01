@@ -1,6 +1,6 @@
 # Tilemap snapshot design
 
-Status: design; XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
+Status: XP regular-tile composition implemented locally 2027-01-01 (registry, ground+priority cached layers, autotiles skipped); awaiting push + CI proof. XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
 generations (XP: `tileset`, `autotiles`, `map_data`, `priorities`;
 VX/VX Ace: `bitmaps[9]`, `flags`) and renders nothing.
 
