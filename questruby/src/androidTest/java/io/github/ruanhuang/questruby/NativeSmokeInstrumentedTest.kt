@@ -1180,7 +1180,7 @@ class NativeSmokeInstrumentedTest {
                     "QuestRuby.last_error.nil?) ? 1 : 0",
                 1L,
             )
-            assertEval(engine, "\$pub_diag", 1911L)
+            assertEval(engine, "\$pub_diag", 3111L)
             val sprites = HostBridge.latestSceneSprites()
             val heldRows = HostBridge.sceneHolder.latest()?.rows
             assertEquals(
@@ -1419,7 +1419,7 @@ class NativeSmokeInstrumentedTest {
                     "6, 16, Color.new(255, 255, 255, 255)); a2.fill_rect(48, 32, 16, 16, Color.new(0, 255, 255," +
                     " 255)); a2.fill_rect(0, 80, 16, 16, Color.new(255, 128, 0, 255)); a2.fill_rect(48, 80, 16," +
                     " 16, Color.new(128, 0, 255, 255)); a2.fill_rect(16, 32, 16, 16, Color.new(128, 128, 128, 2" +
-                    "55)); a2.fill_rect(0, 64, 16, 16, Color.new(128, 64, 0, 255)); a2.fill_rect(0, 0, 32, 32, " +
+                    "55)); a2.fill_rect(0, 48, 16, 16, Color.new(128, 64, 0, 255)); a2.fill_rect(0, 0, 32, 32, " +
                     "Color.new(0, 128, 128, 255)); check = lambda do |id| md = Table.new(1, 1, 3); md[0, 0, 0] " +
                     "= id; tm = Tilemap.new; tm.bitmaps[1] = a2; tm.map_data = md; g = tm.composed_layers(32, 3" +
                     "2)[0][1]; px = [g.get_pixel(40, 40), g.get_pixel(56, 40), g.get_pixel(40, 56), g.get_pixel" +
@@ -1431,6 +1431,21 @@ class NativeSmokeInstrumentedTest {
                     " 255)]; ok = ok && check.call(2850) == [Color.new(255, 255, 255, 255), Color.new(128, 128," +
                     " 128, 255), Color.new(128, 64, 0, 255), yellow]; teal = Color.new(0, 128, 128, 255); ok = " +
                     "ok && check.call(2863) == [teal, teal, teal, teal]; Tilemap.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Tilemap.registry.each(&:dispose); " +
+                    "Tilemap.clear_registry; " +
+                    "b = Bitmap.new(2, 2); s = Sprite.new; " +
+                    "s.bitmap = b; s.blend_type = 2; " +
+                    "s.tone = Tone.new(10, -20, 30, 40); " +
+                    "s.color = Color.new(1, 2, 3, 4); " +
+                    "r = QuestRuby.scene_snapshot[0]; " +
+                    "s.angle = 90; r = QuestRuby.scene_snapshot[0]; " +
+                    "ok = r.size == 31 && r[19] == 2 && r[20] == 10 && r[28] == 90000 && " +
+                    "r[23] == 40 && r[27] == 4; s.dispose; " +
+                    "Sprite.clear_registry; ok ? 1 : 0",
                 1L,
             )
             assertEval(

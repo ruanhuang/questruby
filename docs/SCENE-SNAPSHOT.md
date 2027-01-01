@@ -75,3 +75,19 @@ are prepared locally and ride the next push; no surface pixels are
 claimed until the instrumented lifecycle test and a synthetic-scene
 present are green on the emulator. Window rows are designed in
 docs/WINDOW-SNAPSHOT.md, not implemented.
+
+## Row fields update 2027-01-01
+
+Rows are 31 integers: z, order, x, y, src x/y/w/h, opacity,
+clip x/y/w/h, bitmap id/version/width, dest w/h (zoom), mirror,
+blend_type (0 normal, 1 addition, 2 subtraction), tone
+r/g/b/gray, colour r/g/b/a, angle (milli-degrees), pivot x/y.
+Sprite and Plane rows carry their real blend/tone/colour;
+Window and Tilemap rows are neutral. Plane tiling honours
+zoom_x/zoom_y (dest size and tile step scale, scroll offset
+scales with zoom). Renderer tone/colour formulas are
+provisional: grey mixes toward luminance, tone channels add,
+colour mixes by its alpha. Sprite angle rotates
+counter-clockwise (RGSS manual: up to 360 degrees CCW) about
+the sprite origin (x, y) with nearest-neighbour inverse
+sampling. Flash and Viewport overlays are not yet in the row.

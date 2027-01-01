@@ -24,7 +24,7 @@ class HostBridgeTest {
     @Test
     fun publishSceneRequestsOnlyUnfetchedBitmaps() {
         HostBridge.publishScene("")
-        val row = "5,1,9,20,0,0,2,1,255,0,0,640,480,42,3,2,2,1,0"
+        val row = "5,1,9,20,0,0,2,1,255,0,0,640,480,42,3,2,2,1,0,0,0,0,0,0,0,0,0,0,0,9,20"
         // Same bitmap twice in one frame: requested once.
         assertEquals("42", HostBridge.publishScene("$row,$row"))
         assertTrue(HostBridge.latestSceneSprites().isEmpty())

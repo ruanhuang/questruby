@@ -30,10 +30,25 @@ internal data class SceneRow(
     val destHeight: Int = srcHeight,
     /** Sprite mirror (horizontal flip). */
     val mirror: Boolean = false,
+    /** RGSS blend type: 0 normal, 1 addition, 2 subtraction. */
+    val blendType: Int = 0,
+    val toneRed: Int = 0,
+    val toneGreen: Int = 0,
+    val toneBlue: Int = 0,
+    val toneGray: Int = 0,
+    val colorRed: Int = 0,
+    val colorGreen: Int = 0,
+    val colorBlue: Int = 0,
+    val colorAlpha: Int = 0,
+    /** Sprite angle, milli-degrees CCW; 0 for other rows. */
+    val angleMilli: Int = 0,
+    /** Rotation pivot (sprite x/y) in framebuffer coords. */
+    val pivotX: Int = x,
+    val pivotY: Int = y,
 ) {
     companion object {
         /** Shim row length; see QuestRuby.scene_snapshot. */
-        const val FIELD_COUNT = 19
+        const val FIELD_COUNT = 31
 
         /** Parses one shim row; null when malformed. */
         fun fromLongs(values: LongArray): SceneRow? {
@@ -58,6 +73,18 @@ internal data class SceneRow(
                 destWidth = values[16].toInt(),
                 destHeight = values[17].toInt(),
                 mirror = values[18] != 0L,
+                blendType = values[19].toInt(),
+                toneRed = values[20].toInt(),
+                toneGreen = values[21].toInt(),
+                toneBlue = values[22].toInt(),
+                toneGray = values[23].toInt(),
+                colorRed = values[24].toInt(),
+                colorGreen = values[25].toInt(),
+                colorBlue = values[26].toInt(),
+                colorAlpha = values[27].toInt(),
+                angleMilli = values[28].toInt(),
+                pivotX = values[29].toInt(),
+                pivotY = values[30].toInt(),
             )
         }
     }
@@ -151,5 +178,17 @@ internal fun SceneFrame.toSpriteSnapshots(
         destWidth = row.destWidth,
         destHeight = row.destHeight,
         mirror = row.mirror,
+        blendType = row.blendType,
+        toneRed = row.toneRed,
+        toneGreen = row.toneGreen,
+        toneBlue = row.toneBlue,
+        toneGray = row.toneGray,
+        colorRed = row.colorRed,
+        colorGreen = row.colorGreen,
+        colorBlue = row.colorBlue,
+        colorAlpha = row.colorAlpha,
+        angleMilli = row.angleMilli,
+        pivotX = row.pivotX,
+        pivotY = row.pivotY,
     )
 }
