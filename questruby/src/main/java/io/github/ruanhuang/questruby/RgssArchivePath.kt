@@ -13,7 +13,8 @@ import java.nio.charset.Charset
  *
  * Returns a normalized relative path using `/` separators, or null
  * when the entry must be rejected: empty, absolute, drive-qualified,
- * containing a NUL, or escaping the extraction root via `..`.
+ * containing a control character or a `:` (drive/ADS separator on
+ * Windows-authored archives), or escaping the root via `..`.
  * `.` segments and duplicate separators are collapsed. Table parsing
  * and decryption are not implemented yet; this is the path-safety
  * half of archive support, usable on its own.
@@ -28,7 +29,8 @@ object RgssArchivePath {
 
     /** Sanitizes an already-decoded entry [path]. */
     fun sanitize(path: String): String? {
-        if (path.isEmpty() || path.indexOf('\u0000') >= 0) return null
+        if (path.isEmpty()) return null
+        if (path.any { it < ' ' || it == '\u007F' || it == ':' }) return null
         val unified = path.replace('\\', '/')
         if (unified.startsWith("/")) return null
         // Drive-qualified Windows path, e.g. "C:/..." or "C:...".

@@ -61,6 +61,22 @@ class RgssArchiveEntryTest {
     }
 
     @Test
+    fun rejectsEntryKeyOutsideU32() {
+        assertNull(RgssArchiveEntry.create(0, 10, -1, path("a.rxdata"), 150))
+        assertNull(
+            RgssArchiveEntry.create(
+                0, 10, 0x1_0000_0000L, path("a.rxdata"), 150,
+            ),
+        )
+        assertEquals(
+            0xFFFF_FFFFL,
+            RgssArchiveEntry.create(
+                0, 10, 0xFFFF_FFFFL, path("a.rxdata"), 150,
+            )?.entryKey,
+        )
+    }
+
+    @Test
     fun rejectsUnsafePath() {
         assertNull(
             RgssArchiveEntry.create(

@@ -44,6 +44,13 @@ class RgssArchivePathTest {
     }
 
     @Test
+    fun rejectsColonAndControlCharacters() {
+        assertNull(RgssArchivePath.sanitize("Data/a.rxdata:stream"))
+        assertNull(RgssArchivePath.sanitize("Data/a\u0001.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a\u007F.rxdata"))
+    }
+
+    @Test
     fun decodesShiftJisBeforeSplitting() {
         // U+8868 encodes in Shift-JIS as 0x95 0x5C: the trail byte is
         // the backslash byte and must not become a path separator.

@@ -22,8 +22,9 @@ data class RgssArchiveEntry(
         /**
          * Builds an entry from raw table fields, or returns null when
          * the record is malformed: negative or overflowing
-         * offset/size, content extending past [archiveSize], or an
-         * unsafe [pathBytes] (see [RgssArchivePath]).
+         * offset/size, an [entryKey] outside the unsigned 32-bit table
+         * field it came from, content extending past [archiveSize], or
+         * an unsafe [pathBytes] (see [RgssArchivePath]).
          */
         fun create(
             contentOffset: Long,
@@ -35,6 +36,7 @@ data class RgssArchiveEntry(
             if (contentOffset < 0 || contentSize < 0 || archiveSize < 0) {
                 return null
             }
+            if (entryKey < 0 || entryKey > 0xFFFF_FFFFL) return null
             // Overflow-safe form of contentOffset + contentSize > size.
             if (contentOffset > archiveSize ||
                 contentSize > archiveSize - contentOffset
