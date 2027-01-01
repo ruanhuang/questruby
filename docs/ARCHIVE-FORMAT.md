@@ -128,6 +128,13 @@ file kind, and `childFileSizeStdDev` /
 deviation of direct-file sizes of one level, overall or for one
 file kind, and `contentSizeStdDevUnder` /
 `contentSizeStdDevUnderWithExtensions` give the same standard
-deviation for a whole folder tree, overall or for one file kind.
+deviation for a whole folder tree, overall or for one file kind, and
+`childFileSizeMeanAbsDev` /
+`childFileSizeMeanAbsDevWithExtensions` give the mean absolute
+deviation of direct-file sizes of one level, overall or for one
+file kind, and `contentSizeMeanAbsDevUnder` /
+`contentSizeMeanAbsDevUnderWithExtensions` give the same mean
+absolute deviation for a whole folder tree, overall or for one
+file kind.
 Table parsing
 and decryption are pending.

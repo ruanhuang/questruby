@@ -1178,6 +1178,76 @@ object RgssArchiveEntries {
         return Math.sqrt(sizeVariance(entries))
     }
 
+    /**
+     * Mean absolute deviation of the direct file sizes inside
+     * [directory] (subdirectory contents excluded), in bytes,
+     * for judging typical distance from the mean size without
+     * squaring. Zero when fewer than two files live there; null
+     * for an unsafe directory query.
+     */
+    fun childFileSizeMeanAbsDev(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeMeanAbsDev(files)
+    }
+
+    /**
+     * Mean absolute deviation of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions]. Zero
+     * when fewer than two files match; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeMeanAbsDevWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeMeanAbsDev(files)
+    }
+
+    /**
+     * Mean absolute deviation of every entry size below
+     * [directory] (root "" or "." means the whole archive), in
+     * bytes. Zero when fewer than two entries live there; null
+     * for an unsafe directory query.
+     */
+    fun contentSizeMeanAbsDevUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeMeanAbsDev(entries)
+    }
+
+    /**
+     * Mean absolute deviation of the entry sizes
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions]. Zero when fewer than two entries match;
+     * null for an unsafe directory query.
+     */
+    fun contentSizeMeanAbsDevUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeMeanAbsDev(entries)
+    }
+
+    private fun sizeMeanAbsDev(entries: List<RgssArchiveEntry>): Double {
+        if (entries.size < 2) return 0.0
+        val mean = entries.sumOf { it.contentSize }.toDouble() /
+            entries.size
+        return entries.sumOf {
+            Math.abs(it.contentSize.toDouble() - mean)
+        } / entries.size
+    }
+
     private fun sizeVariance(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val mean = entries.sumOf { it.contentSize }.toDouble() /
