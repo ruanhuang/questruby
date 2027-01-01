@@ -1270,7 +1270,7 @@ static const char questruby_compat_shim[] =
     "  # and writers map onto instance variables, instead of the\n"
     "  # whole load_data call failing with NameError.\n"
     "  def self.build_data_class\n"
-    "    klass = Class.new do\n"
+    "    klass = ::Class.new do\n"
     "      def initialize(*args); end\n"
     "      def method_missing(m, *args)\n"
     "        iv = \"@#{m.to_s.sub(/=$/, '')}\"\n"

@@ -98,10 +98,30 @@ class QuestRubyEngine(context: Context) {
                 )
             }
         } == true
-        check(hasScripts || archive == null) {
-            "only an encrypted archive (${archive?.name}) was found; " +
-                "archive games are not supported yet, " +
-                "use an extracted game folder"
+        if (!hasScripts && archive != null) {
+            val header = runCatching {
+                archive.inputStream().use { input ->
+                    val head = ByteArray(RgssArchiveHeader.HEADER_SIZE)
+                    var read = 0
+                    while (read < head.size) {
+                        val n = input.read(head, read, head.size - read)
+                        if (n < 0) break
+                        read += n
+                    }
+                    RgssArchiveHeader.parse(head.copyOf(read))
+                }
+            }.getOrNull()
+            error(
+                if (header == null) {
+                    "${archive.name} is not a valid encrypted game " +
+                        "archive (bad header)"
+                } else {
+                    "only an encrypted archive (${archive.name}, " +
+                        (if (header.vxAceLayout) "VX Ace" else "XP/VX") +
+                        " layout) was found; archive games are not " +
+                        "supported yet, use an extracted game folder"
+                },
+            )
         }
         val runtimeRoot = File(appContext.filesDir, "questruby-runtime")
         StdlibExtractor.extractIfNeeded(appContext, runtimeRoot)

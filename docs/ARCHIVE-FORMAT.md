@@ -1,0 +1,33 @@
+# Encrypted archive format (evidence notes)
+
+User-supplied games may ship as a single encrypted archive instead of loose
+files: `Game.rgssad` (XP), `Game.rgss2a` (VX), `Game.rgss3a` (VX Ace).
+Reading these is Phase 7 work; this file records format facts gathered from
+public documentation so the implementation can be written clean-room and
+tested against synthetic archives generated in-repo. No third-party code is
+copied; facts below are format constants/layout, cross-checked against the
+public API documentation of an existing archive library (docs.rs
+`rpgmad-lib`, checked 2027-01-01).
+
+Known so far:
+
+- Header: 7-byte magic `RGSSAD\0`, then one engine byte: `1` for XP/VX,
+  `3` for VX Ace. Anything else is not a known archive.
+- VX Ace layout: a 4-byte table key follows the header, so the entry table
+  starts at offset 12. Each table record (before its path) is four u32
+  values: content offset, content size, entry key, path size.
+- XP/VX layout: the stream uses a fixed starting key (`0xDEADCAFE`) rather
+  than a stored table key.
+- Entry paths are raw bytes in the game's encoding (often Shift-JIS for
+  Japanese games); decode a path before splitting on `\`, because a
+  Shift-JIS trail byte can equal the backslash byte. Path traversal
+  (`..`, absolute paths) must be rejected before extraction.
+
+Not yet established from documentation alone: the exact key-evolution step
+applied per entry/word in each layout. Do not guess it; derive it from a
+documented description or from a synthetic archive produced by a known
+encoder, then pin it with a round-trip test (in-repo encoder + decoder over
+synthetic entries) before claiming archive support.
+
+Implemented: header validation only (`RgssArchiveHeader`), so archive-only
+games fail with a precise error. Table parsing and decryption are pending.
