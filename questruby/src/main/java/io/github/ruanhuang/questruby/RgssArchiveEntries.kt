@@ -260,6 +260,35 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Whether [directory] holds at least one immediate
+     * subdirectory, for callers deciding whether a tree walk
+     * needs to descend another level. Null for an unsafe
+     * directory query, false when no subdirectory lives there.
+     */
+    fun hasChildDirectories(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Boolean? {
+        val count = countChildDirectories(index, directory)
+            ?: return null
+        return count > 0
+    }
+
+    /**
+     * Whether [directory] holds at least one direct file entry,
+     * for callers deciding whether a folder level has anything
+     * to scan. Null for an unsafe directory query, false when
+     * no file lives there.
+     */
+    fun hasChildFiles(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Boolean? {
+        val count = countChildFiles(index, directory) ?: return null
+        return count > 0
+    }
+
+    /**
      * Lists the direct file entries inside [directory] whose file
      * name ends in one of [extensions], sorted by path ignoring
      * case like [childFiles]: one folder level of one file kind,

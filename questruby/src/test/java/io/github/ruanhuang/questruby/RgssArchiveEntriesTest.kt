@@ -736,4 +736,89 @@ class RgssArchiveEntriesTest {
             0, RgssArchiveEntries.countChildFiles(index, "Missing"))
         assertNull(RgssArchiveEntries.countChildFiles(index, "../Data"))
     }
+
+    @Test
+    fun hasChildDirectoriesReportsSubdirectoriesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("readme.txt", 123, 5),
+            ))!!
+        assertEquals(
+            true, RgssArchiveEntries.hasChildDirectories(index, ""))
+        assertEquals(
+            true, RgssArchiveEntries.hasChildDirectories(index, "DATA"))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasChildDirectories(index, "Data/Sub"))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasChildDirectories(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.hasChildDirectories(index, "../Data"))
+    }
+
+    @Test
+    fun hasChildFilesReportsDirectFilesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/extra.RXDATA", 0, 23),
+                entry("readme.txt", 23, 5),
+            ))!!
+        assertEquals(
+            true, RgssArchiveEntries.hasChildFiles(index, ""))
+        assertEquals(
+            false, RgssArchiveEntries.hasChildFiles(index, "DATA"))
+        assertEquals(
+            true, RgssArchiveEntries.hasChildFiles(index, "data/sub"))
+        assertEquals(
+            false, RgssArchiveEntries.hasChildFiles(index, "Missing"))
+        assertNull(RgssArchiveEntries.hasChildFiles(index, "../Data"))
+    }
+
+    @Test
+    fun hasChildFilesWithExtensionsReportsDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/extra.RXDATA", 0, 23),
+                entry("Data/notes.txt", 23, 7),
+                entry("readme.txt", 30, 5),
+            ))!!
+        assertEquals(
+            true,
+            RgssArchiveEntries.hasChildFilesWithExtensions(
+                index, "", listOf("txt")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasChildFilesWithExtensions(
+                index, "DATA", listOf(".rxdata")))
+        assertEquals(
+            true,
+            RgssArchiveEntries.hasChildFilesWithExtensions(
+                index, "data/sub", listOf("RXDATA")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasChildFilesWithExtensions(
+                index, "Missing", listOf("txt")))
+        assertNull(
+            RgssArchiveEntries.hasChildFilesWithExtensions(
+                index, "../Data", listOf("txt")))
+    }
+
+    @Test
+    fun hasUnderReportsAnythingBelowDirectory() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/extra.rxdata", 0, 23),
+                entry("readme.txt", 23, 5),
+            ))!!
+        assertEquals(true, RgssArchiveEntries.hasUnder(index, ""))
+        assertEquals(true, RgssArchiveEntries.hasUnder(index, "DATA"))
+        assertEquals(
+            true, RgssArchiveEntries.hasUnder(index, "data/sub"))
+        assertEquals(
+            false, RgssArchiveEntries.hasUnder(index, "Missing"))
+        assertNull(RgssArchiveEntries.hasUnder(index, "../Data"))
+    }
 }
