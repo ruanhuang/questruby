@@ -40,7 +40,7 @@ extern void rb_define_singleton_method(questruby_value object,
 extern questruby_value rb_ary_new_capa(long capa);
 extern questruby_value rb_ary_push(questruby_value array,
                                    questruby_value value);
-extern questruby_value rb_long2inum(long value);
+extern questruby_value rb_int2inum(long value);
 
 /* BitmapFactory bridge (docs/BITMAPFACTORY-BRIDGE.md): the shim calls
  * QuestRuby.decode_bitmap_rgba(path) for non-PNG bitmaps; this C
@@ -111,18 +111,18 @@ static questruby_value questruby_decode_bitmap_rgba(
         for (long x = 0; x < width; x++) {
             const jint *px = &values[2 + (y * width + x) * 4];
             questruby_value pixel = rb_ary_new_capa(4);
-            rb_ary_push(pixel, rb_long2inum(px[0]));
-            rb_ary_push(pixel, rb_long2inum(px[1]));
-            rb_ary_push(pixel, rb_long2inum(px[2]));
-            rb_ary_push(pixel, rb_long2inum(px[3]));
+            rb_ary_push(pixel, rb_int2inum(px[0]));
+            rb_ary_push(pixel, rb_int2inum(px[1]));
+            rb_ary_push(pixel, rb_int2inum(px[2]));
+            rb_ary_push(pixel, rb_int2inum(px[3]));
             rb_ary_push(row, pixel);
         }
         rb_ary_push(rows, row);
     }
     free(values);
     questruby_value out = rb_ary_new_capa(3);
-    rb_ary_push(out, rb_long2inum(width));
-    rb_ary_push(out, rb_long2inum(height));
+    rb_ary_push(out, rb_int2inum(width));
+    rb_ary_push(out, rb_int2inum(height));
     rb_ary_push(out, rows);
     return out;
 }

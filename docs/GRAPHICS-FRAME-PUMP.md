@@ -1,8 +1,10 @@
 # Graphics frame pump: design
 
-Status: shim hook prepared locally 2027-01-01
-(QuestRuby.frame_pump called per Graphics.update/wait frame,
-fake-pump asserts), pending CI proof; no pacing/presenting yet.
+Status: shim hook pushed 2027-01-01 (commit ae2132f,
+QuestRuby.frame_pump called per Graphics.update/wait frame,
+fake-pump asserts), CI proof pending; Kotlin FramePump pacing +
+SoftwareRenderer framebuffer slices prepared locally, no
+Canvas presenting yet.
 Today `Graphics.update` in the
 compat shim only increments `frame_count`; nothing is drawn and no
 pacing happens, so a game loop would spin as fast as Ruby allows.
