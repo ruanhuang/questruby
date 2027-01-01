@@ -1,0 +1,59 @@
+# Tilemap snapshot design
+
+Status: design only. The shim's `Tilemap` holds state for all three
+generations (XP: `tileset`, `autotiles`, `map_data`, `priorities`;
+VX/VX Ace: `bitmaps[9]`, `flags`) and renders nothing.
+
+## Problem
+
+The map itself is a Tilemap. Sprite/Window/Plane rows can present
+characters, UI and parallax, but without tile layers there is no
+ground to stand on.
+
+## Constraints
+
+- Clean-room: tile-id ranges, autotile layout and priority rules
+  differ per generation and must be verified from public
+  documentation or black-box tests before compatibility is claimed.
+  Do not copy layout tables from GPL implementations.
+- One publish per `Graphics.update`; bitmap pixels cross JNI only
+  on version change; the presenter never calls into Ruby.
+- Per-tile rows are too much: a 20x15 screen with 3 layers is ~900
+  rows per frame as CSV integers, every frame, even when the camera
+  is still.
+
+## Planned shape
+
+1. Compose in Ruby: each priority layer is rendered into a cached
+   Bitmap with `Bitmap#blt` (already implemented) covering the
+   visible tile range plus one tile of margin. The layer bitmaps
+   then enter the scene as ordinary rows (z from priority), reusing
+   the version-fetch path: a still camera re-sends only integers,
+   a scrolling camera re-composes only when the tile origin changes
+   (sub-tile scroll is just the row x/y offset).
+2. Registry + shared scene order, same as Sprite/Window/Plane.
+3. Generation split behind one interface: XP composition first
+   (single tileset bitmap + autotiles + priorities table), then
+   VX/VX Ace (bitmaps A1-A5/B-E + flags). Each generation gets its
+   own verified layout notes in this file before code.
+4. Autotiles: composed from their source bitmap by the verified
+   neighbour rules; animated autotiles re-compose on their frame
+   tick, not every frame.
+5. `flash_data` and priority-vs-character interleaving (tiles above
+   characters) are later slices; the first slice is ground layers
+   below sprites.
+
+## Acceptance criteria for the first slice
+
+- Layout evidence recorded here (source + date) for the generation
+  being implemented.
+- Host smoke: synthetic map_data + tileset bitmap yields layer rows
+  with exact positions; scrolling by one tile re-composes, sub-tile
+  scroll only offsets rows; invisible/disposed tilemap yields none.
+- Instrumented: synthetic tilemap -> Graphics.update -> HostBridge
+  -> renderer exact pixels for two tiles and a priority layer.
+
+## Out of scope
+
+Autotile animation, flash_data, VX/VX Ace layouts (until XP is
+proven), and any claim beyond the synthetic asserts.

@@ -62,3 +62,16 @@ would run at frame rate over a blank surface.
 Zoom/angle/tone/blend modes, Window contents, Tilemap, Plane
 scrolling, and any GPU path. Each is a later slice with its own
 synthetic asserts before compatibility is claimed.
+
+## Status 2027-01-01
+
+Slices A+B (Ruby snapshot rows + Kotlin holder/cache) are verified
+on host and emulator. Slice C (Graphics.update publish hook through
+JNI to HostBridge), slice D (SceneFrameRenderer) and the presenter
+loop were pushed 2027-01-01 (commit 3cda200) and await CI proof.
+`QuestRubyView` (public SurfaceView presenting the latest scene,
+presenter thread bound to the surface lifecycle) plus sample wiring
+are prepared locally and ride the next push; no surface pixels are
+claimed until the instrumented lifecycle test and a synthetic-scene
+present are green on the emulator. Window rows are designed in
+docs/WINDOW-SNAPSHOT.md, not implemented.

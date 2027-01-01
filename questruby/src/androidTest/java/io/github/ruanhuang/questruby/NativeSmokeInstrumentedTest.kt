@@ -10,6 +10,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,11 +32,7 @@ class NativeSmokeInstrumentedTest {
         val stdlibDir = StdlibExtractor.extractIfNeeded(context, runtimeRoot)
         assertTrue(File(stdlibDir, "set.rb").isFile)
 
-        RubyEngineThread().use { engine ->
-            assertTrue(
-                engine.configure(runtimeRoot.absolutePath)
-                    .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            )
+        sharedEngine().let { engine ->
             assertEval(engine, "40 + 2", 42L)
             // Stdlib .rb from extracted assets + static-linked zlib ext.
             assertEval(engine, "require 'set'; Set[1, 2, 2].size", 2L)
@@ -692,7 +689,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "Sprite.clear_registry; b = Bitmap.new(2, 1); b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); v0 = b.version; s1 = Sprite.new; s1.bitmap = b; s1.x = 10; s1.y = 20; s1.z = 5; s1.ox = 1; s2 = Sprite.new; s2.bitmap = b; s2.visible = false; s3 = Sprite.new; s3.bitmap = b; s3.dispose; rows = QuestRuby.scene_snapshot; r = rows[0]; ok0 = rows.size == 1 && r[0] == 5 && r[2] == 9 && r[3] == 20 && r[6] == 2 && r[7] == 1 && r[8] == 255 && r[13] == b.object_id && r[14] == v0 && r[15] == 2; b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); ok1 = QuestRuby.scene_snapshot[0][14] == v0 + 1; fetched = QuestRuby.bitmap_rows(b.object_id); ok2 = fetched[0] == 2 && fetched[1] == 1 && fetched[2] == [255, 0, 0, 255, 0, 255, 0, 255] && QuestRuby.bitmap_rows(-1).nil?; s1.dispose; s2.dispose; Sprite.clear_registry; ok0 && ok1 && ok2 && QuestRuby.scene_snapshot.empty? ? 1 : 0",
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; b = Bitmap.new(2, 1); b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); v0 = b.version; s1 = Sprite.new; s1.bitmap = b; s1.x = 10; s1.y = 20; s1.z = 5; s1.ox = 1; s2 = Sprite.new; s2.bitmap = b; s2.visible = false; s3 = Sprite.new; s3.bitmap = b; s3.dispose; rows = QuestRuby.scene_snapshot; r = rows[0]; ok0 = rows.size == 1 && r[0] == 5 && r[2] == 9 && r[3] == 20 && r[6] == 2 && r[7] == 1 && r[8] == 255 && r[13] == b.object_id && r[14] == v0 && r[15] == 2; b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); ok1 = QuestRuby.scene_snapshot[0][14] == v0 + 1; fetched = QuestRuby.bitmap_rows(b.object_id); ok2 = fetched[0] == 2 && fetched[1] == 1 && fetched[2] == [255, 0, 0, 255, 0, 255, 0, 255] && QuestRuby.bitmap_rows(-1).nil?; s1.dispose; s2.dispose; Sprite.clear_registry; ok0 && ok1 && ok2 && QuestRuby.scene_snapshot.empty? ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1118,10 +1115,11 @@ class NativeSmokeInstrumentedTest {
     @Test
     fun graphicsUpdatePublishesSceneToHostBridge() {
         HostBridge.publishScene("")
-        RubyEngineThread().use { engine ->
+        sharedEngine().let { engine ->
             assertEval(
                 engine,
-                "Sprite.clear_registry; b = Bitmap.new(2, 1); " +
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; " +
+                    "b = Bitmap.new(2, 1); " +
                     "b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); " +
                     "b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); " +
                     "s = Sprite.new; s.bitmap = b; s.x = 3; s.y = 4; " +
@@ -1148,6 +1146,96 @@ class NativeSmokeInstrumentedTest {
         HostBridge.publishScene("")
     }
 
+    @Test
+    fun questRubyViewPresenterFollowsSurfaceLifecycle() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val view = QuestRubyView(context)
+        assertFalse(view.isPresenting)
+        // No real surface is attached in the test harness; the
+        // presenter must still start/stop cleanly and never lock an
+        // invalid surface.
+        view.surfaceCreated(view.holder)
+        assertTrue(view.isPresenting)
+        view.surfaceChanged(view.holder, 0, 640, 480)
+        assertTrue(view.isPresenting)
+        view.surfaceDestroyed(view.holder)
+        assertFalse(view.isPresenting)
+        view.surfaceDestroyed(view.holder) // idempotent teardown
+        assertFalse(view.isPresenting)
+    }
+
+    @Test
+    fun windowContentsPublishesSceneToHostBridge() {
+        HostBridge.publishScene("")
+        sharedEngine().let { engine ->
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; " +
+                    "c = Bitmap.new(2, 1); " +
+                    "c.set_pixel(0, 0, Color.new(255, 0, 0, 255)); " +
+                    "c.set_pixel(1, 0, Color.new(0, 255, 0, 255)); " +
+                    "w = Window.new(10, 20, 100, 80); w.z = 7; " +
+                    "w.contents = c; Graphics.update; 1",
+                1L,
+            )
+            val sprites = HostBridge.latestSceneSprites()
+            assertEquals(1, sprites.size)
+            assertEquals(7, sprites[0].z)
+            assertEquals(22, sprites[0].x)
+            assertEquals(32, sprites[0].y)
+            val renderer = SoftwareRenderer(32, 40)
+            renderer.clear(0xFF000000.toInt())
+            renderer.renderScene(sprites)
+            assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[32 * 32 + 22])
+            assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[32 * 32 + 23])
+            assertEval(
+                engine,
+                "Window.registry.each(&:dispose); " +
+                    "Window.clear_registry; Graphics.update; 1",
+                1L,
+            )
+            assertTrue(HostBridge.latestSceneSprites().isEmpty())
+        }
+        HostBridge.publishScene("")
+    }
+
+    @Test
+    fun planeTilesPublishSceneToHostBridge() {
+        HostBridge.publishScene("")
+        sharedEngine().let { engine ->
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; " +
+                    "Plane.clear_registry; " +
+                    "vp = Viewport.new(0, 0, 5, 1); " +
+                    "b = Bitmap.new(2, 1); " +
+                    "b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); " +
+                    "b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); " +
+                    "plane = Plane.new(vp); plane.bitmap = b; " +
+                    "plane.ox = 1; Graphics.update; 1",
+                1L,
+            )
+            val sprites = HostBridge.latestSceneSprites()
+            assertEquals(3, sprites.size)
+            assertEquals(-1, sprites[0].x)
+            val renderer = SoftwareRenderer(5, 1)
+            renderer.clear(0xFF000000.toInt())
+            renderer.renderScene(sprites)
+            // ox=1 shifts the red/green tile left: G R G R G.
+            assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[0])
+            assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[1])
+            assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[4])
+            assertEval(
+                engine,
+                "Plane.registry.each(&:dispose); " +
+                    "Plane.clear_registry; Graphics.update; 1",
+                1L,
+            )
+            assertTrue(HostBridge.latestSceneSprites().isEmpty())
+        }
+        HostBridge.publishScene("")
+    }
+
     private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {
         val actual = engine.evalLong(script).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         assertEquals(
@@ -1159,5 +1247,31 @@ class NativeSmokeInstrumentedTest {
 
     private companion object {
         const val TIMEOUT_SECONDS = 30L
+
+        // The native interpreter is pinned to the first thread that
+        // starts it, and a recycled pthread id can make a fresh
+        // engine thread look like that thread to pthread_equal,
+        // crashing the process (CI run 53082578762). All tests
+        // therefore share one long-lived engine, configured once.
+        private val engineInstance: RubyEngineThread by lazy {
+            RubyEngineThread()
+        }
+        private var engineConfigured: Boolean = false
+
+        @Synchronized
+        fun sharedEngine(): RubyEngineThread {
+            if (!engineConfigured) {
+                val context =
+                    InstrumentationRegistry.getInstrumentation().targetContext
+                val runtimeRoot = File(context.filesDir, "questruby-runtime")
+                StdlibExtractor.extractIfNeeded(context, runtimeRoot)
+                assertTrue(
+                    engineInstance.configure(runtimeRoot.absolutePath)
+                        .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                )
+                engineConfigured = true
+            }
+            return engineInstance
+        }
     }
 }
