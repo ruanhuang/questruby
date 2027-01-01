@@ -651,4 +651,52 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.childFiles(index, "Missing")?.map { it.path })
         assertNull(RgssArchiveEntries.childFiles(index, "../Data"))
     }
+
+    @Test
+    fun childFilesWithExtensionsFiltersDirectFilesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("readme.txt", 130, 5),
+            ))!!
+        assertEquals(
+            listOf("Data/Map001.rxdata"),
+            RgssArchiveEntries.childFilesWithExtensions(
+                index, "DATA", listOf(".rxdata"))?.map { it.path })
+        assertEquals(
+            listOf("readme.txt"),
+            RgssArchiveEntries.childFilesWithExtensions(
+                index, "", listOf("txt", "bad/ext", ""))?.map { it.path })
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.childFilesWithExtensions(
+                index, "Data", emptyList())?.map { it.path })
+        assertNull(
+            RgssArchiveEntries.childFilesWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun countChildFilesWithExtensionsCountsDirectMatches() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/Map002.rxdata", 123, 7),
+                entry("Data/notes.txt", 130, 5),
+            ))!!
+        assertEquals(
+            2,
+            RgssArchiveEntries.countChildFilesWithExtensions(
+                index, "DATA", listOf("rxdata")))
+        assertEquals(
+            0,
+            RgssArchiveEntries.countChildFilesWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.countChildFilesWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

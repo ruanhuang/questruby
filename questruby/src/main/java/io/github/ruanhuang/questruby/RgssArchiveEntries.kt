@@ -232,6 +232,53 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Lists the direct file entries inside [directory] whose file
+     * name ends in one of [extensions], sorted by path ignoring
+     * case like [childFiles]: one folder level of one file kind,
+     * without recursing into subdirectories. Extension matching
+     * follows [entriesUnderWithExtensions] (case-insensitive,
+     * leading dot optional, malformed extensions skipped, a name
+     * that is only an extension does not count). Returns null for
+     * an unsafe directory query, an empty list when nothing
+     * matches.
+     */
+    fun childFilesWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): List<RgssArchiveEntry>? {
+        val files = childFiles(index, directory) ?: return null
+        val wanted = extensions
+            .map { it.removePrefix(".").lowercase() }
+            .filter { ext ->
+                ext.isNotEmpty() && ext.all { it.isLetterOrDigit() }
+            }
+            .toSet()
+        if (wanted.isEmpty()) return emptyList()
+        return files.filter { entry ->
+            val name = entry.path.substringAfterLast('/')
+            val dot = name.lastIndexOf('.')
+            dot > 0 && name.substring(dot + 1).lowercase() in wanted
+        }
+    }
+
+    /**
+     * How many direct file entries [childFilesWithExtensions]
+     * would return for [directory] and [extensions], for progress
+     * totals over one folder level of one file kind. Null for an
+     * unsafe directory query, zero when nothing matches.
+     */
+    fun countChildFilesWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Int? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return files.size
+    }
+
+    /**
      * Lists every entry at or below [directory] in an [index] built
      * by [index], recursively, sorted by path ignoring case: the
      * set a caller would extract or scan when a script walks a

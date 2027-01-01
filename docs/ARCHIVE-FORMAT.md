@@ -78,5 +78,7 @@ entry itself, and `smallestEntryUnderWithExtensions` names
 the smallest entry of the filtered set itself, and
 `childDirectories` lists only immediate subdirectory names for
 level-by-level tree walks, and `childFiles` lists direct file
-entries of one folder level.
+entries of one folder level, and `childFilesWithExtensions`
+filters that direct-file listing by extension, and
+`countChildFilesWithExtensions` counts those matches.
 Table parsing and decryption are pending.
