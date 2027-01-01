@@ -882,6 +882,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "RPG::Cache.clear; a = RPG::Cache.picture('synthetic', 90.9); b = RPG::Cache.picture('synthetic', 90); c = RPG::Cache.picture('synthetic', -90); d = RPG::Cache.tile('synthetic', '1', '90'); e = RPG::Cache.tile('synthetic', 1, 90); ok = a.equal?(b) && !a.equal?(c) && d.equal?(e); RPG::Cache.clear; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
