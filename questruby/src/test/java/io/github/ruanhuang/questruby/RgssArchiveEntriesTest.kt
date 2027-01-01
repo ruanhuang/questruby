@@ -961,4 +961,32 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.largestChildFileWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun smallestChildFileUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/tiny.rxdata", 0, 1),
+                entry("Data/notes.txt", 1, 7),
+                entry("Data/big.rxdata", 8, 23),
+                entry("Data/small.RXDATA", 31, 3),
+            ))!!
+        assertEquals(
+            "Data/small.RXDATA",
+            RgssArchiveEntries.smallestChildFile(index, "data")?.path)
+        assertNull(
+            RgssArchiveEntries.smallestChildFile(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.smallestChildFile(index, "../Data"))
+        assertEquals(
+            "Data/small.RXDATA",
+            RgssArchiveEntries.smallestChildFileWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))?.path)
+        assertNull(
+            RgssArchiveEntries.smallestChildFileWithExtensions(
+                index, "Data", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.smallestChildFileWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

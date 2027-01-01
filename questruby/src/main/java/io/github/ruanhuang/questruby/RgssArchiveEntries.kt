@@ -263,6 +263,37 @@ object RgssArchiveEntries {
     }
 
     /**
+     * The smallest direct file entry inside [directory] by content
+     * size (ties keep the first in [childFiles] path order), for
+     * callers spotting stub or placeholder files on one folder
+     * level. Null for an unsafe directory query or when no file
+     * lives there.
+     */
+    fun smallestChildFile(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): RgssArchiveEntry? {
+        val files = childFiles(index, directory) ?: return null
+        return files.minByOrNull { it.contentSize }
+    }
+
+    /**
+     * The smallest direct file entry inside [directory] whose name
+     * ends in one of [extensions], by content size (ties keep the
+     * first in [childFiles] path order). Null for an unsafe
+     * directory query or when nothing matches.
+     */
+    fun smallestChildFileWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): RgssArchiveEntry? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return files.minByOrNull { it.contentSize }
+    }
+
+    /**
      * Lists only the immediate subdirectory names inside
      * [directory] (not direct files), for callers walking the
      * archive folder tree level by level. Same sanitization,

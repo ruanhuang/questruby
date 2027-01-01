@@ -96,5 +96,7 @@ on one folder level, and `totalChildFileSize` /
 `largestChildFile` summarize the direct files of one level by
 content size, and `totalChildFileSizeWithExtensions` /
 `largestChildFileWithExtensions` do the same for one file kind
-on one level.
+on one level, and `smallestChildFile` /
+`smallestChildFileWithExtensions` pick the lightest direct file
+of one level, overall or for one file kind.
 Table parsing and decryption are pending.
