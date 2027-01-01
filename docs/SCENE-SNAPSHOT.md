@@ -100,7 +100,11 @@ viewport flash). Provisional: viewport effects do not
 cover empty viewport background. Graphics.brightness below
 255 appends a full-screen black overlay row (opacity
 255 - brightness, cached 1x1 bitmap stretched to the
-screen, z 10000000) so fadeout/fadein darken the frame;
+screen, z 10000000) so fadeout/fadein darken the frame.
+Graphics.fadeout(duration)/fadein(duration) step
+brightness linearly to 0/255 over duration frames,
+calling Graphics.update each step (provisional blocking
+reading; duration 0 is instant);
 at 255 no overlay row is emitted. Sprite bush_depth
 splits the row: the bottom bush_depth source rows form
 a second row at bush_opacity (scaled by sprite opacity,

@@ -1413,16 +1413,16 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; $pub = [" +
-                    "]; $had_hps = QuestRuby.respond_to?(:host_publish_scene); class << QuestRuby; alias_method :orig_hps" +
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; \$pub = [" +
+                    "]; \$had_hps = QuestRuby.respond_to?(:host_publish_scene); class << QuestRuby; alias_method :orig_hps" +
                     ", :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end; def QuestRuby.host_publish" +
-                    "_scene(payload); $pub << payload; nil; end; s = Sprite.new; s.bitmap = Bitmap.new(2, 2); QuestRuby.p" +
-                    "ublish_scene; Graphics.freeze; s.x = 50; QuestRuby.publish_scene; ok = QuestRuby.frozen? && $pub.siz" +
-                    "e == 2 && $pub[0] == $pub[1]; fc = Graphics.frame_count; Graphics.transition(2); blended = $pub[2]." +
-                    "split(',').map(&:to_i); ok = ok && !QuestRuby.frozen? && $pub.size == 4 && Graphics.frame_count ==" +
+                    "_scene(payload); \$pub << payload; nil; end; s = Sprite.new; s.bitmap = Bitmap.new(2, 2); QuestRuby.p" +
+                    "ublish_scene; Graphics.freeze; s.x = 50; QuestRuby.publish_scene; ok = QuestRuby.frozen? && \$pub.siz" +
+                    "e == 2 && \$pub[0] == \$pub[1]; fc = Graphics.frame_count; Graphics.transition(2); blended = \$pub[2]." +
+                    "split(',').map(&:to_i); ok = ok && !QuestRuby.frozen? && \$pub.size == 4 && Graphics.frame_count ==" +
                     " fc + 2 && blended.size == 62 && blended[2] == 50 && blended[31] == 20000000 && blended[33] == 0 &" +
-                    "& blended[39] == 128 && $pub[3].split(',').size == 31; QuestRuby.publish_scene; ok = ok && $pub.size" +
-                    " == 5 && $pub[4] == $pub[3] && $pub[4] != $pub[1]; class << QuestRuby; if $had_hps; alias_method :h" +
+                    "& blended[39] == 128 && \$pub[3].split(',').size == 31; QuestRuby.publish_scene; ok = ok && \$pub.size" +
+                    " == 5 && \$pub[4] == \$pub[3] && \$pub[4] != \$pub[1]; class << QuestRuby; if \$had_hps; alias_method :h" +
                     "ost_p" +
                     "ublish_scene, :orig_hps; remove_method :orig_hps; else; remove_method :host_publish_scene; end; end;" +
                     " s.dispose; Sprite.clear_registry; ok ? 1 : 0",
@@ -1437,6 +1437,11 @@ class NativeSmokeInstrumentedTest {
                     " == 48 && r[11] == 64 && r[12] == 48 && fetched[2] == [0, 0, 0, 255]; Graphics.fadeout(1" +
                     "); ok = ok && QuestRuby.scene_snapshot[0][8] == 255; Graphics.fadein(1); ok = ok && Ques" +
                     "tRuby.scene_snapshot.empty?; Graphics.resize_screen(640, 480); ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Graphics.brightness = 255; seen = []; QuestRuby.frame_pump = ->(n) { seen << Graphics.brightness }; Graphics.fadeout(4); ok = seen == [191, 128, 64, 0] && Graphics.brightness == 0; seen = []; Graphics.fadein(2); QuestRuby.frame_pump = nil; ok = ok && seen == [128, 255] && Graphics.brightness == 255; Graphics.fadeout(0); ok = ok && Graphics.brightness == 0; Graphics.fadein(0); ok = ok && Graphics.brightness == 255; ok ? 1 : 0",
                 1L,
             )
             assertEval(
