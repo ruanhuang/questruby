@@ -57,5 +57,6 @@ scripts that enumerate a folder inside the archive, and
 `entriesUnder` lists every entry below a directory recursively,
 sorted by path, for extraction or tree scans, and `isDirectory`
 answers folder-existence probes (root always exists, a file path
-is not a directory, unsafe queries return null).
+is not a directory, unsafe queries return null), and `exists` answers file-existence
+probes (exact entry path only; folders and root are not files).
 Table parsing and decryption are pending.

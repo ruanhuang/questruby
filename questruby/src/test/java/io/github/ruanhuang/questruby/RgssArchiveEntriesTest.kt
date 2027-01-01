@@ -304,4 +304,24 @@ class RgssArchiveEntriesTest {
         assertEquals(
             false, RgssArchiveEntries.isDirectory(empty, "Data"))
     }
+
+    @Test
+    fun existsDetectsFilesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata"),
+                entry("Game.ini"),
+            ))!!
+        assertEquals(
+            true, RgssArchiveEntries.exists(index, "data\\MAP001.rxdata"))
+        assertEquals(true, RgssArchiveEntries.exists(index, "Game.ini"))
+        // Folders and the root are not files.
+        assertEquals(false, RgssArchiveEntries.exists(index, "Data"))
+        assertEquals(false, RgssArchiveEntries.exists(index, ""))
+        assertEquals(false, RgssArchiveEntries.exists(index, "."))
+        assertEquals(
+            false, RgssArchiveEntries.exists(index, "Data/Map002.rxdata"))
+        assertNull(RgssArchiveEntries.exists(index, "../Game.ini"))
+        assertNull(RgssArchiveEntries.exists(index, "/Game.ini"))
+    }
 }

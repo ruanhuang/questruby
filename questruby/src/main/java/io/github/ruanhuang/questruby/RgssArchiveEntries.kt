@@ -221,4 +221,22 @@ object RgssArchiveEntries {
             it.path.lowercase().startsWith(prefix)
         }
     }
+
+    /**
+     * Whether [query] names a file entry in the archive: true only
+     * for an exact (case-insensitive) entry path, the way a
+     * file-existence check over loose game files would answer
+     * (scripts probing optional data files). A folder that merely
+     * contains entries is not a file, and neither is the root.
+     * The query is sanitized like [lookup]; returns null for an
+     * unsafe query so callers can tell "malformed" from "absent".
+     */
+    fun exists(
+        index: Map<String, RgssArchiveEntry>,
+        query: String,
+    ): Boolean? {
+        if (query.isEmpty() || query == ".") return false
+        val normalized = RgssArchivePath.sanitize(query) ?: return null
+        return normalized.lowercase() in index
+    }
 }
