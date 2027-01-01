@@ -1,0 +1,55 @@
+# Scene snapshot: design
+
+Status: design only, written 2027-01-01. SoftwareRenderer +
+CanvasPresenter exist host/emulator-side; nothing yet carries the
+Ruby-side Sprite/Viewport state across to them.
+
+## Problem
+
+`Graphics.update` now paces through the host bridge, but presents
+nothing: the shim's Sprite/Viewport/Bitmap objects live in Ruby, and
+the renderer consumes Kotlin `SpriteSnapshot` values. A game loop
+would run at frame rate over a blank surface.
+
+## Planned shape
+
+- Ruby side: the shim keeps a registry of live Sprites (weak
+  references, pruned on dispose) in creation order. On
+  `Graphics.update`, after pacing, it builds a flat snapshot array:
+  per visible sprite with a bitmap, one row of
+  `[z, order, x, y, src_x, src_y, src_w, src_h, opacity, visible,
+  clip_x, clip_y, clip_w, clip_h, bitmap_id]`, where `bitmap_id`
+  identifies the Bitmap object and clip comes from its viewport
+  (full frame when none). Window/Plane/Tilemap join later slices;
+  they are not claimed here.
+- Bitmap pixels cross only when changed: each Bitmap carries a
+  dirty flag + version counter bumped by set_pixel/blt/clear and
+  friends. The snapshot lists `[bitmap_id, version]` pairs the host
+  does not yet hold; pixel rows are fetched through a
+  `QuestRuby.bitmap_rows(id)` hook only for those, so a static scene
+  crosses as small integers per frame.
+- Kotlin side: `SceneSnapshot` holder (latest wins, same pattern as
+  InputSnapshotHolder) plus a bitmap cache keyed by id+version
+  converting rows to the renderer's RGBA layout. The presenter
+  thread renders the latest snapshot into the framebuffer and
+  presents it; it never calls into Ruby.
+- Threading: snapshot building happens on the Ruby thread inside
+  `Graphics.update` (before the pacing wait, so the presenter can
+  draw while Ruby sleeps); publishing is a single atomic reference
+  swap. No locks cross the JNI boundary.
+
+## Acceptance criteria for the first slice
+
+- Host smoke: synthetic scene (two sprites, one invisible, one
+  disposed, viewport clip) yields the exact snapshot rows in
+  z/order; dirty bitmap reported once, clean bitmap not re-listed.
+- Host JVM: holder latest-wins + stale rejection; row-to-snapshot
+  conversion with exact pixels through SoftwareRenderer.
+- Instrumented: Ruby scene -> snapshot -> renderer -> Canvas pixels
+  on the emulator for one synthetic frame.
+
+## Out of scope for the first slice
+
+Zoom/angle/tone/blend modes, Window contents, Tilemap, Plane
+scrolling, and any GPU path. Each is a later slice with its own
+synthetic asserts before compatibility is claimed.

@@ -2,6 +2,8 @@ package io.github.ruanhuang.questruby
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -658,6 +660,36 @@ class NativeSmokeInstrumentedTest {
                 "c = 1 << Input::C; seq = [0, c] + [c] * 29 + [(1 << Input::LEFT) | (1 << Input::DOWN), 0]; QuestRuby.input_source = -> { seq.shift || 0 }; Input.update; ok0 = !Input.press?(Input::C) && Input.dir4 == 0; Input.update; ok1 = Input.press?(Input::C) && Input.trigger?(Input::C) && Input.repeat?(Input::C); Input.update; ok2 = Input.press?(Input::C) && !Input.trigger?(Input::C) && !Input.repeat?(Input::C); 28.times { Input.update }; ok3 = Input.repeat?(Input::C); Input.update; ok4 = Input.dir8 == 1 && Input.dir4 == 2 && !Input.press?(Input::C); Input.update; ok5 = Input.dir4 == 0 && Input.dir8 == 0; QuestRuby.input_source = nil; Input.update; ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && !Input.press?(Input::C) ? 1 : 0",
                 1L,
             )
+            // JNI HostBridge wiring: with no Ruby-side hooks, Input
+            // reads the published host mask and Graphics paces via
+            // host_await_frame; clearing returns to idle.
+            HostBridge.inputHolder.publish(
+                InputSnapshot(
+                    InputButtons.maskOf(InputButtons.C),
+                    System.nanoTime(),
+                )
+            )
+            try {
+                assertEval(
+                    engine,
+                    "QuestRuby.input_source = nil; Input.update; " +
+                        "QuestRuby.respond_to?(:host_input_mask) && " +
+                        "QuestRuby.host_input_mask == (1 << Input::C) && " +
+                        "Input.press?(Input::C) && " +
+                        "QuestRuby.respond_to?(:host_await_frame) ? 1 : 0",
+                    1L,
+                )
+            } finally {
+                HostBridge.inputHolder.clear()
+            }
+            assertEval(
+                engine,
+                "QuestRuby.frame_pump = nil; old = Graphics.frame_count; " +
+                    "Graphics.update; Input.update; " +
+                    "Graphics.frame_count == old + 1 && " +
+                    "!Input.press?(Input::C) ? 1 : 0",
+                1L,
+            )
             assertEval(
                 engine,
                 "w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0",
@@ -1044,6 +1076,37 @@ class NativeSmokeInstrumentedTest {
                 "require 'questruby_marker'; QuestRubyMarker::VALUE",
                 123L,
             )
+        }
+    }
+
+    @Test
+    fun canvasPresenterDrawsSyntheticScene() {
+        // 2x2 framebuffer: red/green over blue/white, presented
+        // letterboxed into a 4x4 bitmap canvas (exact 2x upscale).
+        val renderer = SoftwareRenderer(2, 2)
+        renderer.clear(0xFF000000.toInt())
+        renderer.renderScene(
+            listOf(
+                SpriteSnapshot(
+                    z = 0, order = 0, x = 0, y = 0, width = 2, height = 2,
+                    rgba = intArrayOf(
+                        255, 0, 0, 255, 0, 255, 0, 255,
+                        0, 0, 255, 255, 255, 255, 255, 255,
+                    ),
+                ),
+            ),
+        )
+        val target = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+        val presenter = CanvasPresenter()
+        try {
+            presenter.present(Canvas(target), renderer, Paint())
+            assertEquals(0xFFFF0000.toInt(), target.getPixel(0, 0))
+            assertEquals(0xFF00FF00.toInt(), target.getPixel(3, 0))
+            assertEquals(0xFF0000FF.toInt(), target.getPixel(0, 3))
+            assertEquals(0xFFFFFFFF.toInt(), target.getPixel(3, 3))
+        } finally {
+            presenter.release()
+            target.recycle()
         }
     }
 

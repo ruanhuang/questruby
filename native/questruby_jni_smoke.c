@@ -164,6 +164,96 @@ static void questruby_install_bitmap_bridge(JNIEnv *env) {
         (questruby_value (*)()) questruby_decode_bitmap_rgba, 1);
 }
 
+
+/* HostBridge wiring (docs/INPUT-BRIDGE.md, docs/GRAPHICS-FRAME-PUMP.md):
+ * QuestRuby.host_input_mask / host_await_frame(rate), registered at
+ * interpreter start, call HostBridge.latestInputMask/awaitFrame through
+ * JNI reflection. The shim uses them only when no Ruby-side
+ * input_source/frame_pump hook is installed, so host smoke (no JNI)
+ * keeps idle/no-pump behaviour. Any failure degrades to idle mask /
+ * immediate return; no Java exception crosses into Ruby. */
+static jclass questruby_host_bridge = 0;
+static jmethodID questruby_input_mask_method = 0;
+static jmethodID questruby_await_frame_method = 0;
+
+static questruby_value questruby_host_input_mask(questruby_value self) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_input_mask_method == 0) {
+        return rb_int2inum(0);
+    }
+    jint mask = (*env)->CallStaticIntMethod(
+        env, questruby_host_bridge, questruby_input_mask_method);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return rb_int2inum(0);
+    }
+    return rb_int2inum((long) mask);
+}
+
+static questruby_value questruby_host_await_frame(
+        questruby_value self, questruby_value rate_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_await_frame_method == 0) {
+        return rb_int2inum(0);
+    }
+    jint rate = (jint) rb_num2long(rate_value);
+    jlong stamp = (*env)->CallStaticLongMethod(
+        env, questruby_host_bridge, questruby_await_frame_method, rate);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return rb_int2inum(0);
+    }
+    return rb_int2inum((long) stamp);
+}
+
+/* Looks up HostBridge and registers both hooks independently, so a
+ * missing method never blocks interpreter start or the other hook. */
+static void questruby_install_host_bridge(JNIEnv *env) {
+    jclass local = (*env)->FindClass(
+        env, "io/github/ruanhuang/questruby/HostBridge");
+    if (local == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_host_bridge = (jclass) (*env)->NewGlobalRef(env, local);
+    (*env)->DeleteLocalRef(env, local);
+    if (questruby_host_bridge == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_value module = rb_define_module("QuestRuby");
+    questruby_input_mask_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "latestInputMask", "()I");
+    if (questruby_input_mask_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_input_mask",
+            (questruby_value (*)()) questruby_host_input_mask, 0);
+    }
+    questruby_await_frame_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "awaitFrame", "(I)J");
+    if (questruby_await_frame_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_await_frame",
+            (questruby_value (*)()) questruby_host_await_frame, 1);
+    }
+}
+
 static int questruby_ruby_started = 0;
 /* Last start/eval failure, for NativeSmoke.lastError() diagnostics.
  * Written on the Ruby thread (or before start); read after a failed
@@ -263,6 +353,7 @@ static int questruby_start_ruby(JNIEnv *env,
         return -1;
     }
     questruby_install_bitmap_bridge(env);
+    questruby_install_host_bridge(env);
     questruby_ruby_thread = pthread_self();
     questruby_ruby_started = 1;
     return 0;
