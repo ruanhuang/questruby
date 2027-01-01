@@ -7,8 +7,9 @@ package io.github.ruanhuang.questruby
  * yet: the framebuffer is what a later Canvas/Surface presenter
  * uploads, and host tests can assert exact pixels for a synthetic
  * scene. Sprite pixels use the BitmapBridge RGBA layout
- * (`[r, g, b, a, ...]`, row-major); zoom/angle/tone/blend modes are
- * later slices and are not claimed here.
+ * (`[r, g, b, a, ...]`, row-major) with nearest-neighbour zoom and
+ * horizontal mirror; angle/tone/blend modes are later slices and
+ * are not claimed here.
  */
 internal data class ClipRect(
     val x: Int,
@@ -34,6 +35,11 @@ internal data class SpriteSnapshot(
     val bitmapWidth: Int = width,
     /** Viewport clip in framebuffer coordinates; null = full frame. */
     val clip: ClipRect? = null,
+    /** Destination size after zoom; defaults to source size. */
+    val destWidth: Int = width,
+    val destHeight: Int = height,
+    /** Horizontal flip of the source rectangle. */
+    val mirror: Boolean = false,
 )
 
 internal class SoftwareRenderer(
@@ -57,9 +63,12 @@ internal class SoftwareRenderer(
 
     fun drawSprite(sprite: SpriteSnapshot) {
         val opacity = sprite.opacity.coerceIn(0, 255)
-        if (opacity == 0) return
-        for (sy in 0 until sprite.height) {
-            val dy = sprite.y + sy
+        if (opacity == 0 || sprite.width <= 0 || sprite.height <= 0) return
+        val destWidth = if (sprite.destWidth > 0) sprite.destWidth else sprite.width
+        val destHeight = if (sprite.destHeight > 0) sprite.destHeight else sprite.height
+        for (destY in 0 until destHeight) {
+            val sy = destY * sprite.height / destHeight
+            val dy = sprite.y + destY
             if (dy < 0 || dy >= height) continue
             val clip = sprite.clip
             if (clip != null &&
@@ -67,8 +76,10 @@ internal class SoftwareRenderer(
             ) {
                 continue
             }
-            for (sx in 0 until sprite.width) {
-                val dx = sprite.x + sx
+            for (destX in 0 until destWidth) {
+                val rawSx = destX * sprite.width / destWidth
+                val sx = if (sprite.mirror) sprite.width - 1 - rawSx else rawSx
+                val dx = sprite.x + destX
                 if (dx < 0 || dx >= width) continue
                 if (clip != null &&
                     (dx < clip.x || dx >= clip.x + clip.width)

@@ -116,3 +116,22 @@ sheet type, A1 animation frame layout/cadence, and exact
 flag bit positions. VX (non-Ace) uses the same sheet family
 with fixed tileset slots; per-generation differences are
 not yet recorded.
+
+## XP autotile shape + B-E palette evidence (recorded 2027-01-01)
+
+Public conversion tutorial (rpgmaker.net thread 12175): XP/RM2000
+autotiles are 3x4 tiles (96x128 at 32 px) versus VX/VX Ace 2x3,
+subdivided into 16x16 quarters; the inside-corner tile is the
+top-right 32x32 tile in both families. This fixes the XP source
+block size and inside-corner position, but the full quarter table
+per variant (which island quarters compose each of the 48
+variants) is still NOT verified, so XP autotile composition
+still skips autotile ids. B-E sheets (512x512) display in the Ace
+editor palette as 8x32 with the right half below the left half
+(rpgmakerchat.com thread 58454); whether tile ids follow that
+palette order (left half ids 0-127, right half 128-255) or plain
+16-column row-major is still NOT verified, so VX/VX Ace plain-tile
+composition waits for a primary source. Sprite zoom/mirror landed
+in the scene row (fields 17-19: dest width/height, mirror flag)
+the same day; Plane zoom and Sprite angle/tone/blend remain
+unclaimed.

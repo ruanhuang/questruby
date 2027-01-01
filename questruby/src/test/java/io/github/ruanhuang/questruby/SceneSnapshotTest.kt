@@ -18,9 +18,12 @@ class SceneSnapshotTest {
     @Test
     fun parsesShimRowAndRejectsMalformed() {
         val parsed = SceneRow.fromLongs(
-            longArrayOf(5, 1, 9, 20, 0, 0, 2, 1, 255, 0, 0, 640, 480, 42, 3, 2),
+            longArrayOf(5, 1, 9, 20, 0, 0, 2, 1, 255, 0, 0, 640, 480, 42, 3, 2, 4, 3, 1),
         )
-        assertEquals(row(), parsed)
+        assertEquals(
+            row().copy(destWidth = 4, destHeight = 3, mirror = true),
+            parsed,
+        )
         assertNull(SceneRow.fromLongs(longArrayOf(1, 2, 3)))
     }
 

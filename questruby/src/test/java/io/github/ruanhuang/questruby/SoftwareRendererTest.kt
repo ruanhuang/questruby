@@ -76,6 +76,26 @@ class SoftwareRendererTest {
     }
 
     @Test
+    fun zoomAndMirrorScaleNearestNeighbour() {
+        val renderer = SoftwareRenderer(4, 2)
+        renderer.clear(0xFF000000.toInt())
+        // 2x1 (red, green) zoomed to 4x2 and mirrored: green first.
+        renderer.drawSprite(
+            SpriteSnapshot(
+                z = 0, order = 0, x = 0, y = 0, width = 2, height = 1,
+                rgba = intArrayOf(255, 0, 0, 255, 0, 255, 0, 255),
+                destWidth = 4, destHeight = 2, mirror = true,
+            ),
+        )
+        assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[0])
+        assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[1])
+        assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[2])
+        assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[3])
+        assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[4])
+        assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[7])
+    }
+
+    @Test
     fun sceneDrawsZOrderAndSkipsInvisible() {
         val renderer = SoftwareRenderer(1, 1)
         renderer.clear(0xFF000000.toInt())

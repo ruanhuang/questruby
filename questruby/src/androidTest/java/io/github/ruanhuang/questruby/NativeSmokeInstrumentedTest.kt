@@ -720,7 +720,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; b = Bitmap.new(2, 1); b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); v0 = b.version; s1 = Sprite.new; s1.bitmap = b; s1.x = 10; s1.y = 20; s1.z = 5; s1.ox = 1; s2 = Sprite.new; s2.bitmap = b; s2.visible = false; s3 = Sprite.new; s3.bitmap = b; s3.dispose; rows = QuestRuby.scene_snapshot; r = rows[0]; ok0 = rows.size == 1 && r[0] == 5 && r[2] == 9 && r[3] == 20 && r[6] == 2 && r[7] == 1 && r[8] == 255 && r[13] == b.object_id && r[14] == v0 && r[15] == 2; b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); ok1 = QuestRuby.scene_snapshot[0][14] == v0 + 1; fetched = QuestRuby.bitmap_rows(b.object_id); ok2 = fetched[0] == 2 && fetched[1] == 1 && fetched[2] == [255, 0, 0, 255, 0, 255, 0, 255] && QuestRuby.bitmap_rows(-1).nil?; s1.dispose; s2.dispose; Sprite.clear_registry; ok0 && ok1 && ok2 && QuestRuby.scene_snapshot.empty? ? 1 : 0",
+                "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; b = Bitmap.new(2, 1); b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); v0 = b.version; s1 = Sprite.new; s1.bitmap = b; s1.x = 10; s1.y = 20; s1.z = 5; s1.ox = 1; s2 = Sprite.new; s2.bitmap = b; s2.visible = false; s3 = Sprite.new; s3.bitmap = b; s3.dispose; rows = QuestRuby.scene_snapshot; r = rows[0]; ok0 = rows.size == 1 && r[0] == 5 && r[2] == 9 && r[3] == 20 && r[6] == 2 && r[7] == 1 && r[8] == 255 && r[13] == b.object_id && r[14] == v0 && r[15] == 2; b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); ok1 = QuestRuby.scene_snapshot[0][14] == v0 + 1; fetched = QuestRuby.bitmap_rows(b.object_id); ok2 = fetched[0] == 2 && fetched[1] == 1 && fetched[2] == [255, 0, 0, 255, 0, 255, 0, 255] && QuestRuby.bitmap_rows(-1).nil?; s1.zoom_x = 2.0; s1.zoom_y = 3.0; s1.mirror = true; zr = QuestRuby.scene_snapshot[0]; okz = zr[2] == 8 && zr[3] == 20 && zr[16] == 4 && zr[17] == 3 && zr[18] == 1; s1.zoom_x = 0; okz = okz && QuestRuby.scene_snapshot.empty?; s1.dispose; s2.dispose; Sprite.clear_registry; ok0 && ok1 && ok2 && okz && QuestRuby.scene_snapshot.empty? ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1180,7 +1180,7 @@ class NativeSmokeInstrumentedTest {
                     "QuestRuby.last_error.nil?) ? 1 : 0",
                 1L,
             )
-            assertEval(engine, "\$pub_diag", 1611L)
+            assertEval(engine, "\$pub_diag", 1911L)
             val sprites = HostBridge.latestSceneSprites()
             val heldRows = HostBridge.sceneHolder.latest()?.rows
             assertEquals(
@@ -1270,15 +1270,15 @@ class NativeSmokeInstrumentedTest {
                 engine,
                 "Sprite.clear_registry; Window.clear_registry; " +
                     "Plane.clear_registry; " +
-                    "skin = Bitmap.new(128, 128); " +
-                    "skin.fill_rect(0, 0, 64, 64, " +
+                    "\$skin = Bitmap.new(128, 128); " +
+                    "\$skin.fill_rect(0, 0, 64, 64, " +
                     "Color.new(255, 0, 0, 255)); " +
-                    "skin.fill_rect(64, 0, 64, 64, " +
+                    "\$skin.fill_rect(64, 0, 64, 64, " +
                     "Color.new(255, 255, 0, 255)); " +
-                    "skin.fill_rect(64, 0, 16, 16, " +
+                    "\$skin.fill_rect(64, 0, 16, 16, " +
                     "Color.new(255, 0, 255, 255)); " +
-                    "w = Window.new(0, 0, 64, 48); " +
-                    "w.windowskin = skin; Graphics.update; 1",
+                    "\$w = Window.new(0, 0, 64, 48); " +
+                    "\$w.windowskin = \$skin; Graphics.update; 1",
                 1L,
             )
             val sprites = HostBridge.latestSceneSprites()
@@ -1297,15 +1297,15 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "skin.fill_rect(88, 16, 16, 8, " +
+                "\$skin.fill_rect(88, 16, 16, 8, " +
                     "Color.new(0, 255, 0, 255)); " +
-                    "skin.fill_rect(88, 40, 16, 8, " +
+                    "\$skin.fill_rect(88, 40, 16, 8, " +
                     "Color.new(0, 0, 255, 255)); " +
-                    "skin.fill_rect(96, 64, 16, 16, " +
+                    "\$skin.fill_rect(96, 64, 16, 16, " +
                     "Color.new(255, 255, 255, 255)); " +
-                    "w.contents = Bitmap.new(10, 200); w.oy = 10; " +
-                    "Graphics.frame_count = 0; w.pause = true; " +
-                    "f = w.frame_bitmap; " +
+                    "\$w.contents = Bitmap.new(10, 200); \$w.oy = 10; " +
+                    "Graphics.frame_count = 0; \$w.pause = true; " +
+                    "f = \$w.frame_bitmap; " +
                     "px = ->(x, y) { p = f.get_pixel(x, y); " +
                     "[p.red.to_i, p.green.to_i, p.blue.to_i] }; " +
                     "px.(32, 7) == [0, 255, 0] && " +

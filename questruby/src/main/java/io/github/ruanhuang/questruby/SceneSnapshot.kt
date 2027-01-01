@@ -25,10 +25,15 @@ internal data class SceneRow(
     val bitmapId: Long,
     val bitmapVersion: Long,
     val bitmapWidth: Int,
+    /** Destination size after Sprite zoom; defaults to source size. */
+    val destWidth: Int = srcWidth,
+    val destHeight: Int = srcHeight,
+    /** Sprite mirror (horizontal flip). */
+    val mirror: Boolean = false,
 ) {
     companion object {
         /** Shim row length; see QuestRuby.scene_snapshot. */
-        const val FIELD_COUNT = 16
+        const val FIELD_COUNT = 19
 
         /** Parses one shim row; null when malformed. */
         fun fromLongs(values: LongArray): SceneRow? {
@@ -50,6 +55,9 @@ internal data class SceneRow(
                 bitmapId = values[13],
                 bitmapVersion = values[14],
                 bitmapWidth = values[15].toInt(),
+                destWidth = values[16].toInt(),
+                destHeight = values[17].toInt(),
+                mirror = values[18] != 0L,
             )
         }
     }
@@ -140,5 +148,8 @@ internal fun SceneFrame.toSpriteSnapshots(
         srcY = row.srcY,
         bitmapWidth = row.bitmapWidth,
         clip = row.clip,
+        destWidth = row.destWidth,
+        destHeight = row.destHeight,
+        mirror = row.mirror,
     )
 }
