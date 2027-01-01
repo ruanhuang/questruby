@@ -892,6 +892,38 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'zlib'; entries = [[1, 'First', Zlib::Deflate.deflate(" +
+                    "'\$qr_bundle_value = 40; module QuestRubyBundleSynthetic; VALUE = 2; end')], " +
+                    "[2, 'Second', Zlib::Deflate.deflate('\$qr_bundle_value += QuestRubyBundleSynthetic::VALUE')]]; " +
+                    "n = QuestRuby::ScriptBundle.load_entries(entries); " +
+                    "n == 2 && \$qr_bundle_value == 42 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "require 'zlib'; begin; QuestRuby::ScriptBundle.load_entries(" +
+                    "[[3, 'Broken', Zlib::Deflate.deflate(\"raise 'synthetic boom'\")]]); ok0 = false; " +
+                    "rescue RGSSError => e; ok0 = e.message.include?('Broken') && " +
+                    "e.cause.message == 'synthetic boom'; end; begin; " +
+                    "QuestRuby::ScriptBundle.load_entries([[4, 'SyntaxBroken', " +
+                    "Zlib::Deflate.deflate('def broken(')]]); ok1 = false; " +
+                    "rescue RGSSError => e; ok1 = e.message.include?('SyntaxBroken') && " +
+                    "e.cause.is_a?(SyntaxError); end; ok0 && ok1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "require 'zlib'; entries = [[5, 'FromFile', " +
+                    "Zlib::Deflate.deflate('\$qr_bundle_value = 7')]]; " +
+                    "save_data(entries, '${runtimeRoot.absolutePath}/questruby_scripts.synthetic'); " +
+                    "n = QuestRuby::ScriptBundle.load_file(" +
+                    "'${runtimeRoot.absolutePath}/questruby_scripts.synthetic'); " +
+                    "File.delete('${runtimeRoot.absolutePath}/questruby_scripts.synthetic'); " +
+                    "n == 1 && \$qr_bundle_value == 7 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )

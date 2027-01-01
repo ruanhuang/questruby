@@ -44,6 +44,12 @@
  * AudioFile name/volume/pitch defaults with BGM/BGS/ME/SE
  * subclasses whose play delegates to Audio state, no playback
  * or Marshal _dump/_load format claimed).
+ * QuestRuby::ScriptBundle loads a Scripts.* bundle: Marshal
+ * [id, name, zlib-compressed source] entries inflated and
+ * evaluated in order at TOPLEVEL_BINDING under the script name;
+ * failures wrap in RGSSError naming the script, cause preserved
+ * (RGSSReset/SystemExit re-raised). Source-encoding policy for
+ * untagged RGSS1/2 scripts is a later slice.
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -1480,6 +1486,31 @@ static const char questruby_compat_shim[] =
     "end\n"
     "class RGSSError < StandardError; end\n"
     "class RGSSReset < StandardError; end\n"
+    "module QuestRuby\n"
+    "  module ScriptBundle\n"
+    "    def self.load_entries(entries)\n"
+    "      require 'zlib' unless defined?(Zlib::Inflate)\n"
+    "      count = 0\n"
+    "      entries.each do |entry|\n"
+    "        _id, name, compressed = entry\n"
+    "        begin\n"
+    "          source = Zlib::Inflate.inflate(compressed.to_s)\n"
+    "          eval(source, TOPLEVEL_BINDING, name.to_s, 1)\n"
+    "        rescue RGSSReset, SystemExit\n"
+    "          raise\n"
+    "        rescue Exception => e\n"
+    "          raise RGSSError, \"script #{name}: #{e.class}: #{e.message}\"\n"
+    "        end\n"
+    "        count += 1\n"
+    "      end\n"
+    "      count\n"
+    "    end\n"
+    "    def self.load_file(path)\n"
+    "      entries = File.open(path.to_s, 'rb') { |f| Marshal.load(f) }\n"
+    "      load_entries(entries)\n"
+    "    end\n"
+    "  end\n"
+    "end\n"
     "module Kernel\n"
     "  def load_data(filename)\n"
     "    File.open(filename.to_s, 'rb') { |f| Marshal.load(f) }\n"
