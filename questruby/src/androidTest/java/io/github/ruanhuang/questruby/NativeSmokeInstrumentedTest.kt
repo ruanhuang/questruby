@@ -8,7 +8,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -1611,6 +1613,37 @@ class NativeSmokeInstrumentedTest {
         HostBridge.publishScene("")
     }
 
+    @Test
+    fun questRubyEngineBootsSyntheticGame() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val engine = sharedEngine()
+        val gameRoot = File(context.filesDir, "questruby-engine-synthetic")
+        // Author the synthetic Scripts bundle with the runtime itself
+        // (Marshal + zlib), exactly like the Boot eval checks.
+        assertEval(
+            engine,
+            "require 'fileutils'; require 'zlib'; " +
+                "root = '" + gameRoot.absolutePath + "'; " +
+                "FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/Data'); " +
+                "entries = [[1, 'Main', Zlib::Deflate.deflate(" +
+                "'\$qr_engine_value = 7')]]; " +
+                "save_data(entries, root + '/Data/Scripts.rvdata2'); 1",
+            1L,
+        )
+        val latch = CountDownLatch(1)
+        val outcome = AtomicReference<QuestRubyResult>()
+        QuestRubyEngine(context).start(gameRoot) { result ->
+            outcome.set(result)
+            latch.countDown()
+        }
+        assertTrue(
+            "engine boot timed out",
+            latch.await(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+        )
+        assertEquals(QuestRubyResult.Finished, outcome.get())
+        assertEval(engine, "\$qr_engine_value", 7L)
+    }
+
     private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {
         val actual = engine.evalLong(script).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         assertEquals(
@@ -1640,10 +1673,17 @@ class NativeSmokeInstrumentedTest {
                     InstrumentationRegistry.getInstrumentation().targetContext
                 val runtimeRoot = File(context.filesDir, "questruby-runtime")
                 StdlibExtractor.extractIfNeeded(context, runtimeRoot)
-                assertTrue(
-                    engineInstance.configure(runtimeRoot.absolutePath)
+                // configure() is false when the interpreter already
+                // runs on the shared thread; probe instead of failing.
+                if (!engineInstance.configure(runtimeRoot.absolutePath)
                         .get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                )
+                ) {
+                    assertEquals(
+                        42L,
+                        engineInstance.evalLong("40 + 2")
+                            .get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                    )
+                }
                 engineConfigured = true
             }
             return engineInstance

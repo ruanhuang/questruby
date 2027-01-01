@@ -18,8 +18,10 @@ import java.util.concurrent.Future
  * on the host JVM without loading native code.
  */
 internal class RubyEngineThread(
-    private val backend: Backend = NativeBackend,
+    injectedBackend: Backend? = null,
 ) : Closeable {
+
+    private val backend: Backend = injectedBackend ?: NativeBackend
 
     internal interface Backend {
         fun configure(runtimeRoot: String): Boolean
@@ -45,8 +47,18 @@ internal class RubyEngineThread(
         override fun lastError(): String = NativeSmoke.lastError()
     }
 
-    private val executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, THREAD_NAME).apply { isDaemon = true }
+    // The native interpreter is pinned process-wide to the thread that
+    // first starts it, so every default (native) engine must submit to
+    // ONE shared executor; a fresh thread per engine would be rejected
+    // by the JNI side (or worse, alias a recycled pthread id). Injected
+    // backends (unit tests) keep an isolated executor.
+    private val ownsExecutor = injectedBackend != null
+    private val executor = if (ownsExecutor) {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, THREAD_NAME).apply { isDaemon = true }
+        }
+    } else {
+        sharedExecutor
     }
 
     /** Queues [Backend.configure] on the dedicated thread. */
@@ -85,10 +97,15 @@ internal class RubyEngineThread(
         executor.submit<String> { backend.lastErrorRecord() }
 
     override fun close() {
-        executor.shutdown()
+        if (ownsExecutor) executor.shutdown()
     }
 
     companion object {
         const val THREAD_NAME = "questruby-ruby"
+
+        private val sharedExecutor =
+            Executors.newSingleThreadExecutor { runnable ->
+                Thread(runnable, THREAD_NAME).apply { isDaemon = true }
+            }
     }
 }

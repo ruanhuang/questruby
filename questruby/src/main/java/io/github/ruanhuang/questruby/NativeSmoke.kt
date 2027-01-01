@@ -11,7 +11,9 @@ package io.github.ruanhuang.questruby
  * x86_64 in the AAR/APK, so touching this object loads the native
  * library. Builds without the staged native libs (plain `ci.yml`)
  * still compile; touching this object there throws
- * [UnsatisfiedLinkError]. Emulator execution is not yet proven.
+ * [UnsatisfiedLinkError]. Emulator execution is proven in CI
+ * (instrumented tests on an x86_64 emulator); arm64 runtime and
+ * real-device execution are not yet proven.
  *
  * Threading: the native side pins the interpreter to the thread that
  * first starts it, so callers must use one dedicated thread.

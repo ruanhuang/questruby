@@ -38,6 +38,18 @@ class QuestRubyView @JvmOverloads constructor(
             if (value != null && isPresenting) ensureAudioPlayer()
         }
 
+    /**
+     * User-supplied RTP folders searched (in order) after [gameRoot]
+     * for audio files the game folder does not contain. Set the same
+     * list on [QuestRubyEngine.start] for bitmap/script lookup.
+     */
+    var rtpRoots: List<File> = emptyList()
+        set(value) {
+            field = value
+            releaseAudioPlayer()
+            if (gameRoot != null && isPresenting) ensureAudioPlayer()
+        }
+
     private var audioController: AudioPlayerController? = null
 
     // Written from the UI thread (gameRoot/surface callbacks),
@@ -136,7 +148,7 @@ class QuestRubyView @JvmOverloads constructor(
         if (audioController != null) return
         val controller = AudioPlayerController(
             MediaPlayerAudioBackend(),
-        ) { command -> resolveAudioFile(root, command) }
+        ) { command -> resolveAudioFile(listOf(root) + rtpRoots, command) }
         audioController = controller
         audioPump = AudioPump(controller) {
             HostBridge.drainAudioCommands()

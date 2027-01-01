@@ -81,6 +81,26 @@ class AudioPlayerTest {
     }
 
     @Test
+    fun resolvesInRtpRootAfterGameRoot() {
+        val game = File(temp.root, "game").apply { mkdirs() }
+        val rtpFile = makeFile("rtp/Audio/BGM/Theme.ogg")
+        val command = AudioCommand("play", "bgm", "Theme", 100, 100, 0L)
+        assertEquals(
+            rtpFile.absolutePath,
+            resolveAudioFile(
+                listOf(game, File(temp.root, "rtp")), command,
+            )?.absolutePath,
+        )
+        val gameFile = makeFile("game/Audio/BGM/Theme.ogg")
+        assertEquals(
+            gameFile.absolutePath,
+            resolveAudioFile(
+                listOf(game, File(temp.root, "rtp")), command,
+            )?.absolutePath,
+        )
+    }
+
+    @Test
     fun playLoopsBgmOnlyAndMapsVolumePitchPos() {
         makeFile("Audio/BGM/Theme.ogg")
         makeFile("Audio/SE/hit.wav")

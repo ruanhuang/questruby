@@ -37,7 +37,7 @@ table is a shortlist, not an approval.
 
 ## Pinned components
 
-### CRuby 3.4.13 (Phase 1 spike, not yet linked)
+### CRuby 3.4.13 (linked; BSD-2-Clause text in NOTICE)
 
 - Source: https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz
   (official release, 18 Nov 2026; announcement at
@@ -63,10 +63,10 @@ table is a shortlist, not an approval.
     not built on Android.
   - The rest are BSD-style, MIT, CC0, zlib-style, or public domain
     (Onigmo, ccan, enc/trans data, digest, psych, rubygems, bundler).
-- Before the interpreter is first linked: preserve the CRuby copyright
-  and BSD-2-Clause text in `NOTICE` (binary redistribution condition),
-  and do not ship build-time-only files (`tool/config.*`, test/spec
-  trees) in the AAR.
+- The CRuby copyright and BSD-2-Clause text are preserved in
+  `NOTICE` (binary redistribution condition). Build-time-only files
+  (`tool/config.*`, test/spec trees) are never shipped in the AAR;
+  only the extracted stdlib `.rb` tree is packaged as assets.
 
 ### AndroidX Test (test-only, not shipped in the AAR)
 

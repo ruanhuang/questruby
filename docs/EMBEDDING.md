@@ -26,7 +26,7 @@ setContentView(view)
 view.requestFocus()
 
 QuestRubyEngine(context).start(gameDir) { result ->
-    // Runs on the Ruby thread; post to the UI thread for views.
+    // Runs on a background thread; post to the UI thread for views.
     when (result) {
         QuestRubyResult.Finished -> { /* game ended */ }
         is QuestRubyResult.Reset -> { /* offer restart */ }
@@ -46,6 +46,12 @@ confirmButton.setOnTouchListener { _, event ->
     true
 }
 ```
+
+If the game needs RTP assets, pass the user-supplied RTP folders to
+both pieces: `QuestRubyEngine.start(gameDir, rtpRoots = listOf(rtpDir))`
+for bitmap/script lookup and `view.rtpRoots = listOf(rtpDir)` for
+audio. The game folder is always searched first, then RTP roots in
+order, case-insensitively. The library bundles no RTP itself.
 
 `RgssGameDetector` identifies which RGSS version a folder belongs to
 before booting. Audio files resolve case-insensitively under

@@ -2,6 +2,7 @@ package io.github.ruanhuang.questruby
 
 import android.content.Context
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Outcome of a [QuestRubyEngine.start] run. */
 sealed class QuestRubyResult {
@@ -45,11 +46,25 @@ class QuestRubyEngine(context: Context) {
      * Returns immediately; the game loop runs on the Ruby thread
      * until it finishes, resets, exits or fails.
      */
-    fun start(gameRoot: File, onResult: (QuestRubyResult) -> Unit) {
+    fun start(
+        gameRoot: File,
+        rtpRoots: List<File> = emptyList(),
+        onResult: (QuestRubyResult) -> Unit,
+    ) {
+        if (!bootClaimed.compareAndSet(false, true)) {
+            onResult(
+                QuestRubyResult.Failure(
+                    "",
+                    "IllegalStateException",
+                    "a game was already started in this process",
+                )
+            )
+            return
+        }
         val root = gameRoot.absoluteFile
         Thread {
             val result = try {
-                boot(root)
+                boot(root, rtpRoots.map { it.absoluteFile })
             } catch (e: Exception) {
                 QuestRubyResult.Failure(
                     "", e.javaClass.simpleName, e.message ?: "",
@@ -62,20 +77,53 @@ class QuestRubyEngine(context: Context) {
         }.start()
     }
 
-    private fun boot(gameRoot: File): QuestRubyResult {
+    private fun boot(gameRoot: File, rtpRoots: List<File>): QuestRubyResult {
         require(gameRoot.isDirectory) {
             "game folder does not exist: ${gameRoot.absolutePath}"
         }
+        val archive = gameRoot.listFiles()?.firstOrNull { file ->
+            RgssVersion.entries.any {
+                file.name.endsWith(
+                    "." + it.archiveExtension, ignoreCase = true,
+                )
+            }
+        }
+        val dataDir = gameRoot.listFiles()?.firstOrNull {
+            it.isDirectory && it.name.equals("Data", ignoreCase = true)
+        }
+        val hasScripts = dataDir?.listFiles()?.any { file ->
+            RgssVersion.entries.any {
+                file.name.equals(
+                    "Scripts." + it.dataExtension, ignoreCase = true,
+                )
+            }
+        } == true
+        check(hasScripts || archive == null) {
+            "only an encrypted archive (${archive?.name}) was found; " +
+                "archive games are not supported yet, " +
+                "use an extracted game folder"
+        }
         val runtimeRoot = File(appContext.filesDir, "questruby-runtime")
         StdlibExtractor.extractIfNeeded(appContext, runtimeRoot)
-        check(thread.configure(runtimeRoot.absolutePath).get()) {
-            "interpreter already started or runtime root rejected"
+        if (!thread.configure(runtimeRoot.absolutePath).get()) {
+            // configure() also returns false when the interpreter is
+            // already running on the shared Ruby thread (e.g. a host
+            // that evaluated first); that is fine to boot on. The
+            // runtime root is app-private and always well-formed, so
+            // a failed probe means a real start failure.
+            check(thread.evalLong("40 + 2").get() == 42L) {
+                "interpreter failed to start"
+            }
         }
         check(thread.chdir(gameRoot.absolutePath).get()) {
             "cannot enter game folder ${gameRoot.absolutePath}"
         }
+        val rtpLiteral = rtpRoots.joinToString(", ", "[", "]") {
+            rubyStringLiteral(it.absolutePath)
+        }
         val script = "QuestRuby::Boot.load_game_scripts(" +
-            rubyStringLiteral(gameRoot.absolutePath) + ")"
+            rubyStringLiteral(gameRoot.absolutePath) + ", " +
+            rtpLiteral + ")"
         return when (val result = thread.evalResult(script).get()) {
             is EngineResult.Success -> QuestRubyResult.Finished
             is EngineResult.Reset -> QuestRubyResult.Reset(result.scriptName)
@@ -88,6 +136,10 @@ class QuestRubyEngine(context: Context) {
                 "", "Unknown", result.diagnostic,
             )
         }
+    }
+
+    private companion object {
+        val bootClaimed = AtomicBoolean(false)
     }
 }
 

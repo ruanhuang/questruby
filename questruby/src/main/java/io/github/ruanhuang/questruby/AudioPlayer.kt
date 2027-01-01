@@ -130,6 +130,21 @@ internal class AudioPlayerController(
  * directory. Returns null when no candidate exists as a file.
  */
 internal fun resolveAudioFile(
+    roots: List<File>,
+    command: AudioCommand,
+): File? {
+    for (root in roots) {
+        resolveAudioFileIn(root, command)?.let { return it }
+    }
+    return null
+}
+
+internal fun resolveAudioFile(
+    gameRoot: File,
+    command: AudioCommand,
+): File? = resolveAudioFileIn(gameRoot, command)
+
+private fun resolveAudioFileIn(
     gameRoot: File,
     command: AudioCommand,
 ): File? {
