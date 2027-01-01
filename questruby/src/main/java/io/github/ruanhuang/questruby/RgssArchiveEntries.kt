@@ -18,7 +18,9 @@ package io.github.ruanhuang.questruby
  * stored once, so overlapping ranges mean a corrupt table; zero-size
  * entries may share an offset), and no content may start before the
  * end of the entry table itself (content overlapping the header or
- * table would mean the table describes its own bytes as a file).
+ * table would mean the table describes its own bytes as a file), and
+ * no entry path may be a directory prefix of another (a file and a
+ * folder cannot share one name at extraction/lookup time).
  */
 object RgssArchiveEntries {
 
@@ -52,6 +54,16 @@ object RgssArchiveEntries {
         val seen = HashSet<String>(entries.size)
         for (entry in entries) {
             if (!seen.add(entry.path.lowercase())) return null
+        }
+        // File/folder name conflict: "Data" and "Data/a.rxdata" cannot
+        // both exist. Checking every ancestor of every path against
+        // the full set catches either listing order.
+        for (path in seen) {
+            var slash = path.indexOf('/')
+            while (slash >= 0) {
+                if (path.substring(0, slash) in seen) return null
+                slash = path.indexOf('/', slash + 1)
+            }
         }
         val ranges = entries
             .filter { it.contentSize > 0 }

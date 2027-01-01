@@ -45,6 +45,37 @@ class RgssArchiveEntriesTest {
     }
 
     @Test
+    fun rejectsFileFolderPrefixConflicts() {
+        // A file named "Data" and a file under folder "Data" conflict,
+        // in either listing order and ignoring case.
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(entry("Data"), entry("Data/a.rxdata")),
+            ),
+        )
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(entry("data/a.rxdata"), entry("DATA")),
+            ),
+        )
+        assertNull(
+            RgssArchiveEntries.validate(
+                listOf(
+                    entry("Graphics/Characters/hero.png"),
+                    entry("Graphics/Characters"),
+                ),
+            ),
+        )
+        // Sibling names sharing a text prefix are fine.
+        val entries = listOf(
+            entry("Data.rxdata"),
+            entry("Data2/a.rxdata"),
+            entry("Data/a.rxdata"),
+        )
+        assertEquals(entries, RgssArchiveEntries.validate(entries))
+    }
+
+    @Test
     fun rejectsTooManyEntries() {
         val entries = List(RgssArchiveEntries.MAX_ENTRIES + 1) {
             entry("Data/f$it.rxdata")
