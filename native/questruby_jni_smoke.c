@@ -41,6 +41,7 @@ extern questruby_value rb_ary_new_capa(long capa);
 extern questruby_value rb_ary_push(questruby_value array,
                                    questruby_value value);
 extern questruby_value rb_int2inum(long value);
+extern questruby_value rb_str_new_cstr(const char *str);
 
 /* BitmapFactory bridge (docs/BITMAPFACTORY-BRIDGE.md): the shim calls
  * QuestRuby.decode_bitmap_rgba(path) for non-PNG bitmaps; this C
@@ -175,6 +176,8 @@ static void questruby_install_bitmap_bridge(JNIEnv *env) {
 static jclass questruby_host_bridge = 0;
 static jmethodID questruby_input_mask_method = 0;
 static jmethodID questruby_await_frame_method = 0;
+static jmethodID questruby_publish_scene_method = 0;
+static jmethodID questruby_publish_bitmap_method = 0;
 
 static questruby_value questruby_host_input_mask(questruby_value self) {
     (void) self;
@@ -210,9 +213,99 @@ static questruby_value questruby_host_await_frame(
     return rb_int2inum((long) stamp);
 }
 
+/* Scene publish (docs/SCENE-SNAPSHOT.md slice C): the shim's
+ * QuestRuby.publish_scene passes flattened snapshot rows as a
+ * comma-joined string and receives the comma-joined bitmap ids the
+ * host still needs; host_publish_bitmap then delivers one bitmap's
+ * RGBA channels the same way. Text encoding is provisional: it needs
+ * no CRuby array exports beyond what is already linked. Any failure
+ * degrades to no publish; no Java exception crosses into Ruby. */
+static questruby_value questruby_host_publish_scene(
+        questruby_value self, questruby_value rows_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_publish_scene_method == 0) {
+        return questruby_nil_value;
+    }
+    volatile questruby_value rows_copy = rows_value;
+    const char *rows = rb_string_value_cstr(&rows_copy);
+    if (rows == 0) {
+        return questruby_nil_value;
+    }
+    jstring jrows = (*env)->NewStringUTF(env, rows);
+    if (jrows == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return questruby_nil_value;
+    }
+    jobject result = (*env)->CallStaticObjectMethod(
+        env, questruby_host_bridge, questruby_publish_scene_method,
+        jrows);
+    (*env)->DeleteLocalRef(env, jrows);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return questruby_nil_value;
+    }
+    if (result == 0) {
+        return questruby_nil_value;
+    }
+    const char *need = (*env)->GetStringUTFChars(env, (jstring) result, 0);
+    questruby_value out = questruby_nil_value;
+    if (need != 0) {
+        out = rb_str_new_cstr(need);
+        (*env)->ReleaseStringUTFChars(env, (jstring) result, need);
+    } else if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+    }
+    (*env)->DeleteLocalRef(env, result);
+    return out;
+}
+
+static questruby_value questruby_host_publish_bitmap(
+        questruby_value self, questruby_value id_value,
+        questruby_value version_value, questruby_value width_value,
+        questruby_value height_value, questruby_value rgba_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_publish_bitmap_method == 0) {
+        return questruby_nil_value;
+    }
+    volatile questruby_value rgba_copy = rgba_value;
+    const char *rgba = rb_string_value_cstr(&rgba_copy);
+    if (rgba == 0) {
+        return questruby_nil_value;
+    }
+    jstring jrgba = (*env)->NewStringUTF(env, rgba);
+    if (jrgba == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return questruby_nil_value;
+    }
+    jboolean ok = (*env)->CallStaticBooleanMethod(
+        env, questruby_host_bridge, questruby_publish_bitmap_method,
+        (jlong) rb_num2long(id_value),
+        (jlong) rb_num2long(version_value),
+        (jint) rb_num2long(width_value),
+        (jint) rb_num2long(height_value), jrgba);
+    (*env)->DeleteLocalRef(env, jrgba);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return questruby_nil_value;
+    }
+    return ok ? rb_int2inum(1) : questruby_nil_value;
+}
+
 /* Looks up HostBridge and registers both hooks independently, so a
  * missing method never blocks interpreter start or the other hook. */
 static void questruby_install_host_bridge(JNIEnv *env) {
+    if (questruby_nil_value == 0) {
+        int nil_state = 0;
+        questruby_nil_value = rb_eval_string_protect("nil", &nil_state);
+    }
     jclass local = (*env)->FindClass(
         env, "io/github/ruanhuang/questruby/HostBridge");
     if (local == 0) {
@@ -251,6 +344,30 @@ static void questruby_install_host_bridge(JNIEnv *env) {
         rb_define_singleton_method(
             module, "host_await_frame",
             (questruby_value (*)()) questruby_host_await_frame, 1);
+    }
+    questruby_publish_scene_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "publishScene",
+        "(Ljava/lang/String;)Ljava/lang/String;");
+    if (questruby_publish_scene_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_publish_scene",
+            (questruby_value (*)()) questruby_host_publish_scene, 1);
+    }
+    questruby_publish_bitmap_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "publishBitmap",
+        "(JJIILjava/lang/String;)Z");
+    if (questruby_publish_bitmap_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_publish_bitmap",
+            (questruby_value (*)()) questruby_host_publish_bitmap, 5);
     }
 }
 

@@ -1,7 +1,13 @@
 # Scene snapshot: design
 
-Status: slice A (shim registry + snapshot rows + bitmap version)
-written locally 2027-01-01, CI proof pending; design below. SoftwareRenderer +
+Status: slices A+B (shim registry + snapshot rows + bitmap version,
+Kotlin holder/cache) pushed 2027-01-01; slice C (JNI publish hook:
+`Graphics.update` -> `QuestRuby.publish_scene` ->
+`HostBridge.publishScene/publishBitmap`, bitmap fetched only on
+version change) written locally, CI proof pending. The JNI payload is
+provisionally comma-joined integers so no new CRuby array exports are
+needed; a packed binary encoding is a later optimization. Presenter
+thread wiring is still to come. SoftwareRenderer +
 CanvasPresenter exist host/emulator-side; nothing yet carries the
 Ruby-side Sprite/Viewport state across to them.
 

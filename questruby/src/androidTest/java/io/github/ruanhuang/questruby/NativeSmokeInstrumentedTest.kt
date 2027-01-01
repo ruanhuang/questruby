@@ -1115,6 +1115,39 @@ class NativeSmokeInstrumentedTest {
         }
     }
 
+    @Test
+    fun graphicsUpdatePublishesSceneToHostBridge() {
+        HostBridge.publishScene("")
+        RubyEngineThread().use { engine ->
+            assertEval(
+                engine,
+                "Sprite.clear_registry; b = Bitmap.new(2, 1); " +
+                    "b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); " +
+                    "b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); " +
+                    "s = Sprite.new; s.bitmap = b; s.x = 3; s.y = 4; " +
+                    "Graphics.update; 1",
+                1L,
+            )
+            val sprites = HostBridge.latestSceneSprites()
+            assertEquals(1, sprites.size)
+            assertEquals(3, sprites[0].x)
+            assertEquals(4, sprites[0].y)
+            val renderer = SoftwareRenderer(6, 6)
+            renderer.clear(0xFF000000.toInt())
+            renderer.renderScene(sprites)
+            assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[4 * 6 + 3])
+            assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[4 * 6 + 4])
+            assertEval(
+                engine,
+                "Sprite.registry.each(&:dispose); " +
+                    "Sprite.clear_registry; Graphics.update; 1",
+                1L,
+            )
+            assertTrue(HostBridge.latestSceneSprites().isEmpty())
+        }
+        HostBridge.publishScene("")
+    }
+
     private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {
         val actual = engine.evalLong(script).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         assertEquals(
