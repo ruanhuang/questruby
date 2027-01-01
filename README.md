@@ -4,9 +4,12 @@ An embeddable Android library that runs user-supplied RPG Maker XP, VX, and
 VX Ace games (RGSS 1, 2, and 3), built from scratch under the Apache License
 2.0 so other Android apps can embed it.
 
-> **Status: pre-alpha, not usable yet.** The project is at the scaffold stage:
-> project layout, license policy, architecture, roadmap, and game-format
-> detection. No game runs yet. The public API will change without notice
+> **Status: pre-alpha.** The embedded Ruby interpreter, script-bundle
+> loader, scene rendering, input and audio bridges work in automated
+> emulator tests with synthetic fixtures, and a host app can boot a
+> game folder through `QuestRubyEngine` + `QuestRubyView` (see
+> [docs/EMBEDDING.md](docs/EMBEDDING.md)). No real commercial game has
+> been verified yet, and the public API will change without notice
 > until the first tagged release.
 
 ## Goals
