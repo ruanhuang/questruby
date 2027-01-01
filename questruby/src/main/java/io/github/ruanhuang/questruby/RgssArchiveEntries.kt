@@ -239,4 +239,34 @@ object RgssArchiveEntries {
         val normalized = RgssArchivePath.sanitize(query) ?: return null
         return normalized.lowercase() in index
     }
+
+    /**
+     * Total content bytes of every entry at or below [directory]
+     * (root "" or "." means the whole archive), for extraction
+     * size estimates and progress totals without materializing
+     * the entry list. Returns null for an unsafe directory query.
+     * Entry bounds were validated against the archive size, so
+     * the sum fits in a Long.
+     */
+    fun totalSizeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.sumOf { it.contentSize }
+    }
+
+    /**
+     * Number of entries strictly below [directory] (root "" or "."
+     * means every entry), for progress denominators paired with
+     * [totalSizeUnder] without materializing the entry list.
+     * Returns null for an unsafe directory query.
+     */
+    fun countUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Int? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.size
+    }
 }

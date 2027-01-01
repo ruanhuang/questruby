@@ -58,5 +58,7 @@ scripts that enumerate a folder inside the archive, and
 sorted by path, for extraction or tree scans, and `isDirectory`
 answers folder-existence probes (root always exists, a file path
 is not a directory, unsafe queries return null), and `exists` answers file-existence
-probes (exact entry path only; folders and root are not files).
+probes (exact entry path only; folders and root are not files), and `totalSizeUnder` sums
+content bytes below a directory for extraction estimates, and
+`countUnder` counts entries below a directory for progress totals.
 Table parsing and decryption are pending.

@@ -324,4 +324,36 @@ class RgssArchiveEntriesTest {
         assertNull(RgssArchiveEntries.exists(index, "../Game.ini"))
         assertNull(RgssArchiveEntries.exists(index, "/Game.ini"))
     }
+
+    @Test
+    fun totalSizeUnderSumsContentBytes() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.rxdata", 100, 23),
+                entry("Game.ini", 123, 7),
+            ))!!
+        assertEquals(130L, RgssArchiveEntries.totalSizeUnder(index, ""))
+        assertEquals(123L, RgssArchiveEntries.totalSizeUnder(index, "DATA"))
+        assertEquals(
+            0L, RgssArchiveEntries.totalSizeUnder(index, "Audio"))
+        assertNull(RgssArchiveEntries.totalSizeUnder(index, "../Data"))
+    }
+
+    @Test
+    fun countUnderCountsEntriesBelow() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.rxdata", 100, 23),
+                entry("Game.ini", 123, 7),
+            ))!!
+        assertEquals(3, RgssArchiveEntries.countUnder(index, ""))
+        assertEquals(2, RgssArchiveEntries.countUnder(index, "DATA"))
+        assertEquals(1, RgssArchiveEntries.countUnder(index, "data/sub"))
+        assertEquals(0, RgssArchiveEntries.countUnder(index, "Audio"))
+        // A file's own path has nothing below it.
+        assertEquals(0, RgssArchiveEntries.countUnder(index, "Game.ini"))
+        assertNull(RgssArchiveEntries.countUnder(index, "../Data"))
+    }
 }
