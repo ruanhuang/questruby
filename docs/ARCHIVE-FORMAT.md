@@ -46,4 +46,9 @@ names (CON/PRN/AUX/NUL/COM1-9/LPT1-9, with or without an extension),
 and characters Windows forbids in file names (`<`, `>`, `"`, `|`,
 `?`, `*`, on top of `:` and control characters) are rejected in
 `RgssArchivePath`; fullwidth lookalikes stay accepted.
+A validated table also gets a case-insensitive lookup index
+(`RgssArchiveEntries.index`/`lookup`): queries are sanitized like
+stored paths, then matched ignoring case; the caller supplies
+the extension list for extensionless requests (`lookupWithExtensions`, exact
+match first, malformed extensions skipped).
 Table parsing and decryption are pending.

@@ -77,4 +77,61 @@ object RgssArchiveEntries {
         }
         return entries
     }
+
+    /**
+     * Builds the case-insensitive lookup index for a table that has
+     * already passed [validate], or returns null when the table is
+     * not acceptable (so an index can never silently shadow a
+     * duplicate). Keys are the sanitized paths lowercased, matching
+     * the duplicate check in [validate].
+     */
+    fun index(
+        entries: List<RgssArchiveEntry>,
+    ): Map<String, RgssArchiveEntry>? {
+        val valid = validate(entries) ?: return null
+        return valid.associateBy { it.path.lowercase() }
+    }
+
+    /**
+     * Finds the entry for a game-requested [query] path in an
+     * [index] built by [index]. The query goes through the same
+     * sanitization as stored paths (backslashes unified, `.` and
+     * duplicate separators collapsed, traversal rejected), then
+     * matches ignoring letter case, the way loose game files are
+     * resolved. Returns null for an unsafe query or no match;
+     * extension fallback (trying `.png` and friends) stays with
+     * the caller, which knows which extensions apply.
+     */
+    fun lookup(
+        index: Map<String, RgssArchiveEntry>,
+        query: String,
+    ): RgssArchiveEntry? {
+        val normalized = RgssArchivePath.sanitize(query) ?: return null
+        return index[normalized.lowercase()]
+    }
+
+    /**
+     * As [lookup], then retries with each of [extensions] appended
+     * in order: games commonly request a graphic or sound by its
+     * extensionless name and the runtime supplies the extension.
+     * An exact match always wins over an appended one. Extensions
+     * may be given with or without the leading dot; anything that
+     * is not a plain alphanumeric extension is skipped rather than
+     * letting it smuggle a separator into the query.
+     */
+    fun lookupWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        query: String,
+        extensions: List<String>,
+    ): RgssArchiveEntry? {
+        lookup(index, query)?.let { return it }
+        for (extension in extensions) {
+            val ext = extension.removePrefix(".")
+            if (ext.isEmpty() || !ext.all { it.isLetterOrDigit() }) {
+                continue
+            }
+            lookup(index, "$query.$ext")?.let { return it }
+        }
+        return null
+    }
 }

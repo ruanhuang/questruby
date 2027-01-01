@@ -137,4 +137,75 @@ class RgssArchiveEntriesTest {
         )
         assertEquals(entries, RgssArchiveEntries.validate(entries))
     }
+
+    @Test
+    fun indexAndLookupIgnoreCaseAndSeparators() {
+        val hero = entry("Graphics/Characters/Hero.png")
+        val map = entry("Data/Map001.rxdata")
+        val index = RgssArchiveEntries.index(listOf(hero, map))
+        assertEquals(
+            hero,
+            RgssArchiveEntries.lookup(
+                index!!, "graphics\\characters\\HERO.PNG"),
+        )
+        assertEquals(
+            map,
+            RgssArchiveEntries.lookup(index, "./Data//Map001.rxdata"),
+        )
+        assertNull(
+            RgssArchiveEntries.lookup(index, "Data/Map002.rxdata"))
+        // Unsafe queries never resolve, even toward a real entry.
+        assertNull(
+            RgssArchiveEntries.lookup(index, "../Data/Map001.rxdata"))
+        assertNull(RgssArchiveEntries.lookup(index, ""))
+    }
+
+    @Test
+    fun indexRejectsInvalidTable() {
+        assertNull(
+            RgssArchiveEntries.index(
+                listOf(
+                    entry("Data/A.rxdata"),
+                    entry("data/a.RXDATA"),
+                ),
+            ),
+        )
+        assertEquals(
+            emptyMap<String, RgssArchiveEntry>(),
+            RgssArchiveEntries.index(emptyList()),
+        )
+    }
+
+    @Test
+    fun lookupWithExtensionsTriesInOrderExactFirst() {
+        val png = entry("Graphics/hero.png")
+        val jpg = entry("Graphics/hero.jpg")
+        val exact = entry("Graphics/icon")
+        val iconPng = entry("Graphics/icon.png")
+        val index = RgssArchiveEntries.index(
+            listOf(png, jpg, exact, iconPng))!!
+        val exts = listOf("jpg", ".png")
+        // Order matters: jpg is tried before png.
+        assertEquals(
+            jpg,
+            RgssArchiveEntries.lookupWithExtensions(
+                index, "graphics/HERO", exts),
+        )
+        // An exact extensionless entry beats any appended match.
+        assertEquals(
+            exact,
+            RgssArchiveEntries.lookupWithExtensions(
+                index, "Graphics/icon", exts),
+        )
+        // Malformed extensions are skipped, not joined into a path.
+        assertNull(
+            RgssArchiveEntries.lookupWithExtensions(
+                index, "Graphics/missing",
+                listOf("../png", "", "p/ng")),
+        )
+        assertNull(
+            RgssArchiveEntries.lookupWithExtensions(
+                index, "../Graphics/hero", exts),
+        )
+    }
 }
