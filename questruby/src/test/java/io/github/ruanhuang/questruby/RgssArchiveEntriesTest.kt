@@ -391,4 +391,32 @@ class RgssArchiveEntriesTest {
         assertNull(RgssArchiveEntries.largestEntryUnder(index, "Audio"))
         assertNull(RgssArchiveEntries.largestEntryUnder(index, "../Data"))
     }
+
+    @Test
+    fun entriesUnderWithExtensionsFiltersByExtension() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            listOf("Data/Map001.rxdata", "data/Sub/extra.RXDATA"),
+            RgssArchiveEntries.entriesUnderWithExtensions(
+                index, "DATA", listOf("rxdata"))?.map { it.path })
+        assertEquals(
+            listOf("Data/notes.txt", "Graphics/hero.png"),
+            RgssArchiveEntries.entriesUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", ""))?.map {
+                it.path
+            })
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.entriesUnderWithExtensions(
+                index, "Data", emptyList())?.map { it.path })
+        assertNull(
+            RgssArchiveEntries.entriesUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

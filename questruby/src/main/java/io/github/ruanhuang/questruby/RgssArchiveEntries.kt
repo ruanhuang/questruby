@@ -300,4 +300,37 @@ object RgssArchiveEntries {
         val entries = entriesUnder(index, directory) ?: return null
         return entries.maxByOrNull { it.contentSize }
     }
+
+    /**
+     * Entries below [directory] whose file name ends in one of
+     * [extensions], sorted by path ignoring case like
+     * [entriesUnder]: the set a caller scans when loading every
+     * data or graphic file of a kind from a folder tree. Matching
+     * ignores letter case, extensions may be given with or without
+     * the leading dot, and anything that is not a plain
+     * alphanumeric extension is skipped (as in
+     * [lookupWithExtensions]) rather than matching literally. A
+     * name that is only an extension (".rxdata" with no stem) does
+     * not count. Returns null for an unsafe directory query, an
+     * empty list when nothing matches.
+     */
+    fun entriesUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): List<RgssArchiveEntry>? {
+        val entries = entriesUnder(index, directory) ?: return null
+        val wanted = extensions
+            .map { it.removePrefix(".").lowercase() }
+            .filter { ext ->
+                ext.isNotEmpty() && ext.all { it.isLetterOrDigit() }
+            }
+            .toSet()
+        if (wanted.isEmpty()) return emptyList()
+        return entries.filter { entry ->
+            val name = entry.path.substringAfterLast('/')
+            val dot = name.lastIndexOf('.')
+            dot > 0 && name.substring(dot + 1).lowercase() in wanted
+        }
+    }
 }
