@@ -904,4 +904,35 @@ object RgssArchiveEntries {
             index, directory, extensions) ?: return null
         return entries.minByOrNull { it.contentSize }
     }
+
+    /**
+     * Mean content size of every entry below [directory] (root ""
+     * or "." means the whole archive), for estimating a typical
+     * file in a folder tree. Zero when nothing lives there; null
+     * for an unsafe directory query.
+     */
+    fun averageContentSizeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        if (entries.isEmpty()) return 0.0
+        return entries.sumOf { it.contentSize }.toDouble() / entries.size
+    }
+
+    /**
+     * Mean content size of the entries [entriesUnderWithExtensions]
+     * would return for [directory] and [extensions]. Zero when
+     * nothing matches; null for an unsafe directory query.
+     */
+    fun averageContentSizeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        if (entries.isEmpty()) return 0.0
+        return entries.sumOf { it.contentSize }.toDouble() / entries.size
+    }
 }

@@ -106,4 +106,7 @@ one file kind, and `minChildFileSize` /
 direct-file size of one level, overall or for one file kind, and
 `averageChildFileSize` / `averageChildFileSizeWithExtensions`
 give the mean direct-file size of one level, overall or for one
-file kind. Table parsing and decryption are pending.
+file kind, and `averageContentSizeUnder` /
+`averageContentSizeUnderWithExtensions` give the mean entry size
+of a whole folder tree, overall or for one file kind. Table parsing
+and decryption are pending.

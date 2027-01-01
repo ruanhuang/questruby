@@ -1083,4 +1083,39 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.averageChildFileSizeWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun averageContentSizeUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            33.25,
+            RgssArchiveEntries.averageContentSizeUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.averageContentSizeUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.averageContentSizeUnder(index, "../Data"))
+        assertEquals(
+            42.0,
+            RgssArchiveEntries.averageContentSizeUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.averageContentSizeUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.averageContentSizeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }
