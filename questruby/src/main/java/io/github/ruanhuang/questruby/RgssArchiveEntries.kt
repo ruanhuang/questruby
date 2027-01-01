@@ -205,6 +205,20 @@ object RgssArchiveEntries {
     }
 
     /**
+     * How many immediate subdirectories [childDirectories] would
+     * list inside [directory], for progress totals over a
+     * level-by-level tree walk. Null for an unsafe directory
+     * query, zero when no subdirectory lives there.
+     */
+    fun countChildDirectories(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Int? {
+        val names = childDirectories(index, directory) ?: return null
+        return names.size
+    }
+
+    /**
      * Lists the file entries directly inside [directory] (not
      * files in subdirectories), sorted by path ignoring case, for
      * callers scanning one folder level without recursing. Same
@@ -229,6 +243,20 @@ object RgssArchiveEntries {
                 segments.subList(0, dirSegments.size)
                     .map { it.lowercase() } == dirSegments
         }.sortedBy { it.path.lowercase() }
+    }
+
+    /**
+     * How many direct file entries [childFiles] would list inside
+     * [directory], for progress totals over one folder level.
+     * Null for an unsafe directory query, zero when no file lives
+     * there.
+     */
+    fun countChildFiles(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Int? {
+        val files = childFiles(index, directory) ?: return null
+        return files.size
     }
 
     /**

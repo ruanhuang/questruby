@@ -80,5 +80,7 @@ the smallest entry of the filtered set itself, and
 level-by-level tree walks, and `childFiles` lists direct file
 entries of one folder level, and `childFilesWithExtensions`
 filters that direct-file listing by extension, and
-`countChildFilesWithExtensions` counts those matches.
+`countChildFilesWithExtensions` counts those matches, and
+`countChildDirectories` / `countChildFiles` count the immediate
+subdirectories and direct files of one folder level.
 Table parsing and decryption are pending.

@@ -699,4 +699,41 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.countChildFilesWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun countChildDirectoriesCountsSubdirectoriesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Graphics/Pictures/hero.png", 123, 50),
+                entry("readme.txt", 173, 5),
+            ))!!
+        assertEquals(
+            2, RgssArchiveEntries.countChildDirectories(index, ""))
+        assertEquals(
+            1, RgssArchiveEntries.countChildDirectories(index, "DATA"))
+        assertEquals(
+            0,
+            RgssArchiveEntries.countChildDirectories(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.countChildDirectories(index, "../Data"))
+    }
+
+    @Test
+    fun countChildFilesCountsDirectFilesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("readme.txt", 130, 5),
+            ))!!
+        assertEquals(1, RgssArchiveEntries.countChildFiles(index, ""))
+        assertEquals(
+            2, RgssArchiveEntries.countChildFiles(index, "DATA"))
+        assertEquals(
+            0, RgssArchiveEntries.countChildFiles(index, "Missing"))
+        assertNull(RgssArchiveEntries.countChildFiles(index, "../Data"))
+    }
 }
