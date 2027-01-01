@@ -1736,6 +1736,76 @@ object RgssArchiveEntries {
         return sizeEntropy(entries)
     }
 
+    /**
+     * Largest byte share (0..1) among the direct file sizes
+     * inside [directory]. Zero when no file lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeTopShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeTopShare(files)
+    }
+
+    /**
+     * Largest byte share among the direct file sizes inside
+     * [directory] whose name ends in one of [extensions].
+     * Zero when no file matches or their total size is
+     * zero; null for an unsafe directory query.
+     */
+    fun childFileSizeTopShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeTopShare(files)
+    }
+
+    /**
+     * Largest byte share among every entry size below
+     * [directory] (root "" or "." means the whole archive).
+     * Zero when no entry lives there or their total size is
+     * zero; null for an unsafe directory query.
+     */
+    fun contentSizeTopShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeTopShare(entries)
+    }
+
+    /**
+     * Largest byte share among the entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when no entry
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun contentSizeTopShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeTopShare(entries)
+    }
+
+    private fun sizeTopShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        return entries.maxOf { it.contentSize }.toDouble() / total
+    }
+
     private fun sizeEntropy(
         entries: List<RgssArchiveEntry>,
     ): Double {

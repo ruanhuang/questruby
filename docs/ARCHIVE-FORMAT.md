@@ -184,6 +184,12 @@ and `childFileSizeEntropy` /
 in bits of the byte shares of direct-file sizes of one level,
 overall or for one file kind, and `contentSizeEntropyUnder` /
 `contentSizeEntropyUnderWithExtensions` give the same entropy
-for a whole folder tree, overall or for one file kind.
+for a whole folder tree, overall or for one file kind,
+and `childFileSizeTopShare` /
+`childFileSizeTopShareWithExtensions` give the largest
+byte share of direct-file sizes of one level, overall or
+for one file kind, and `contentSizeTopShareUnder` /
+`contentSizeTopShareUnderWithExtensions` give the same
+share for a whole folder tree, overall or for one file kind.
 Table parsing
 and decryption are pending.
