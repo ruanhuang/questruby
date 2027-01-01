@@ -73,3 +73,15 @@ tileset + seven autotiles + priorities vs VX sheets + flags).
 The 48-variant autotile quadrant table is NOT yet verified:
 the first composition slice draws regular tiles only and
 skips autotile ids rather than guessing their layout.
+
+## Autotile variant evidence (recorded 2027-01-01)
+
+Public forum documentation (forums.rpgmakerweb.com thread 2829,
+"Autotile Tile IDs") lists the 48 variants as 47 neighbour shapes
+(centre, outside-corner edges, inside-corner edges, side edges)
+plus variant 47 = the autotile display graphic. This confirms
+variant semantics only; the XP autotile bitmap's source-quarter
+layout (which 16x16 quarters compose each variant) is still NOT
+verified from a public source, so composition still skips
+autotile ids. MV/MZ quarter tables are a different source layout
+and must not be assumed to match XP.
