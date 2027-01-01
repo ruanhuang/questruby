@@ -2429,6 +2429,480 @@ object RgssArchiveEntries {
     }
 
 
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the mean direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveMeanShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveMeanShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the mean matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveMeanShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveMeanShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the mean
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveMeanShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveMeanShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the mean
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveMeanShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveMeanShare(entries)
+    }
+
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the mean direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowMeanShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowMeanShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the mean matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowMeanShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowMeanShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the mean
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowMeanShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowMeanShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the mean
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowMeanShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowMeanShare(entries)
+    }
+
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the median direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveMedianShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveMedianShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the median matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveMedianShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveMedianShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the median
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveMedianShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveMedianShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the median
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveMedianShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveMedianShare(entries)
+    }
+
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the median direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowMedianShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowMedianShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the median matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowMedianShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowMedianShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the median
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowMedianShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowMedianShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the median
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowMedianShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowMedianShare(entries)
+    }
+
+
+
+    private fun sizeAtOrAboveMeanShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val mean = total / entries.size
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= mean
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+
+    private fun sizeAtOrBelowMeanShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val mean = total / entries.size
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= mean
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+
+    private fun sizeAtOrAboveMedianShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val median = medianSize(entries)
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= median
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+
+    private fun sizeAtOrBelowMedianShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val median = medianSize(entries)
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= median
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size equals the mean direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtMeanShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtMeanShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * equals the mean matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtMeanShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtMeanShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size equals the mean
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtMeanShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtMeanShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size equals the mean
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtMeanShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtMeanShare(entries)
+    }
+
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size equals the median direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtMedianShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtMedianShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * equals the median matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtMedianShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtMedianShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size equals the median
+     * entry size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtMedianShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtMedianShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size equals the median
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtMedianShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtMedianShare(entries)
+    }
+
+
+
+    private fun sizeAtMeanShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val mean = total / entries.size
+        val matched = entries.filter {
+            it.contentSize.toDouble() == mean
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+
+    private fun sizeAtMedianShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val median = medianSize(entries)
+        val matched = entries.filter {
+            it.contentSize.toDouble() == median
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
     private fun sizeAboveMedianShare(
         entries: List<RgssArchiveEntry>,
     ): Double {

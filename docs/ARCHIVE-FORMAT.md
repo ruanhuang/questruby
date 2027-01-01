@@ -260,6 +260,48 @@ direct-file size of one level, overall or for one file
 kind, and `contentSizeBelowMedianShareUnder` /
 `contentSizeBelowMedianShareUnderWithExtensions` give the
 same below-median share for a whole folder tree, overall
-or for one file kind.
+or for one file kind, and `childFileSizeAtOrAboveMeanShare` /
+`childFileSizeAtOrAboveMeanShareWithExtensions` give the byte
+share of direct files at or above the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrAboveMeanShareUnder` /
+`contentSizeAtOrAboveMeanShareUnderWithExtensions` give the
+same atOrAboveMean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrBelowMeanShare` /
+`childFileSizeAtOrBelowMeanShareWithExtensions` give the byte
+share of direct files at or below the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrBelowMeanShareUnder` /
+`contentSizeAtOrBelowMeanShareUnderWithExtensions` give the
+same atOrBelowMean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrAboveMedianShare` /
+`childFileSizeAtOrAboveMedianShareWithExtensions` give the byte
+share of direct files at or above the median direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrAboveMedianShareUnder` /
+`contentSizeAtOrAboveMedianShareUnderWithExtensions` give the
+same atOrAboveMedian share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtOrBelowMedianShare` /
+`childFileSizeAtOrBelowMedianShareWithExtensions` give the byte
+share of direct files at or below the median direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtOrBelowMedianShareUnder` /
+`contentSizeAtOrBelowMedianShareUnderWithExtensions` give the
+same atOrBelowMedian share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtMeanShare` /
+`childFileSizeAtMeanShareWithExtensions` give the byte
+share of direct files equal to the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtMeanShareUnder` /
+`contentSizeAtMeanShareUnderWithExtensions` give the
+same atMean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAtMedianShare` /
+`childFileSizeAtMedianShareWithExtensions` give the byte
+share of direct files equal to the median direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAtMedianShareUnder` /
+`contentSizeAtMedianShareUnderWithExtensions` give the
+same atMedian share for a whole folder tree, overall or
+for one file kind.
 Table parsing
 and decryption are pending.
