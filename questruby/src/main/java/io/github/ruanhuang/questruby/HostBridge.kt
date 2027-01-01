@@ -17,6 +17,8 @@ internal object HostBridge {
 
     val bitmapCache: BitmapCache = BitmapCache()
 
+    val audioQueue: AudioCommandQueue = AudioCommandQueue()
+
     val framePump: FramePump = FramePump(
         clockNanos = { System.nanoTime() },
         sleeper = { waitNanos ->
@@ -72,6 +74,22 @@ internal object HostBridge {
         bitmapCache.put(id, BitmapPixels(version, width, height, values))
         return true
     }
+
+    /**
+     * Queues RGSS Audio commands from the Ruby thread
+     * (docs/AUDIO-BRIDGE.md). Returns false, queueing nothing, on
+     * any malformed payload.
+     */
+    @JvmStatic
+    @JvmName("publishAudio")
+    fun publishAudio(payload: String): Boolean {
+        val commands = parseAudioCommands(payload) ?: return false
+        audioQueue.addAll(commands)
+        return true
+    }
+
+    /** Ordered Audio commands for the player; clears the queue. */
+    fun drainAudioCommands(): List<AudioCommand> = audioQueue.drain()
 
     /** Renderer sprites for the latest published frame, if any. */
     fun latestSceneSprites(): List<SpriteSnapshot> =

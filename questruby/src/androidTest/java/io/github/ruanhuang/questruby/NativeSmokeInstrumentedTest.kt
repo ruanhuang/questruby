@@ -410,6 +410,25 @@ class NativeSmokeInstrumentedTest {
                     "Audio.bgs_pos == 0 ? 1 : 0",
                 1L,
             )
+            // Audio commands publish to HostBridge at once on Android.
+            HostBridge.drainAudioCommands()
+            assertEval(
+                engine,
+                "Audio.bgm_play('a,b', 80, 90, 123); " +
+                    "Audio.se_play('hit', 70, 110); Audio.bgm_fade(500); " +
+                    "Audio.bgs_stop; Audio.drain_commands.empty? && " +
+                    "Audio.state(:bgm).nil? ? 1 : 0",
+                1L,
+            )
+            assertEquals(
+                listOf(
+                    AudioCommand("play", "bgm", "a,b", 80, 90, 123L),
+                    AudioCommand("play", "se", "hit", 70, 110, 0L),
+                    AudioCommand("fade", "bgm", "", 0, 100, 500L),
+                    AudioCommand("stop", "bgs", "", 0, 100, 0L),
+                ),
+                HostBridge.drainAudioCommands(),
+            )
             assertEval(
                 engine,
                 "s = Sprite.new; d = s.bush_opacity; s.bush_opacity = 999; " +

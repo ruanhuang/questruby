@@ -282,6 +282,13 @@ int main(int argc, char **argv) {
         {"Audio.bgm_play('synthetic', 80, 90, 12345); Audio.bgs_play('amb', 70, 100, 678); "
          "a = Audio.bgm_pos; b = Audio.bgs_pos; Audio.bgm_stop; Audio.bgs_stop; "
          "a == 12345 && b == 678 && Audio.bgm_pos == 0 && Audio.bgs_pos == 0 ? 1 : 0", 1},
+        {"Audio.drain_commands; Audio.bgm_play('a,b', 80, 90, 123); "
+         "Audio.se_play('hit', 70, 110); Audio.bgm_fade(500); "
+         "Audio.bgs_stop; c = Audio.drain_commands; "
+         "c == [[:play, :bgm, 'a,b', 80, 90, 123], "
+         "[:play, :se, 'hit', 70, 110, 0], [:fade, :bgm, 500], "
+         "[:stop, :bgs]] && Audio.drain_commands.empty? && "
+         "Audio.state(:bgm).nil? ? 1 : 0", 1},
         {"s = Sprite.new; d = s.bush_opacity; s.bush_opacity = 999; "
          "a = s.bush_opacity; s.bush_opacity = -5; "
          "d == 128 && a == 255 && s.bush_opacity == 0 ? 1 : 0", 1},

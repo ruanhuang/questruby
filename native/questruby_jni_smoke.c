@@ -178,6 +178,7 @@ static jmethodID questruby_input_mask_method = 0;
 static jmethodID questruby_await_frame_method = 0;
 static jmethodID questruby_publish_scene_method = 0;
 static jmethodID questruby_publish_bitmap_method = 0;
+static jmethodID questruby_publish_audio_method = 0;
 
 static questruby_value questruby_host_input_mask(questruby_value self) {
     (void) self;
@@ -299,6 +300,41 @@ static questruby_value questruby_host_publish_bitmap(
     return ok ? rb_int2inum(1) : questruby_nil_value;
 }
 
+/* Audio publish (docs/AUDIO-BRIDGE.md): the shim passes queued
+ * Audio commands as one provisional text payload and receives
+ * whether the host accepted them; rejection keeps them queued in
+ * Ruby. Any failure degrades to no publish. */
+static questruby_value questruby_host_publish_audio(
+        questruby_value self, questruby_value payload_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_publish_audio_method == 0) {
+        return questruby_nil_value;
+    }
+    volatile questruby_value payload_copy = payload_value;
+    const char *payload = rb_string_value_cstr(&payload_copy);
+    if (payload == 0) {
+        return questruby_nil_value;
+    }
+    jstring jpayload = (*env)->NewStringUTF(env, payload);
+    if (jpayload == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return questruby_nil_value;
+    }
+    jboolean ok = (*env)->CallStaticBooleanMethod(
+        env, questruby_host_bridge, questruby_publish_audio_method,
+        jpayload);
+    (*env)->DeleteLocalRef(env, jpayload);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return questruby_nil_value;
+    }
+    return ok ? rb_int2inum(1) : questruby_nil_value;
+}
+
 /* Looks up HostBridge and registers both hooks independently, so a
  * missing method never blocks interpreter start or the other hook. */
 static void questruby_install_host_bridge(JNIEnv *env) {
@@ -368,6 +404,18 @@ static void questruby_install_host_bridge(JNIEnv *env) {
         rb_define_singleton_method(
             module, "host_publish_bitmap",
             (questruby_value (*)()) questruby_host_publish_bitmap, 5);
+    }
+    questruby_publish_audio_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "publishAudio",
+        "(Ljava/lang/String;)Z");
+    if (questruby_publish_audio_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_publish_audio",
+            (questruby_value (*)()) questruby_host_publish_audio, 1);
     }
 }
 
