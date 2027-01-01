@@ -1239,6 +1239,76 @@ object RgssArchiveEntries {
         return sizeMeanAbsDev(entries)
     }
 
+    /**
+     * Coefficient of variation (population standard deviation
+     * divided by mean) of the direct file sizes inside
+     * [directory], unitless, for comparing size spread across
+     * levels with different typical sizes. Zero when fewer than
+     * two files live there or the mean is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeCoeffVar(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeCoeffVar(files)
+    }
+
+    /**
+     * Coefficient of variation of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions]. Zero
+     * when fewer than two files match or the mean is zero; null
+     * for an unsafe directory query.
+     */
+    fun childFileSizeCoeffVarWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeCoeffVar(files)
+    }
+
+    /**
+     * Coefficient of variation of every entry size below
+     * [directory] (root "" or "." means the whole archive),
+     * unitless. Zero when fewer than two entries live there or
+     * the mean is zero; null for an unsafe directory query.
+     */
+    fun contentSizeCoeffVarUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeCoeffVar(entries)
+    }
+
+    /**
+     * Coefficient of variation of the entry sizes
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions]. Zero when fewer than two entries match
+     * or the mean is zero; null for an unsafe directory query.
+     */
+    fun contentSizeCoeffVarUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeCoeffVar(entries)
+    }
+
+    private fun sizeCoeffVar(entries: List<RgssArchiveEntry>): Double {
+        if (entries.size < 2) return 0.0
+        val mean = entries.sumOf { it.contentSize }.toDouble() /
+            entries.size
+        if (mean == 0.0) return 0.0
+        return Math.sqrt(sizeVariance(entries)) / mean
+    }
+
     private fun sizeMeanAbsDev(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val mean = entries.sumOf { it.contentSize }.toDouble() /

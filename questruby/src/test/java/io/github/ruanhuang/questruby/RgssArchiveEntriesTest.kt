@@ -1459,4 +1459,74 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeMeanAbsDevUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeCoeffVarUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            0.7855443270797408,
+            RgssArchiveEntries.childFileSizeCoeffVar(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeCoeffVar(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeCoeffVar(index, "../Data"))
+        assertEquals(
+            0.7692307692307693,
+            RgssArchiveEntries.childFileSizeCoeffVarWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeCoeffVarWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeCoeffVarWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeCoeffVarUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1.180690555671801,
+            RgssArchiveEntries.contentSizeCoeffVarUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeCoeffVarUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeCoeffVarUnder(index, "../Data"))
+        assertEquals(
+            0.9956443311568529,
+            RgssArchiveEntries.contentSizeCoeffVarUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeCoeffVarUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeCoeffVarUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

@@ -135,6 +135,13 @@ deviation of direct-file sizes of one level, overall or for one
 file kind, and `contentSizeMeanAbsDevUnder` /
 `contentSizeMeanAbsDevUnderWithExtensions` give the same mean
 absolute deviation for a whole folder tree, overall or for one
-file kind.
+file kind, and `childFileSizeCoeffVar` /
+`childFileSizeCoeffVarWithExtensions` give the coefficient of
+variation (standard deviation over mean) of direct-file sizes of
+one level, overall or for one file kind, and
+`contentSizeCoeffVarUnder` /
+`contentSizeCoeffVarUnderWithExtensions` give the same
+coefficient for a whole folder tree, overall or for one file
+kind.
 Table parsing
 and decryption are pending.
