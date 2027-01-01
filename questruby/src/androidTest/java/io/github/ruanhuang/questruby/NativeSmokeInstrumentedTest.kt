@@ -952,6 +952,16 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'fileutils'; require 'zlib'; root = '${runtimeRoot.absolutePath}/questruby_boot_synthetic'; " +
+                    "FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/data'); " +
+                    "entries = [[9, 'Boot', Zlib::Deflate.deflate('\$qr_boot_value = 42')]]; " +
+                    "save_data(entries, root + '/data/scripts.rvdata2'); n = QuestRuby::Boot.load_game_scripts(root); " +
+                    "begin; QuestRuby::Boot.load_game_scripts(root + '/empty'); ok0 = false; rescue RGSSError; ok0 = true; end; " +
+                    "FileUtils.rm_rf(root); n == 1 && \$qr_boot_value == 42 && ok0 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )

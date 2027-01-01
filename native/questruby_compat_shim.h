@@ -56,6 +56,9 @@
  * directory case-insensitively (exact match preferred, both
  * slash kinds accepted, '..' rejected, nil when missing) for
  * Windows-authored game paths on Android's case-sensitive fs.
+ * QuestRuby::Boot.load_game_scripts(root) resolves the first
+ * Data/Scripts.rxdata/.rvdata/.rvdata2 bundle case-insensitively
+ * and evaluates it, raising RGSSError when none exists.
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -1551,6 +1554,17 @@ static const char questruby_compat_shim[] =
     "        current = File.join(current, match)\n"
     "      end\n"
     "      current\n"
+    "    end\n"
+    "  end\n"
+    "  module Boot\n"
+    "    SCRIPT_CANDIDATES = ['Data/Scripts.rxdata',\n"
+    "      'Data/Scripts.rvdata', 'Data/Scripts.rvdata2'].freeze\n"
+    "    def self.load_game_scripts(root)\n"
+    "      SCRIPT_CANDIDATES.each do |rel|\n"
+    "        path = GameFiles.resolve(root, rel)\n"
+    "        return ScriptBundle.load_file(path) if path\n"
+    "      end\n"
+    "      raise RGSSError, \"no Scripts bundle found under #{root}\"\n"
     "    end\n"
     "  end\n"
     "end\n"
