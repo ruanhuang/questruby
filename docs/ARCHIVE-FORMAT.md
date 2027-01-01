@@ -69,5 +69,8 @@ scans, and `totalSizeUnderWithExtensions` sums the content bytes of
 that filtered set for bulk-load sizing, and
 `countUnderWithExtensions` counts that filtered set for progress
 totals, and `maxContentSizeUnderWithExtensions` reports its
-largest single entry for buffer sizing.
+largest single entry for buffer sizing, and
+`largestEntryUnderWithExtensions` names that entry itself, and
+`minContentSizeUnderWithExtensions` reports its smallest single
+entry.
 Table parsing and decryption are pending.

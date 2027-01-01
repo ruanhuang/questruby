@@ -495,4 +495,53 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.maxContentSizeUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+    @Test
+    fun largestEntryUnderWithExtensionsNamesLargestFiltered() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            "Data/Map001.rxdata",
+            RgssArchiveEntries.largestEntryUnderWithExtensions(
+                index, "DATA", listOf("rxdata"))?.path)
+        assertEquals(
+            "Graphics/hero.png",
+            RgssArchiveEntries.largestEntryUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", ""))?.path)
+        assertNull(
+            RgssArchiveEntries.largestEntryUnderWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.largestEntryUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+    @Test
+    fun minContentSizeUnderWithExtensionsReportsSmallestFiltered() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            23L,
+            RgssArchiveEntries.minContentSizeUnderWithExtensions(
+                index, "DATA", listOf("rxdata")))
+        assertEquals(
+            7L,
+            RgssArchiveEntries.minContentSizeUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", "")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.minContentSizeUnderWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.minContentSizeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

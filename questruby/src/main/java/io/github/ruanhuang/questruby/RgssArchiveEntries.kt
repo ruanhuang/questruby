@@ -382,4 +382,37 @@ object RgssArchiveEntries {
             index, directory, extensions) ?: return null
         return entries.maxOfOrNull { it.contentSize } ?: 0L
     }
+
+    /**
+     * The largest entry [entriesUnderWithExtensions] would return
+     * for [directory] and [extensions] itself, for naming the
+     * file that drives a bulk-load estimate. Ties resolve to the
+     * first path in case-insensitive order. Null when nothing
+     * matches, and null for an unsafe directory query.
+     */
+    fun largestEntryUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): RgssArchiveEntry? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.maxByOrNull { it.contentSize }
+    }
+
+    /**
+     * Smallest single content size among the entries
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions]. Null for an unsafe directory query, zero
+     * when nothing matches.
+     */
+    fun minContentSizeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.minOfOrNull { it.contentSize } ?: 0L
+    }
 }
