@@ -179,6 +179,7 @@ static jmethodID questruby_await_frame_method = 0;
 static jmethodID questruby_publish_scene_method = 0;
 static jmethodID questruby_publish_bitmap_method = 0;
 static jmethodID questruby_publish_audio_method = 0;
+static jmethodID questruby_audio_pos_method = 0;
 
 static questruby_value questruby_host_input_mask(questruby_value self) {
     (void) self;
@@ -335,6 +336,39 @@ static questruby_value questruby_host_publish_audio(
     return ok ? rb_int2inum(1) : questruby_nil_value;
 }
 
+/* Live audio position (docs/AUDIO-BRIDGE.md): returns the host
+ * player's position for "bgm"/"bgs", or -1 when no player is
+ * registered so the shim falls back to its stored start position. */
+static questruby_value questruby_host_audio_pos(
+        questruby_value self, questruby_value kind_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_host_bridge == 0 ||
+        questruby_audio_pos_method == 0) {
+        return rb_int2inum(-1);
+    }
+    volatile questruby_value kind_copy = kind_value;
+    const char *kind = rb_string_value_cstr(&kind_copy);
+    if (kind == 0) {
+        return rb_int2inum(-1);
+    }
+    jstring jkind = (*env)->NewStringUTF(env, kind);
+    if (jkind == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return rb_int2inum(-1);
+    }
+    jlong pos = (*env)->CallStaticLongMethod(
+        env, questruby_host_bridge, questruby_audio_pos_method, jkind);
+    (*env)->DeleteLocalRef(env, jkind);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return rb_int2inum(-1);
+    }
+    return rb_int2inum((long) pos);
+}
+
 /* Looks up HostBridge and registers both hooks independently, so a
  * missing method never blocks interpreter start or the other hook. */
 static void questruby_install_host_bridge(JNIEnv *env) {
@@ -416,6 +450,18 @@ static void questruby_install_host_bridge(JNIEnv *env) {
         rb_define_singleton_method(
             module, "host_publish_audio",
             (questruby_value (*)()) questruby_host_publish_audio, 1);
+    }
+    questruby_audio_pos_method = (*env)->GetStaticMethodID(
+        env, questruby_host_bridge, "audioPositionMs",
+        "(Ljava/lang/String;)J");
+    if (questruby_audio_pos_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+    } else {
+        rb_define_singleton_method(
+            module, "host_audio_pos",
+            (questruby_value (*)()) questruby_host_audio_pos, 1);
     }
 }
 

@@ -91,6 +91,24 @@ internal object HostBridge {
     /** Ordered Audio commands for the player; clears the queue. */
     fun drainAudioCommands(): List<AudioCommand> = audioQueue.drain()
 
+    /**
+     * Player registered by the embedding app (it owns the game root
+     * and frame loop that drains commands and ticks fades). Null
+     * until then, so position queries fall back to the shim's
+     * stored start position.
+     */
+    @Volatile
+    var audioPlayer: AudioPlayerController? = null
+
+    /**
+     * Live position of [kind] ("bgm"/"bgs") for RGSS
+     * `Audio.bgm_pos`/`bgs_pos`; -1 when no player is registered.
+     */
+    @JvmStatic
+    @JvmName("audioPositionMs")
+    fun audioPositionMs(kind: String): Long =
+        audioPlayer?.positionMs(kind) ?: -1L
+
     /** Renderer sprites for the latest published frame, if any. */
     fun latestSceneSprites(): List<SpriteSnapshot> =
         sceneHolder.latest()?.toSpriteSnapshots(bitmapCache) ?: emptyList()

@@ -23,7 +23,21 @@ validates every field and queues nothing on a malformed payload.
 With no host hook (host smoke), commands stay queued and
 `Audio.drain_commands` returns and clears them.
 
-Not yet claimed: actual playback. Decoding (Ogg/MP3/WAV/MIDI),
-loop points, ME-over-BGM ducking, fade ramping and `bgm_pos`
-tracking from a real player are the next audio slices; they consume
-`HostBridge.drainAudioCommands()` in order.
+Playback slice: `AudioPlayerController` consumes the drained
+commands in order. BGM/BGS loop, ME/SE play once (SE voices stack,
+capped at 16), volume maps linearly from RGSS 0-100, and fades ramp
+linearly to silence then stop, advanced by `tick(nowMs)` from the
+host frame loop. Files resolve under the game root through the
+candidate paths, matching each component case-insensitively; a
+missing file starts nothing and is recorded, later commands still
+apply. `MediaPlayerAudioBackend` decodes with the platform
+MediaPlayer (no bundled component); pitch uses PlaybackParams
+speed, which also shifts tempo, provisional until a resampling
+decoder slice. The embedding app registers its controller as
+`HostBridge.audioPlayer`; `Audio.bgm_pos`/`bgs_pos` then read the
+live player position through `QuestRuby.host_audio_pos`, falling
+back to the stored start position when no player is registered.
+
+Not yet claimed: loop points inside files, ME-over-BGM ducking,
+WMA decoding (platform-dependent), and audible verification on a
+real device.
