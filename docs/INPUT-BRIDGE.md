@@ -1,6 +1,9 @@
 # Input bridge: design
 
-Status: design only (2027-01-01). Today `Input` in the compat shim
+Status: shim mask logic prepared locally 2027-01-01
+(QuestRuby.input_source bitmask, press/trigger/repeat/dir4/dir8,
+synthetic asserts), pending CI proof; host snapshot wiring later.
+Today `Input` in the compat shim
 reports every button idle (`press?`/`trigger?`/`repeat?` false,
 `dir4`/`dir8` zero), so a game loop can run but never react. This
 note plans host-driven input (Phase 4) without a renderer or a new

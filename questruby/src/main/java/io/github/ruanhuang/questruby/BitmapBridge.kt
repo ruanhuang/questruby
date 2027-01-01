@@ -1,11 +1,13 @@
 package io.github.ruanhuang.questruby
 
+import android.graphics.BitmapFactory
+
 /**
- * Pure-Kotlin first slice of the BitmapFactory bridge
- * (docs/BITMAPFACTORY-BRIDGE.md): candidate name order and
- * ARGB-to-RGBA conversion, with the platform decoder injected so
- * host JVM tests can use a fake. The real BitmapFactory decoder and
- * the JNI entry are the next slice; nothing here touches Android.
+ * BitmapFactory bridge (docs/BITMAPFACTORY-BRIDGE.md): candidate
+ * name order and ARGB-to-RGBA conversion stay pure Kotlin with the
+ * platform decoder injected so host JVM tests can use a fake;
+ * [decodeFileToRgba] is the real Android decoder the JNI entry in
+ * native/questruby_jni_smoke.c calls from the Ruby thread.
  */
 internal object BitmapBridge {
 
@@ -60,5 +62,29 @@ internal object BitmapBridge {
             rgba.copyInto(out, 2 + i * 4)
         }
         return out
+    }
+
+    /**
+     * Real decoder: [BitmapFactory.decodeFile] + getPixels, recycled
+     * after use, converted through [decodeToRgba]. Returns
+     * `[width, height, r, g, b, a, ...]`, or null for a corrupt or
+     * unsupported file so the shim raises RGSSError. Called from
+     * native code via JNI reflection on the Ruby thread; @JvmName
+     * pins the JVM name against internal-visibility mangling.
+     */
+    @JvmStatic
+    @JvmName("decodeFileToRgba")
+    fun decodeFileToRgba(path: String): IntArray? = decodeToRgba(path) { p ->
+        val bitmap = BitmapFactory.decodeFile(p) ?: return@decodeToRgba null
+        try {
+            val width = bitmap.width
+            val height = bitmap.height
+            if (width <= 0 || height <= 0) return@decodeToRgba null
+            val argb = IntArray(width * height)
+            bitmap.getPixels(argb, 0, width, 0, 0, width, height)
+            intArrayOf(width, height) + argb
+        } finally {
+            bitmap.recycle()
+        }
     }
 }

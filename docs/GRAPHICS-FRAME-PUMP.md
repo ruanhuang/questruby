@@ -1,6 +1,9 @@
 # Graphics frame pump: design
 
-Status: design only (2027-01-01). Today `Graphics.update` in the
+Status: shim hook prepared locally 2027-01-01
+(QuestRuby.frame_pump called per Graphics.update/wait frame,
+fake-pump asserts), pending CI proof; no pacing/presenting yet.
+Today `Graphics.update` in the
 compat shim only increments `frame_count`; nothing is drawn and no
 pacing happens, so a game loop would spin as fast as Ruby allows.
 This note plans the first real frame pump (Phase 3) without

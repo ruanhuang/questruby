@@ -1,6 +1,9 @@
 # BitmapFactory bridge for non-PNG images: design
 
-Status: design only (2027-01-01). PNG loading is proven through the
+Status: first slice prepared locally 2027-01-01 (BitmapBridge
+decodeFileToRgba + JNI QuestRuby.decode_bitmap_rgba + shim extension
+search, synthetic JPEG instrumented assert), pending CI proof.
+PNG loading is proven through the
 pure-Ruby decoder (docs/BITMAP-LOADING.md); a found JPEG/WebP file
 currently raises `RGSSError` from `QuestRuby.load_bitmap_pixels`.
 This note plans the Android-side fallback so that behaviour can

@@ -1,8 +1,11 @@
 package io.github.ruanhuang.questruby
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -647,6 +650,16 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "old = Graphics.frame_count; seen = []; QuestRuby.frame_pump = ->(n) { seen << n }; Graphics.update; Graphics.wait(3); QuestRuby.frame_pump = nil; Graphics.update; ok = seen.size == 4 && seen.last == old + 4 && Graphics.frame_count == old + 5; Graphics.frame_count = old; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "c = 1 << Input::C; seq = [0, c] + [c] * 29 + [(1 << Input::LEFT) | (1 << Input::DOWN), 0]; QuestRuby.input_source = -> { seq.shift || 0 }; Input.update; ok0 = !Input.press?(Input::C) && Input.dir4 == 0; Input.update; ok1 = Input.press?(Input::C) && Input.trigger?(Input::C) && Input.repeat?(Input::C); Input.update; ok2 = Input.press?(Input::C) && !Input.trigger?(Input::C) && !Input.repeat?(Input::C); 28.times { Input.update }; ok3 = Input.repeat?(Input::C); Input.update; ok4 = Input.dir8 == 1 && Input.dir4 == 2 && !Input.press?(Input::C); Input.update; ok5 = Input.dir4 == 0 && Input.dir8 == 0; QuestRuby.input_source = nil; Input.update; ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && !Input.press?(Input::C) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0",
                 1L,
             )
@@ -989,6 +1002,32 @@ class NativeSmokeInstrumentedTest {
             assertEquals(
                 EngineResult.Success(42L),
                 engine.evalResult("40 + 2").get(TIMEOUT_SECONDS, TimeUnit.SECONDS),
+            )
+            // BitmapFactory bridge: a synthetic JPEG written by
+            // Bitmap.compress loads through Bitmap.new with size and
+            // approximate colour; a corrupt .jpg raises RGSSError.
+            val jpegRoot = File(runtimeRoot, "questruby_jpeg_synthetic")
+            val picturesDir = File(jpegRoot, "Graphics/Pictures")
+            assertTrue(picturesDir.mkdirs() || picturesDir.isDirectory)
+            val synthetic = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+            synthetic.eraseColor(Color.rgb(200, 30, 30))
+            FileOutputStream(File(picturesDir, "Photo.jpg")).use { out ->
+                assertTrue(synthetic.compress(Bitmap.CompressFormat.JPEG, 90, out))
+            }
+            synthetic.recycle()
+            File(picturesDir, "Broken.jpg").writeText("notajpeg")
+            assertEval(
+                engine,
+                "QuestRuby.game_root = '${jpegRoot.absolutePath}'; " +
+                    "b = Bitmap.new('Graphics/Pictures/Photo'); " +
+                    "c = b.get_pixel(1, 1); " +
+                    "ok0 = b.width == 4 && b.height == 4 && " +
+                    "(c.red - 200).abs <= 16 && (c.green - 30).abs <= 16 && " +
+                    "c.alpha == 255; " +
+                    "begin; Bitmap.new('Graphics/Pictures/Broken.jpg'); " +
+                    "ok1 = false; rescue RGSSError; ok1 = true; end; " +
+                    "QuestRuby.game_root = nil; ok0 && ok1 ? 1 : 0",
+                1L,
             )
             // Chdir wiring: '.' resolves to the game dir, so a
             // game-relative require finds a synthetic marker file.

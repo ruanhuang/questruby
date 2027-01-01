@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -31,6 +32,137 @@ extern questruby_value rb_errinfo(void);
 extern questruby_value rb_inspect(questruby_value value);
 extern char *rb_string_value_cstr(volatile questruby_value *value);
 extern long rb_num2long(questruby_value value);
+extern questruby_value rb_define_module(const char *name);
+extern void rb_define_singleton_method(questruby_value object,
+                                       const char *name,
+                                       questruby_value (*func)(),
+                                       int argc);
+extern questruby_value rb_ary_new_capa(long capa);
+extern questruby_value rb_ary_push(questruby_value array,
+                                   questruby_value value);
+extern questruby_value rb_long2inum(long value);
+
+/* BitmapFactory bridge (docs/BITMAPFACTORY-BRIDGE.md): the shim calls
+ * QuestRuby.decode_bitmap_rgba(path) for non-PNG bitmaps; this C
+ * function, registered as that singleton method at interpreter start,
+ * calls BitmapBridge.decodeFileToRgba through JNI reflection and
+ * converts [width, height, r, g, b, a, ...] to the shim's
+ * [width, height, rows] shape. Any failure returns nil so the shim
+ * raises RGSSError; no Java exception crosses into Ruby. Runs only on
+ * the Ruby thread, which is the thread that called evalLong, so the
+ * JNIEnv stored there is valid here. */
+static JNIEnv *questruby_env = 0;
+static jclass questruby_bitmap_bridge = 0;
+static jmethodID questruby_decode_method = 0;
+static questruby_value questruby_nil_value = 0;
+
+static questruby_value questruby_decode_bitmap_rgba(
+        questruby_value self, questruby_value path_value) {
+    (void) self;
+    JNIEnv *env = questruby_env;
+    if (env == 0 || questruby_bitmap_bridge == 0 ||
+        questruby_decode_method == 0) {
+        return questruby_nil_value;
+    }
+    volatile questruby_value path_copy = path_value;
+    const char *path = rb_string_value_cstr(&path_copy);
+    if (path == 0) {
+        return questruby_nil_value;
+    }
+    jstring jpath = (*env)->NewStringUTF(env, path);
+    if (jpath == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return questruby_nil_value;
+    }
+    jobject result = (*env)->CallStaticObjectMethod(
+        env, questruby_bitmap_bridge, questruby_decode_method, jpath);
+    (*env)->DeleteLocalRef(env, jpath);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        return questruby_nil_value;
+    }
+    if (result == 0) {
+        return questruby_nil_value;
+    }
+    jintArray array = (jintArray) result;
+    jsize length = (*env)->GetArrayLength(env, array);
+    jint *values = 0;
+    if (length >= 2) {
+        values = (jint *) malloc(sizeof(jint) * (size_t) length);
+    }
+    if (values == 0) {
+        (*env)->DeleteLocalRef(env, result);
+        return questruby_nil_value;
+    }
+    (*env)->GetIntArrayRegion(env, array, 0, length, values);
+    (*env)->DeleteLocalRef(env, result);
+    long width = values[0];
+    long height = values[1];
+    if (width <= 0 || height <= 0 ||
+        length != 2 + width * height * 4) {
+        free(values);
+        return questruby_nil_value;
+    }
+    questruby_value rows = rb_ary_new_capa(height);
+    for (long y = 0; y < height; y++) {
+        questruby_value row = rb_ary_new_capa(width);
+        for (long x = 0; x < width; x++) {
+            const jint *px = &values[2 + (y * width + x) * 4];
+            questruby_value pixel = rb_ary_new_capa(4);
+            rb_ary_push(pixel, rb_long2inum(px[0]));
+            rb_ary_push(pixel, rb_long2inum(px[1]));
+            rb_ary_push(pixel, rb_long2inum(px[2]));
+            rb_ary_push(pixel, rb_long2inum(px[3]));
+            rb_ary_push(row, pixel);
+        }
+        rb_ary_push(rows, row);
+    }
+    free(values);
+    questruby_value out = rb_ary_new_capa(3);
+    rb_ary_push(out, rb_long2inum(width));
+    rb_ary_push(out, rb_long2inum(height));
+    rb_ary_push(out, rows);
+    return out;
+}
+
+/* Looks up BitmapBridge and registers decode_bitmap_rgba. Failure
+ * leaves the bridge absent (shim raises unsupported-format), never
+ * blocks interpreter start. */
+static void questruby_install_bitmap_bridge(JNIEnv *env) {
+    int nil_state = 0;
+    questruby_nil_value = rb_eval_string_protect("nil", &nil_state);
+    jclass local = (*env)->FindClass(
+        env, "io/github/ruanhuang/questruby/BitmapBridge");
+    if (local == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_bitmap_bridge = (jclass) (*env)->NewGlobalRef(env, local);
+    (*env)->DeleteLocalRef(env, local);
+    if (questruby_bitmap_bridge == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_decode_method = (*env)->GetStaticMethodID(
+        env, questruby_bitmap_bridge, "decodeFileToRgba",
+        "(Ljava/lang/String;)[I");
+    if (questruby_decode_method == 0) {
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->ExceptionClear(env);
+        }
+        return;
+    }
+    questruby_value module = rb_define_module("QuestRuby");
+    rb_define_singleton_method(
+        module, "decode_bitmap_rgba",
+        (questruby_value (*)()) questruby_decode_bitmap_rgba, 1);
+}
 
 static int questruby_ruby_started = 0;
 /* Last start/eval failure, for NativeSmoke.lastError() diagnostics.
@@ -68,7 +200,8 @@ static char questruby_runtime_root[1024];
  * the interpreter is pinned to the starting thread; evalLong from
  * any other thread fails instead of corrupting GC stack scans.
  * A dedicated Ruby thread is the likely final design. */
-static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
+static int questruby_start_ruby(JNIEnv *env,
+                                volatile questruby_value *stack_anchor) {
     if (questruby_ruby_started) {
         if (pthread_equal(pthread_self(), questruby_ruby_thread)) {
             return 0;
@@ -129,6 +262,7 @@ static int questruby_start_ruby(volatile questruby_value *stack_anchor) {
         questruby_record_error("compat_shim", shim_state);
         return -1;
     }
+    questruby_install_bitmap_bridge(env);
     questruby_ruby_thread = pthread_self();
     questruby_ruby_started = 1;
     return 0;
@@ -143,7 +277,8 @@ Java_io_github_ruanhuang_questruby_NativeSmoke_evalLong(
         JNIEnv *env, jclass clazz, jstring expression) {
     (void) clazz;
     volatile questruby_value stack_anchor = 0;
-    if (expression == 0 || questruby_start_ruby(&stack_anchor) != 0) {
+    questruby_env = env;
+    if (expression == 0 || questruby_start_ruby(env, &stack_anchor) != 0) {
         return (jlong) INT64_MIN;
     }
     const char *utf = (*env)->GetStringUTFChars(env, expression, 0);
