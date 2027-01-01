@@ -591,6 +591,22 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Whether anything below [directory] ends in one of
+     * [extensions], for callers deciding whether a subtree holds
+     * any file of one kind before walking it. Null for an unsafe
+     * directory query, false when nothing matches.
+     */
+    fun hasUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Boolean? {
+        val count = countUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return count > 0
+    }
+
+    /**
      * Largest single content size among the entries
      * [entriesUnderWithExtensions] would return for [directory]
      * and [extensions], for buffer sizing over a bulk load of one

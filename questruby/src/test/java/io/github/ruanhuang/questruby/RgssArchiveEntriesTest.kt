@@ -821,4 +821,33 @@ class RgssArchiveEntriesTest {
             false, RgssArchiveEntries.hasUnder(index, "Missing"))
         assertNull(RgssArchiveEntries.hasUnder(index, "../Data"))
     }
+
+    @Test
+    fun hasUnderWithExtensionsReportsNestedMatches() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/extra.RXDATA", 0, 23),
+                entry("Data/notes.txt", 23, 7),
+                entry("readme.txt", 30, 5),
+            ))!!
+        assertEquals(
+            true,
+            RgssArchiveEntries.hasUnderWithExtensions(
+                index, "", listOf("rxdata")))
+        assertEquals(
+            true,
+            RgssArchiveEntries.hasUnderWithExtensions(
+                index, "DATA", listOf(".RXDATA")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasUnderWithExtensions(
+                index, "Data/Sub", listOf("txt")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasUnderWithExtensions(
+                index, "Missing", listOf("txt")))
+        assertNull(
+            RgssArchiveEntries.hasUnderWithExtensions(
+                index, "../Data", listOf("txt")))
+    }
 }
