@@ -179,3 +179,19 @@ rows are wall-top (floor-type, 47 variants) versus wall
 (16) and the wall quarter source layout in the 2x3 block
 are still unverified for VX/VX Ace, so A3/A4 composition
 still skips those ids rather than guessing.
+
+Evidence conflict noted 2027-01-01: the official RPG Maker
+blog autotile tutorial (rpgmakerweb.com/blog/
+classic-tutorial-making-an-autotile) describes a 6-section
+block where the editor tile's border corners are copied
+into "inside corner sections in the lower 4 sections" and
+the outside corners are assembled into the "upper right
+section" - the opposite assignment from the gridwright
+A2 description above (top-right inner corners, island
+outer corners). The tutorial's tile size/version is not
+stated in text (48px sections, images at 2x), so it may
+describe a different RPG Maker generation. Until a
+black-box check against a real game or a version-pinned
+source resolves which assignment VX/VX Ace A2 uses, the
+A2 quarter picks above stay provisional and XP autotiles
+stay unimplemented.

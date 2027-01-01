@@ -1430,6 +1430,35 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; Viewport.clear_reg" +
+                    "istry; Graphics.resize_screen(4, 2); Graphics.brightness = 255; \$pub = []; \$had_hps = QuestRuby.respond_to?(" +
+                    ":host_publish_scene); class << QuestRuby; alias_method :orig_hps, :host_publish_scene if QuestRuby.respond_to?" +
+                    "(:host_publish_scene); end; def QuestRuby.host_publish_scene(payload); \$pub << payload; nil; end; s = Sprite." +
+                    "new; s.bitmap = Bitmap.new(4, 2); s.bitmap.fill_rect(0, 0, 4, 2, Color.new(255, 0, 0, 255)); Graphics.freeze; " +
+                    "s.dispose; Sprite.clear_registry; mask = Bitmap.new(4, 2); mask.fill_rect(2, 0, 2, 2, Color.new(255, 255, 255," +
+                    " 255)); QuestRuby.transition_scene(2, mask, 0) {}; row = \$pub[0].split(',').map(&:to_i); px = QuestRuby.bitma" +
+                    "p_rows(row[13])[2]; ok = !QuestRuby.frozen? && \$pub.size == 2 && row.size == 31 && row[0] == 20000000 && row[" +
+                    "16] == 4 && row[17] == 2 && px[3] == 0 && px[8] == 255 && px[11] == 255 && \$pub[1] == ''; s2 = Sprite.new; s2" +
+                    ".bitmap = Bitmap.new(4, 2); s2.bitmap.fill_rect(0, 0, 4, 2, Color.new(255, 0, 0, 255)); Graphics.freeze; s2.di" +
+                    "spose; Sprite.clear_registry; \$pub.clear; QuestRuby.transition_scene(4, mask, 255) {}; row = \$pub[2].split('" +
+                    ",').map(&:to_i); px = QuestRuby.bitmap_rows(row[13])[2]; ok = ok && \$pub.size == 4 && px[3] == 0 && px[11] ==" +
+                    " 128; s3 = Sprite.new; s3.bitmap = Bitmap.new(2, 2); Graphics.freeze; \$pub.clear; Graphics.transition(2, 'no-" +
+                    "such-mask', 40); ok = ok && !QuestRuby.frozen? && \$pub.size == 2 && \$pub[0].split(',').size == 62 && \$pub[1" +
+                    "].split(',').size == 31; s3.dispose; Sprite.clear_registry; Graphics.resize_screen(640, 480); class << QuestRu" +
+                    "by; if \$had_hps; alias_method :host_publish_scene, :orig_hps; remove_method :orig_hps; else; remove_method :h" +
+                    "ost_publish_scene; end; end; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry; Viewport.clear_reg" +
+                    "istry; w = Window.new(0, 0, 64, 64); w.windowskin = Bitmap.new(128, 128); w.contents = Bitmap.new(10, 10); w.t" +
+                    "one = Tone.new(10, 20, 30, 40); rows = QuestRuby.scene_snapshot; ok = rows.size == 2 && rows[0][20, 4] == [10," +
+                    " 20, 30, 40] && rows[1][20, 4] == [0, 0, 0, 0]; w.dispose; Window.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                     "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
                     "; Graphics.resize_screen(64, 48); ok = QuestRuby.scene_snapshot.empty?; Graphics.bright" +
                     "ness = 128; rows = QuestRuby.scene_snapshot; r = rows[0]; fetched = QuestRuby.bitmap_rows" +

@@ -45,8 +45,9 @@ opens a window would show the map with no UI over it.
    text/menus drawn into contents.
 4. Frame second (implemented locally 2027-01-01): composed in
    Ruby into a cached Bitmap (rebuilt on resize/skin version/
-   back_opacity/padding/ox/oy/active/cursor change; tone not yet
-   applied), reusing the bitmap-version fetch path.
+   back_opacity/padding/ox/oy/active/cursor change; window
+   tone rides the frame row's tone fields, contents row
+   excludes it, viewport tone still merges into both), reusing the bitmap-version fetch path.
 
 ## Windowskin layout evidence (VX/VX Ace, 128x128)
 

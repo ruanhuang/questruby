@@ -130,8 +130,15 @@ scene with the frozen rows on top (z + 20000000) at
 opacity scaled by the remaining fraction, increments
 frame_count and paces like Graphics.update; the final
 step publishes the current scene alone and clears the
-frozen payload. Filename/vague (graphic transition) are
-ignored, provisional.
+frozen payload. With a filename that loads as a Bitmap
+(`Bitmap#loaded?`), the transition is masked instead: freeze
+also captures the composed scene bitmap, and each step
+publishes one full-screen overlay row whose per-pixel alpha
+is the frozen alpha scaled by the mask luminance (dark mask
+areas clear first; vague is the luminance width of the
+soft boundary, 0 = hard edge; mask stretched to the screen,
+provisional). A missing/unloadable filename falls back to
+the crossfade.
 
 Row z for objects inside a viewport encodes the viewport
 group first: row_z = clamp(vp.z, -900, 900) * 10000 +
