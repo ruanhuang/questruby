@@ -70,6 +70,20 @@ class RgssArchivePathTest {
     }
 
     @Test
+    fun rejectsTrailingDotOrSpaceSegments() {
+        // Windows strips trailing dots/spaces, so these would alias
+        // the plain name there but not on Android.
+        assertNull(RgssArchivePath.sanitize("Data./a.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data /a.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a.rxdata."))
+        assertNull(RgssArchivePath.sanitize("Data/a.rxdata "))
+        assertEquals(
+            "Data/a.b.rxdata",
+            RgssArchivePath.sanitize("Data\\a.b.rxdata"),
+        )
+    }
+
+    @Test
     fun decodesShiftJisBeforeSplitting() {
         // U+8868 encodes in Shift-JIS as 0x95 0x5C: the trail byte is
         // the backslash byte and must not become a path separator.

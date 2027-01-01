@@ -18,7 +18,10 @@ import java.nio.charset.Charset
  * than the filesystem can hold (a segment over 255 UTF-8 bytes, the
  * ext4/f2fs NAME_MAX, or a normalized path over 4096 characters,
  * PATH_MAX; such an entry could never be extracted or looked up on
- * Android, so it marks a corrupt or hostile table).
+ * Android, so it marks a corrupt or hostile table), or with a
+ * segment ending in a dot or space (Windows strips those when a
+ * game is authored, so "Data." and "Data" would be the same folder
+ * there but different paths here: ambiguous, hence rejected).
  * `.` segments and duplicate separators are collapsed. Table parsing
  * and decryption are not implemented yet; this is the path-safety
  * half of archive support, usable on its own.
@@ -49,6 +52,9 @@ object RgssArchivePath {
                 "", "." -> Unit // collapse duplicate separators and "."
                 ".." -> return null
                 else -> {
+                    if (segment.endsWith('.') || segment.endsWith(' ')) {
+                        return null
+                    }
                     if (segment.toByteArray(Charsets.UTF_8).size > 255) {
                         return null
                     }
