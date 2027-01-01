@@ -83,11 +83,18 @@ clip x/y/w/h, bitmap id/version/width, dest w/h (zoom), mirror,
 blend_type (0 normal, 1 addition, 2 subtraction), tone
 r/g/b/gray, colour r/g/b/a, angle (milli-degrees), pivot x/y.
 Sprite and Plane rows carry their real blend/tone/colour;
-Window and Tilemap rows are neutral. Plane tiling honours
+Window rows carry window tone, Tilemap rows are neutral
+apart from viewport effects (below). Plane tiling honours
 zoom_x/zoom_y (dest size and tile step scale, scroll offset
 scales with zoom). Renderer tone/colour formulas are
 provisional: grey mixes toward luminance, tone channels add,
 colour mixes by its alpha. Sprite angle rotates
 counter-clockwise (RGSS manual: up to 360 degrees CCW) about
 the sprite origin (x, y) with nearest-neighbour inverse
-sampling. Flash and Viewport overlays are not yet in the row.
+sampling. Flash (Sprite/Viewport/Plane: colour alpha fades linearly
+over `duration` update calls, `flash(nil, d)` cancels)
+and Viewport tone/colour merge into contained rows'
+tone/colour fields (tones add clamped; colours
+alpha-composite object, object flash, viewport,
+viewport flash). Provisional: viewport effects do not
+cover empty viewport background.

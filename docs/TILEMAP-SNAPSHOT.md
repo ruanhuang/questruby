@@ -163,3 +163,19 @@ descriptions, not copied from any implementation. Implemented
 for A2 only (bitmaps[1]); A1 animated/waterfall, A3/A4 wall
 types and XP 3x4 blocks remain unimplemented. VX pattern-layer
 semantics and real-game rendering are not yet verified.
+
+## A3/A4 wall autotile evidence (recorded 2027-01-01)
+
+forums.rpgmakerweb.com thread 2829 (same source as the A2
+variant list) gives A3 roofs/walls and A4 walls only 16
+shape variants (ids 16-47 repeat): 0 centre, 1 left edge,
+2 up, 3 left+up, 4 right, 5 left+right, 6 up+right,
+7 up+left+right, 8 down, 9 left+down, 10 up+down,
+11 left+up+down, 12 right+down, 13 left+right+down,
+14 right+up+down, 15 all edges - i.e. edge bits
+left=1, up=2, right=4, down=8, diagonals ignored.
+A1 waterfall blocks likewise use 4 variants. Which A4
+rows are wall-top (floor-type, 47 variants) versus wall
+(16) and the wall quarter source layout in the 2x3 block
+are still unverified for VX/VX Ace, so A3/A4 composition
+still skips those ids rather than guessing.
