@@ -65,5 +65,9 @@ content bytes below a directory for extraction estimates, and
 for buffer sizing, and `largestEntryUnder` names that entry itself, and
 `entriesUnderWithExtensions` filters a folder tree by file extension
 (case-insensitive, malformed extensions skipped) for bulk data/graphic
-scans.
+scans, and `totalSizeUnderWithExtensions` sums the content bytes of
+that filtered set for bulk-load sizing, and
+`countUnderWithExtensions` counts that filtered set for progress
+totals, and `maxContentSizeUnderWithExtensions` reports its
+largest single entry for buffer sizing.
 Table parsing and decryption are pending.

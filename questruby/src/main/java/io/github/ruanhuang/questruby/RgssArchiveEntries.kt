@@ -333,4 +333,53 @@ object RgssArchiveEntries {
             dot > 0 && name.substring(dot + 1).lowercase() in wanted
         }
     }
+
+    /**
+     * Total content bytes of the entries [entriesUnderWithExtensions]
+     * would return for [directory] and [extensions], for sizing a
+     * bulk load of one file kind from a folder tree. Null for an
+     * unsafe directory query, zero when nothing matches.
+     */
+    fun totalSizeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.sumOf { it.contentSize }
+    }
+
+    /**
+     * How many entries [entriesUnderWithExtensions] would return
+     * for [directory] and [extensions], for progress totals over a
+     * bulk load of one file kind. Null for an unsafe directory
+     * query, zero when nothing matches.
+     */
+    fun countUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Int? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.size
+    }
+
+    /**
+     * Largest single content size among the entries
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions], for buffer sizing over a bulk load of one
+     * file kind. Null for an unsafe directory query, zero when
+     * nothing matches.
+     */
+    fun maxContentSizeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return entries.maxOfOrNull { it.contentSize } ?: 0L
+    }
 }

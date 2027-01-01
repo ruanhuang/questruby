@@ -419,4 +419,80 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.entriesUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun totalSizeUnderWithExtensionsSumsFilteredEntries() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            123L,
+            RgssArchiveEntries.totalSizeUnderWithExtensions(
+                index, "DATA", listOf("rxdata")))
+        assertEquals(
+            57L,
+            RgssArchiveEntries.totalSizeUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", "")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.totalSizeUnderWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.totalSizeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+    @Test
+    fun countUnderWithExtensionsCountsFilteredEntries() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            2,
+            RgssArchiveEntries.countUnderWithExtensions(
+                index, "DATA", listOf("rxdata")))
+        assertEquals(
+            2,
+            RgssArchiveEntries.countUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", "")))
+        assertEquals(
+            0,
+            RgssArchiveEntries.countUnderWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.countUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+    @Test
+    fun maxContentSizeUnderWithExtensionsReportsLargestFiltered() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.RXDATA", 100, 23),
+                entry("Data/notes.txt", 123, 7),
+                entry("Graphics/hero.png", 130, 50),
+            ))!!
+        assertEquals(
+            100L,
+            RgssArchiveEntries.maxContentSizeUnderWithExtensions(
+                index, "DATA", listOf("rxdata")))
+        assertEquals(
+            50L,
+            RgssArchiveEntries.maxContentSizeUnderWithExtensions(
+                index, "", listOf(".txt", "png", "bad/ext", "")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.maxContentSizeUnderWithExtensions(
+                index, "Data", emptyList()))
+        assertNull(
+            RgssArchiveEntries.maxContentSizeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }
