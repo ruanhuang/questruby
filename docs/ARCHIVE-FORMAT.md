@@ -40,6 +40,8 @@ entries, the documented format limit; non-empty content ranges must
 not overlap, content must start past the entry table, and no entry
 path may be a directory prefix of another). Entry paths are also
 capped at filesystem limits (255 UTF-8 bytes per segment, 4096
-characters normalized) and segments ending in a dot or space
-(Windows-stripped, hence ambiguous) are rejected in `RgssArchivePath`.
+characters normalized), segments ending in a dot or space
+(Windows-stripped, hence ambiguous), and Windows reserved device
+names (CON/PRN/AUX/NUL/COM1-9/LPT1-9, with or without an extension)
+are rejected in `RgssArchivePath`.
 Table parsing and decryption are pending.

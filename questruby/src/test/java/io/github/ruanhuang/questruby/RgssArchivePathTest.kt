@@ -84,6 +84,27 @@ class RgssArchivePathTest {
     }
 
     @Test
+    fun rejectsWindowsReservedDeviceNames() {
+        // Reserved device names, with or without an extension and in
+        // any letter case, can never be real files in a
+        // Windows-authored game.
+        assertNull(RgssArchivePath.sanitize("Data/CON.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/nul"))
+        assertNull(RgssArchivePath.sanitize("AUX/a.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/com1.png"))
+        assertNull(RgssArchivePath.sanitize("Data/LPT9.txt"))
+        // Lookalikes that are ordinary names stay accepted.
+        assertEquals(
+            "Data/CONSOLE.rxdata",
+            RgssArchivePath.sanitize("Data\\CONSOLE.rxdata"),
+        )
+        assertEquals(
+            "Data/com10.png",
+            RgssArchivePath.sanitize("Data\\com10.png"),
+        )
+    }
+
+    @Test
     fun decodesShiftJisBeforeSplitting() {
         // U+8868 encodes in Shift-JIS as 0x95 0x5C: the trail byte is
         // the backslash byte and must not become a path separator.

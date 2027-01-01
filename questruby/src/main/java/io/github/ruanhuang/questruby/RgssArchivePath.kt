@@ -21,7 +21,11 @@ import java.nio.charset.Charset
  * Android, so it marks a corrupt or hostile table), or with a
  * segment ending in a dot or space (Windows strips those when a
  * game is authored, so "Data." and "Data" would be the same folder
- * there but different paths here: ambiguous, hence rejected).
+ * there but different paths here: ambiguous, hence rejected), or a
+ * segment whose base name is a Windows reserved device name (CON,
+ * PRN, AUX, NUL, COM1-9, LPT1-9, with or without an extension: such
+ * a name can never be a real file in a Windows-authored game, so it
+ * marks a corrupt or hostile table).
  * `.` segments and duplicate separators are collapsed. Table parsing
  * and decryption are not implemented yet; this is the path-safety
  * half of archive support, usable on its own.
@@ -29,6 +33,14 @@ import java.nio.charset.Charset
 object RgssArchivePath {
 
     private val SHIFT_JIS: Charset = Charset.forName("Shift_JIS")
+
+    private val RESERVED_DEVICE_NAMES: Set<String> = buildSet {
+        addAll(listOf("CON", "PRN", "AUX", "NUL"))
+        for (i in 1..9) {
+            add("COM$i")
+            add("LPT$i")
+        }
+    }
 
     /** Sanitizes raw entry-path [bytes] decoded as Shift-JIS. */
     fun sanitize(bytes: ByteArray): String? =
@@ -53,6 +65,10 @@ object RgssArchivePath {
                 ".." -> return null
                 else -> {
                     if (segment.endsWith('.') || segment.endsWith(' ')) {
+                        return null
+                    }
+                    val baseName = segment.substringBefore('.')
+                    if (baseName.uppercase() in RESERVED_DEVICE_NAMES) {
                         return null
                     }
                     if (segment.toByteArray(Charsets.UTF_8).size > 255) {
