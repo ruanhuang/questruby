@@ -422,6 +422,25 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Whether [query] names a file entry in the archive once the
+     * caller's [extensions] are tried, the existence-probe twin of
+     * [lookupWithExtensions] for scripts checking an optional
+     * graphic or sound by its extensionless name. An exact match
+     * counts, malformed extensions are skipped, and a folder that
+     * merely contains entries is not a file. Returns null for an
+     * unsafe query so callers can tell "malformed" from "absent".
+     */
+    fun existsWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        query: String,
+        extensions: List<String>,
+    ): Boolean? {
+        if (query.isEmpty() || query == ".") return false
+        RgssArchivePath.sanitize(query) ?: return null
+        return lookupWithExtensions(index, query, extensions) != null
+    }
+
+    /**
      * Total content bytes of every entry at or below [directory]
      * (root "" or "." means the whole archive), for extraction
      * size estimates and progress totals without materializing

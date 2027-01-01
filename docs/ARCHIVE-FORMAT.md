@@ -88,5 +88,7 @@ level holds any subdirectory or direct file at all, and
 `hasChildFilesWithExtensions` answers the same for one file kind
 on one level, and `hasUnder` answers whether anything lives below
 a directory at all, and `hasUnderWithExtensions` answers the
-same for one file kind below a directory.
+same for one file kind below a directory, and
+`existsWithExtensions` probes an optional file by its
+extensionless name with the caller's extension list.
 Table parsing and decryption are pending.

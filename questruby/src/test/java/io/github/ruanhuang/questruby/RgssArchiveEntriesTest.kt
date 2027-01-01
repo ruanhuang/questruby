@@ -850,4 +850,32 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.hasUnderWithExtensions(
                 index, "../Data", listOf("txt")))
     }
+    @Test
+    fun existsWithExtensionsProbesExtensionlessNames() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Graphics/hero.PNG", 0, 23),
+                entry("Data/notes.txt", 23, 7),
+            ))!!
+        assertEquals(
+            true,
+            RgssArchiveEntries.existsWithExtensions(
+                index, "graphics/hero", listOf("jpg", ".png")))
+        assertEquals(
+            true,
+            RgssArchiveEntries.existsWithExtensions(
+                index, "Data/notes.txt", listOf("png")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.existsWithExtensions(
+                index, "Graphics/villain", listOf("png", "../txt")))
+        assertEquals(
+            false,
+            RgssArchiveEntries.existsWithExtensions(
+                index, "Graphics", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.existsWithExtensions(
+                index, "../Graphics/hero", listOf("png")))
+    }
+
 }
