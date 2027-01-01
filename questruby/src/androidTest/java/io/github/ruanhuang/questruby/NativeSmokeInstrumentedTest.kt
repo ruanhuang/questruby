@@ -692,6 +692,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "Sprite.clear_registry; b = Bitmap.new(2, 1); b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); v0 = b.version; s1 = Sprite.new; s1.bitmap = b; s1.x = 10; s1.y = 20; s1.z = 5; s1.ox = 1; s2 = Sprite.new; s2.bitmap = b; s2.visible = false; s3 = Sprite.new; s3.bitmap = b; s3.dispose; rows = QuestRuby.scene_snapshot; r = rows[0]; ok0 = rows.size == 1 && r[0] == 5 && r[2] == 9 && r[3] == 20 && r[6] == 2 && r[7] == 1 && r[8] == 255 && r[13] == b.object_id && r[14] == v0 && r[15] == 2; b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); ok1 = QuestRuby.scene_snapshot[0][14] == v0 + 1; fetched = QuestRuby.bitmap_rows(b.object_id); ok2 = fetched[0] == 2 && fetched[1] == 1 && fetched[2] == [255, 0, 0, 255, 0, 255, 0, 255] && QuestRuby.bitmap_rows(-1).nil?; s1.dispose; s2.dispose; Sprite.clear_registry; ok0 && ok1 && ok2 && QuestRuby.scene_snapshot.empty? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "w = Win32API.new('synthetic', 'Func', 'i', 'i'); w.dll_name == 'synthetic' && w.function_name == 'Func' && w.import_types == 'i' && w.export_type == 'i' && w.call(1) == 0 && w.call == 0 ? 1 : 0",
                 1L,
             )

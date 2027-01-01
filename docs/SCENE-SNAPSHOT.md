@@ -1,6 +1,7 @@
 # Scene snapshot: design
 
-Status: design only, written 2027-01-01. SoftwareRenderer +
+Status: slice A (shim registry + snapshot rows + bitmap version)
+written locally 2027-01-01, CI proof pending; design below. SoftwareRenderer +
 CanvasPresenter exist host/emulator-side; nothing yet carries the
 Ruby-side Sprite/Viewport state across to them.
 
@@ -17,8 +18,10 @@ would run at frame rate over a blank surface.
   references, pruned on dispose) in creation order. On
   `Graphics.update`, after pacing, it builds a flat snapshot array:
   per visible sprite with a bitmap, one row of
-  `[z, order, x, y, src_x, src_y, src_w, src_h, opacity, visible,
-  clip_x, clip_y, clip_w, clip_h, bitmap_id]`, where `bitmap_id`
+  `[z, order, x, y, src_x, src_y, src_w, src_h, opacity,
+  clip_x, clip_y, clip_w, clip_h, bitmap_id, bitmap_version,
+  bitmap_width]` (visible/disposed sprites are filtered out), where
+  `bitmap_id`
   identifies the Bitmap object and clip comes from its viewport
   (full frame when none). Window/Plane/Tilemap join later slices;
   they are not claimed here.
