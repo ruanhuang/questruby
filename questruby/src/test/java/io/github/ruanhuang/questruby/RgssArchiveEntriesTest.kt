@@ -208,4 +208,36 @@ class RgssArchiveEntriesTest {
                 index, "../Graphics/hero", exts),
         )
     }
+
+    @Test
+    fun childNamesListsFilesAndSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata"),
+                entry("Data/Map002.rxdata"),
+                entry("data/Sub/extra.rxdata"),
+                entry("Graphics/hero.png"),
+                entry("Game.ini"),
+            ))!!
+        assertEquals(
+            listOf("Data", "Game.ini", "Graphics"),
+            RgssArchiveEntries.childNames(index, ""),
+        )
+        assertEquals(
+            listOf("Data", "Game.ini", "Graphics"),
+            RgssArchiveEntries.childNames(index, "."),
+        )
+        // Directory match ignores case and separator style; the
+        // "data" spelling in one entry does not split the folder.
+        assertEquals(
+            listOf("Map001.rxdata", "Map002.rxdata", "Sub"),
+            RgssArchiveEntries.childNames(index, "DATA\\"),
+        )
+        assertEquals(
+            emptyList<String>(),
+            RgssArchiveEntries.childNames(index, "Audio"),
+        )
+        assertNull(RgssArchiveEntries.childNames(index, "../Data"))
+        assertNull(RgssArchiveEntries.childNames(index, "/Data"))
+    }
 }

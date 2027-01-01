@@ -134,4 +134,40 @@ object RgssArchiveEntries {
         }
         return null
     }
+
+    /**
+     * Lists the names directly inside [directory] in an [index]
+     * built by [index]: file names plus immediate subdirectory
+     * names, the way a directory listing of loose game files would
+     * read. The directory query is sanitized and matched ignoring
+     * case like [lookup]; "" and "." mean the archive root. Names
+     * keep their stored case, duplicates differing only by case
+     * (possible for subdirectory names across entries) collapse to
+     * one, and the result is sorted ignoring case. Returns null
+     * for an unsafe directory query, an empty list when nothing
+     * lives there.
+     */
+    fun childNames(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): List<String>? {
+        val dirSegments = if (directory.isEmpty() || directory == ".") {
+            emptyList()
+        } else {
+            val normalized = RgssArchivePath.sanitize(directory)
+                ?: return null
+            normalized.split('/').map { it.lowercase() }
+        }
+        val names = LinkedHashMap<String, String>()
+        for (entry in index.values) {
+            val segments = entry.path.split('/')
+            if (segments.size <= dirSegments.size) continue
+            val parent = segments.subList(0, dirSegments.size)
+                .map { it.lowercase() }
+            if (parent != dirSegments) continue
+            val name = segments[dirSegments.size]
+            names.putIfAbsent(name.lowercase(), name)
+        }
+        return names.values.sortedBy { it.lowercase() }
+    }
 }
