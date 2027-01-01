@@ -108,5 +108,10 @@ direct-file size of one level, overall or for one file kind, and
 give the mean direct-file size of one level, overall or for one
 file kind, and `averageContentSizeUnder` /
 `averageContentSizeUnderWithExtensions` give the mean entry size
+of a whole folder tree, overall or for one file kind, and
+`medianChildFileSize` / `medianChildFileSizeWithExtensions` give
+the median direct-file size of one level, overall or for one file
+kind, and `medianContentSizeUnder` /
+`medianContentSizeUnderWithExtensions` give the median entry size
 of a whole folder tree, overall or for one file kind. Table parsing
 and decryption are pending.

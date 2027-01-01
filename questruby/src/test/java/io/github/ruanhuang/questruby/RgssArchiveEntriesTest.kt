@@ -1118,4 +1118,74 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.averageContentSizeUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun medianChildFileSizeUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            7.0,
+            RgssArchiveEntries.medianChildFileSize(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.medianChildFileSize(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.medianChildFileSize(index, "../Data"))
+        assertEquals(
+            13.0,
+            RgssArchiveEntries.medianChildFileSizeWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.medianChildFileSizeWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.medianChildFileSizeWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun medianContentSizeUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            15.0,
+            RgssArchiveEntries.medianContentSizeUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.medianContentSizeUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.medianContentSizeUnder(index, "../Data"))
+        assertEquals(
+            23.0,
+            RgssArchiveEntries.medianContentSizeUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.medianContentSizeUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.medianContentSizeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

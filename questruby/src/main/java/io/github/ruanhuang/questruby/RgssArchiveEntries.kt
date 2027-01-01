@@ -935,4 +935,74 @@ object RgssArchiveEntries {
         if (entries.isEmpty()) return 0.0
         return entries.sumOf { it.contentSize }.toDouble() / entries.size
     }
+
+    /**
+     * Median content size of the direct file entries inside
+     * [directory] (subdirectory contents excluded), resistant to
+     * one huge file skewing a typical-size estimate. Zero when no
+     * file lives there; null for an unsafe directory query.
+     */
+    fun medianChildFileSize(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return medianSize(files)
+    }
+
+    /**
+     * Median content size of the direct file entries inside
+     * [directory] whose name ends in one of [extensions]. Zero
+     * when nothing matches; null for an unsafe directory query.
+     */
+    fun medianChildFileSizeWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return medianSize(files)
+    }
+
+    /**
+     * Median content size of every entry below [directory] (root ""
+     * or "." means the whole archive), resistant to one huge file
+     * skewing a typical-size estimate for a folder tree. Zero when
+     * nothing lives there; null for an unsafe directory query.
+     */
+    fun medianContentSizeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return medianSize(entries)
+    }
+
+    /**
+     * Median content size of the entries
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions]. Zero when nothing matches; null for an
+     * unsafe directory query.
+     */
+    fun medianContentSizeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return medianSize(entries)
+    }
+
+    private fun medianSize(entries: List<RgssArchiveEntry>): Double {
+        if (entries.isEmpty()) return 0.0
+        val sizes = entries.map { it.contentSize }.sorted()
+        val middle = sizes.size / 2
+        return if (sizes.size % 2 == 1) {
+            sizes[middle].toDouble()
+        } else {
+            (sizes[middle - 1].toDouble() + sizes[middle].toDouble()) / 2.0
+        }
+    }
 }
