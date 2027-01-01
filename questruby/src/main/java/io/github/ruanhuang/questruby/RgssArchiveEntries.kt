@@ -269,4 +269,18 @@ object RgssArchiveEntries {
         val entries = entriesUnder(index, directory) ?: return null
         return entries.size
     }
+
+    /**
+     * Largest single content size below [directory] (root "" or "."
+     * means the whole archive), for sizing a read buffer before
+     * extracting a tree. Zero when nothing lives there; null for an
+     * unsafe directory query.
+     */
+    fun maxContentSizeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.maxOfOrNull { it.contentSize } ?: 0L
+    }
 }

@@ -60,5 +60,7 @@ answers folder-existence probes (root always exists, a file path
 is not a directory, unsafe queries return null), and `exists` answers file-existence
 probes (exact entry path only; folders and root are not files), and `totalSizeUnder` sums
 content bytes below a directory for extraction estimates, and
-`countUnder` counts entries below a directory for progress totals.
+`countUnder` counts entries below a directory for progress totals, and
+`maxContentSizeUnder` reports the largest single entry below a directory
+for buffer sizing.
 Table parsing and decryption are pending.
