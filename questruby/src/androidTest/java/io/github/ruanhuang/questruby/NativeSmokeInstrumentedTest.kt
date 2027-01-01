@@ -924,6 +924,34 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'fileutils'; root = '${runtimeRoot.absolutePath}/questruby_gamefiles_synthetic'; " +
+                    "FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/Data'); " +
+                    "File.write(root + '/Data/Scripts.rxdata', 'x'); " +
+                    "a = QuestRuby::GameFiles.resolve(root, 'data/scripts.rxdata'); " +
+                    "b = QuestRuby::GameFiles.resolve(root, 'DATA\\\\SCRIPTS.RXDATA'); " +
+                    "c = QuestRuby::GameFiles.resolve(root, 'Data/Missing.rxdata'); " +
+                    "d = QuestRuby::GameFiles.resolve(root, '../outside'); " +
+                    "e = QuestRuby::GameFiles.resolve(root, ''); " +
+                    "f = QuestRuby::GameFiles.resolve(root, 'Data/'); " +
+                    "g = QuestRuby::GameFiles.resolve(root + '/nope', 'Data'); FileUtils.rm_rf(root); " +
+                    "a == root + '/Data/Scripts.rxdata' && b == a && c.nil? && d.nil? && e.nil? && f == root + '/Data' && g.nil? ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "require 'zlib'; " +
+                    "u = \"\$qr_utf8 = '\\xc3\\xa9'; \$qr_utf8_enc = \$qr_utf8.encoding.name\"; " +
+                    "j = \"\$qr_sjis = '\\x82\\xa0'; \$qr_sjis_enc = \$qr_sjis.encoding.name\"; " +
+                    "m = \"# encoding: ascii-8bit\\n\$qr_magic = '\\xc3\\xa9'; \$qr_magic_enc = \$qr_magic.encoding.name\"; " +
+                    "entries = [[6, 'Utf8', Zlib::Deflate.deflate(u)], [7, 'Sjis', Zlib::Deflate.deflate(j)], [8, 'Magic', Zlib::Deflate.deflate(m)]]; " +
+                    "n = QuestRuby::ScriptBundle.load_entries(entries); " +
+                    "n == 3 && \$qr_utf8.bytes == [0xC3, 0xA9] && \$qr_utf8.length == 1 && \$qr_utf8_enc == 'UTF-8' && " +
+                    "\$qr_sjis.bytes == [0x82, 0xA0] && \$qr_sjis_enc == 'Shift_JIS' && " +
+                    "\$qr_magic.bytes == [0xC3, 0xA9] && \$qr_magic_enc == 'ASCII-8BIT' ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )

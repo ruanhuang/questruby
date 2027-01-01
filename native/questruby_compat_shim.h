@@ -48,8 +48,14 @@
  * [id, name, zlib-compressed source] entries inflated and
  * evaluated in order at TOPLEVEL_BINDING under the script name;
  * failures wrap in RGSSError naming the script, cause preserved
- * (RGSSReset/SystemExit re-raised). Source-encoding policy for
- * untagged RGSS1/2 scripts is a later slice.
+ * (RGSSReset/SystemExit re-raised). Source encoding: an encoding
+ * magic comment in the first two lines wins; otherwise bytes
+ * valid as UTF-8 are tagged UTF-8 and the rest Shift_JIS (tag
+ * only, bytes preserved, no transcoding).
+ * QuestRuby::GameFiles.resolve(root, relative) walks a game
+ * directory case-insensitively (exact match preferred, both
+ * slash kinds accepted, '..' rejected, nil when missing) for
+ * Windows-authored game paths on Android's case-sensitive fs.
  * Marshal
  * _dump/_load format is NOT claimed yet: verify the documented
  * format before adding it; default object Marshal only round-trips
@@ -1488,13 +1494,28 @@ static const char questruby_compat_shim[] =
     "class RGSSReset < StandardError; end\n"
     "module QuestRuby\n"
     "  module ScriptBundle\n"
+    "    def self.normalize_source(source)\n"
+    "      src = source.to_s.dup\n"
+    "      head = src.byteslice(0, 256).to_s\n"
+    "      magic = head[/\\A[^\\n]*\\n?#[^\\n]*?(?:encoding|coding)[:=]\\s*([-\\w]+)/i, 1]\n"
+    "      if magic\n"
+    "        begin\n"
+    "          return src.force_encoding(Encoding.find(magic))\n"
+    "        rescue ArgumentError\n"
+    "          nil\n"
+    "        end\n"
+    "      end\n"
+    "      utf8 = src.dup.force_encoding(Encoding::UTF_8)\n"
+    "      return utf8 if utf8.valid_encoding?\n"
+    "      src.force_encoding(Encoding::Shift_JIS)\n"
+    "    end\n"
     "    def self.load_entries(entries)\n"
     "      require 'zlib' unless defined?(Zlib::Inflate)\n"
     "      count = 0\n"
     "      entries.each do |entry|\n"
     "        _id, name, compressed = entry\n"
     "        begin\n"
-    "          source = Zlib::Inflate.inflate(compressed.to_s)\n"
+    "          source = normalize_source(Zlib::Inflate.inflate(compressed.to_s))\n"
     "          eval(source, TOPLEVEL_BINDING, name.to_s, 1)\n"
     "        rescue RGSSReset, SystemExit\n"
     "          raise\n"
@@ -1508,6 +1529,28 @@ static const char questruby_compat_shim[] =
     "    def self.load_file(path)\n"
     "      entries = File.open(path.to_s, 'rb') { |f| Marshal.load(f) }\n"
     "      load_entries(entries)\n"
+    "    end\n"
+    "  end\n"
+    "  module GameFiles\n"
+    "    def self.resolve(root, relative)\n"
+    "      parts = relative.to_s.split(/[\\\\\\/]/).reject do |p|\n"
+    "        p.empty? || p == '.'\n"
+    "      end\n"
+    "      return nil if parts.empty? || parts.any? { |p| p == '..' }\n"
+    "      current = root.to_s\n"
+    "      parts.each do |part|\n"
+    "        return nil unless File.directory?(current)\n"
+    "        begin\n"
+    "          entries = Dir.children(current)\n"
+    "        rescue SystemCallError\n"
+    "          return nil\n"
+    "        end\n"
+    "        match = entries.find { |e| e == part } ||\n"
+    "          entries.find { |e| e.downcase == part.downcase }\n"
+    "        return nil unless match\n"
+    "        current = File.join(current, match)\n"
+    "      end\n"
+    "      current\n"
     "    end\n"
     "  end\n"
     "end\n"
