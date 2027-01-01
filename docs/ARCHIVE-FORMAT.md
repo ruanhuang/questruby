@@ -42,6 +42,8 @@ path may be a directory prefix of another). Entry paths are also
 capped at filesystem limits (255 UTF-8 bytes per segment, 4096
 characters normalized), segments ending in a dot or space
 (Windows-stripped, hence ambiguous), and Windows reserved device
-names (CON/PRN/AUX/NUL/COM1-9/LPT1-9, with or without an extension)
-are rejected in `RgssArchivePath`.
+names (CON/PRN/AUX/NUL/COM1-9/LPT1-9, with or without an extension),
+and characters Windows forbids in file names (`<`, `>`, `"`, `|`,
+`?`, `*`, on top of `:` and control characters) are rejected in
+`RgssArchivePath`; fullwidth lookalikes stay accepted.
 Table parsing and decryption are pending.

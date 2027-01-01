@@ -25,7 +25,11 @@ import java.nio.charset.Charset
  * segment whose base name is a Windows reserved device name (CON,
  * PRN, AUX, NUL, COM1-9, LPT1-9, with or without an extension: such
  * a name can never be a real file in a Windows-authored game, so it
- * marks a corrupt or hostile table).
+ * marks a corrupt or hostile table), or containing a character
+ * Windows forbids in file names (`<`, `>`, `"`, `|`, `?`, `*`;
+ * `:` and control characters are rejected above, `/` and `\\` are
+ * separators here). Fullwidth lookalikes (e.g. U+FF1F) are ordinary
+ * characters and stay accepted.
  * `.` segments and duplicate separators are collapsed. Table parsing
  * and decryption are not implemented yet; this is the path-safety
  * half of archive support, usable on its own.
@@ -49,7 +53,14 @@ object RgssArchivePath {
     /** Sanitizes an already-decoded entry [path]. */
     fun sanitize(path: String): String? {
         if (path.isEmpty()) return null
-        if (path.any { it < ' ' || it == '\u007F' || it == ':' }) return null
+        if (path.any {
+                it < ' ' || it == '\u007F' || it == ':' ||
+                    it == '<' || it == '>' || it == '"' ||
+                    it == '|' || it == '?' || it == '*'
+            }
+        ) {
+            return null
+        }
         val unified = path.replace('\\', '/')
         if (unified.startsWith("/")) return null
         // Drive-qualified Windows path, e.g. "C:/..." or "C:...".

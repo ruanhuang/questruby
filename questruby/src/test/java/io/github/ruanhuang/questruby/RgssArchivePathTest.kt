@@ -105,6 +105,23 @@ class RgssArchivePathTest {
     }
 
     @Test
+    fun rejectsWindowsForbiddenCharacters() {
+        // Characters Windows forbids in file names can never appear
+        // in a Windows-authored game archive.
+        assertNull(RgssArchivePath.sanitize("Data/a<b.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a>b.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a\"b.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a|b.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a?b.rxdata"))
+        assertNull(RgssArchivePath.sanitize("Data/a*b.rxdata"))
+        // Fullwidth lookalikes are ordinary characters.
+        assertEquals(
+            "Data/\uFF1F.rxdata",
+            RgssArchivePath.sanitize("Data\\\uFF1F.rxdata"),
+        )
+    }
+
+    @Test
     fun decodesShiftJisBeforeSplitting() {
         // U+8868 encodes in Shift-JIS as 0x95 0x5C: the trail byte is
         // the backslash byte and must not become a path separator.
