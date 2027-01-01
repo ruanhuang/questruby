@@ -1188,4 +1188,65 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.medianContentSizeUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeRangeUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            20L,
+            RgssArchiveEntries.childFileSizeRange(index, "data"))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.childFileSizeRange(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.childFileSizeRange(index, "../Data"))
+        assertEquals(
+            20L,
+            RgssArchiveEntries.childFileSizeRangeWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.childFileSizeRangeWithExtensions(
+                index, "Data", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.childFileSizeRangeWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeRangeUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            97L,
+            RgssArchiveEntries.contentSizeRangeUnder(index, "data"))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.contentSizeRangeUnder(
+                index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.contentSizeRangeUnder(index, "../Data"))
+        assertEquals(
+            97L,
+            RgssArchiveEntries.contentSizeRangeUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.contentSizeRangeUnderWithExtensions(
+                index, "Data", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.contentSizeRangeUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

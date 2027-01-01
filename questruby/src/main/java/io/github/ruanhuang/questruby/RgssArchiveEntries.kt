@@ -995,6 +995,72 @@ object RgssArchiveEntries {
         return medianSize(entries)
     }
 
+    /**
+     * Spread (largest minus smallest) of the direct file sizes
+     * inside [directory] (subdirectory contents excluded), for
+     * judging how uniform one folder level is. Zero when fewer
+     * than two files live there; null for an unsafe directory
+     * query.
+     */
+    fun childFileSizeRange(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeRange(files)
+    }
+
+    /**
+     * Spread of the direct file sizes inside [directory] whose
+     * name ends in one of [extensions]. Zero when fewer than two
+     * files match; null for an unsafe directory query.
+     */
+    fun childFileSizeRangeWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeRange(files)
+    }
+
+    /**
+     * Spread (largest minus smallest) of every entry size below
+     * [directory] (root "" or "." means the whole archive), for
+     * judging how uniform a folder tree is. Zero when fewer than
+     * two entries live there; null for an unsafe directory query.
+     */
+    fun contentSizeRangeUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeRange(entries)
+    }
+
+    /**
+     * Spread of the entry sizes [entriesUnderWithExtensions]
+     * would return for [directory] and [extensions]. Zero when
+     * fewer than two entries match; null for an unsafe directory
+     * query.
+     */
+    fun contentSizeRangeUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeRange(entries)
+    }
+
+    private fun sizeRange(entries: List<RgssArchiveEntry>): Long {
+        if (entries.size < 2) return 0L
+        return entries.maxOf { it.contentSize } -
+            entries.minOf { it.contentSize }
+    }
+
     private fun medianSize(entries: List<RgssArchiveEntry>): Double {
         if (entries.isEmpty()) return 0.0
         val sizes = entries.map { it.contentSize }.sorted()
