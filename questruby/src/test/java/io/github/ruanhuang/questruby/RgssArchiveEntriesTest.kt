@@ -1049,4 +1049,38 @@ class RgssArchiveEntriesTest {
                 index, "../Data", listOf("rxdata")))
     }
 
+    @Test
+    fun averageChildFileSizeUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            11.0,
+            RgssArchiveEntries.averageChildFileSize(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.averageChildFileSize(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.averageChildFileSize(index, "../Data"))
+        assertEquals(
+            13.0,
+            RgssArchiveEntries.averageChildFileSizeWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.averageChildFileSizeWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.averageChildFileSizeWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

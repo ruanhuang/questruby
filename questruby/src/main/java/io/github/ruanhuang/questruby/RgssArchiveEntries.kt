@@ -355,6 +355,37 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Mean content size of the direct file entries inside
+     * [directory] (subdirectory contents excluded), for estimating
+     * a typical file on one folder level. Zero when no file lives
+     * there; null for an unsafe directory query.
+     */
+    fun averageChildFileSize(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        if (files.isEmpty()) return 0.0
+        return files.sumOf { it.contentSize }.toDouble() / files.size
+    }
+
+    /**
+     * Mean content size of the direct file entries inside
+     * [directory] whose name ends in one of [extensions]. Zero
+     * when nothing matches; null for an unsafe directory query.
+     */
+    fun averageChildFileSizeWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        if (files.isEmpty()) return 0.0
+        return files.sumOf { it.contentSize }.toDouble() / files.size
+    }
+
+    /**
      * Lists only the immediate subdirectory names inside
      * [directory] (not direct files), for callers walking the
      * archive folder tree level by level. Same sanitization,

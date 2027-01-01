@@ -103,5 +103,7 @@ of one level, overall or for one file kind, and
 largest single direct-file size of one level, overall or for
 one file kind, and `minChildFileSize` /
 `minChildFileSizeWithExtensions` give the smallest single
-direct-file size of one level, overall or for one file kind.
-Table parsing and decryption are pending.
+direct-file size of one level, overall or for one file kind, and
+`averageChildFileSize` / `averageChildFileSizeWithExtensions`
+give the mean direct-file size of one level, overall or for one
+file kind. Table parsing and decryption are pending.
