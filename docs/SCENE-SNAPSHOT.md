@@ -105,4 +105,21 @@ at 255 no overlay row is emitted. Sprite bush_depth
 splits the row: the bottom bush_depth source rows form
 a second row at bush_opacity (scaled by sprite opacity,
 zoom-aware dest split; skipped while angle is non-zero,
-provisional).
+provisional). Sprite wave_amp above 0 splits the row
+into horizontal bands (at most 128) offset by
+round(wave_amp * sin(wave_phase + 2*pi*y/wave_length))
+screen pixels, provisional; skipped with bush_depth or
+a non-zero angle. Sprite#update advances wave_phase by
+wave_speed / 60 degrees (provisional: the RGSS manual
+states the phase updates each update call and the
+default speed is 360, read here as one full cycle per
+second at 60 fps), wrapping at 360. Graphics.freeze captures the
+snapshot payload and publish_scene replays it until
+Graphics.transition(duration, filename, vague) crossfades
+over duration frames: each step publishes the current
+scene with the frozen rows on top (z + 20000000) at
+opacity scaled by the remaining fraction, increments
+frame_count and paces like Graphics.update; the final
+step publishes the current scene alone and clears the
+frozen payload. Filename/vague (graphic transition) are
+ignored, provisional.
