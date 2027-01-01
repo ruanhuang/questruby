@@ -32,6 +32,8 @@ synthetic entries) before claiming archive support.
 Implemented: header validation (`RgssArchiveHeader`), so archive-only
 games fail with a precise error, and entry-path sanitization
 (`RgssArchivePath`: Shift-JIS decode before splitting, traversal and
-absolute/drive paths rejected) and entry bounds validation
-(`RgssArchiveEntry`: content must lie inside the archive file).
+absolute/drive paths rejected), entry bounds validation
+(`RgssArchiveEntry`: content must lie inside the archive file), and
+whole-table duplicate-path rejection (`RgssArchiveEntries`: paths must
+be unique ignoring case, matching case-insensitive game-file lookup).
 Table parsing and decryption are pending.
