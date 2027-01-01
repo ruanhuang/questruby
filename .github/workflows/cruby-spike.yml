@@ -21,6 +21,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cruby-spike-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CRUBY_VERSION: "3.4.13"
   CRUBY_URL: "https://cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz"
@@ -31,6 +35,7 @@ env:
 jobs:
   toolchain:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
