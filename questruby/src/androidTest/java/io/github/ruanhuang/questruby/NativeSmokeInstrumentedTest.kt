@@ -1389,6 +1389,28 @@ class NativeSmokeInstrumentedTest {
             assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[32])
             assertEval(
                 engine,
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
+                    "; s = Sprite.new; s.bitmap = Bitmap.new(10, 40); s.bush_depth = 12; rows = QuestRuby.sce" +
+                    "ne_snapshot; ok = rows.size == 2 && rows[0][7] == 28 && rows[0][17] == 28 && rows[0][8] =" +
+                    "= 255 && rows[1][3] == 28 && rows[1][5] == 28 && rows[1][7] == 12 && rows[1][17] == 12 &&" +
+                    " rows[1][8] == 128; s.bush_depth = 99; rows = QuestRuby.scene_snapshot; ok = ok && rows.si" +
+                    "ze == 1 && rows[0][8] == 128 && rows[0][7] == 40; s.bush_depth = 0; ok = ok && QuestRuby." +
+                    "scene_snapshot.size == 1; s.dispose; Sprite.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
+                    "; Graphics.resize_screen(64, 48); ok = QuestRuby.scene_snapshot.empty?; Graphics.bright" +
+                    "ness = 128; rows = QuestRuby.scene_snapshot; r = rows[0]; fetched = QuestRuby.bitmap_rows" +
+                    "(r[13]); ok = ok && rows.size == 1 && r.size == 31 && r[8] == 127 && r[16] == 64 && r[17]" +
+                    " == 48 && r[11] == 64 && r[12] == 48 && fetched[2] == [0, 0, 0, 255]; Graphics.fadeout(1" +
+                    "); ok = ok && QuestRuby.scene_snapshot[0][8] == 255; Graphics.fadein(1); ok = ok && Ques" +
+                    "tRuby.scene_snapshot.empty?; Graphics.resize_screen(640, 480); ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Tilemap.registry.each(&:dispose); " +
                     "Tilemap.clear_registry; " +
                     "a5 = Bitmap.new(256, 64); " +
@@ -1463,6 +1485,15 @@ class NativeSmokeInstrumentedTest {
                     "(4, 4); pl.flash(Color.new(10, 20, 30, 90), 3); pl.update; r = QuestRuby.scene_snapshot[0]" +
                     "; ok = ok && r[24] == 10 && r[25] == 20 && r[26] == 30 && r[27] == 60; pl.dispose; vp.disp" +
                     "ose; Sprite.clear_registry; Plane.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                    "Sprite.clear_registry; Window.clear_registry; Plane.clear_registry; Tilemap.clear_registry" +
+                    "; w = Window.new(0, 0, 64, 64); w.windowskin = Bitmap.new(128, 128); w.openness = 128; r =" +
+                    " QuestRuby.scene_snapshot[0]; ok = r[3] == 16 && r[17] == 32 && r[10] == 16 && r[12] == 32" +
+                    " && r[8] == 128; w.openness = 255; r = QuestRuby.scene_snapshot[0]; ok = ok && r[3] == 0 &" +
+                    "& r[17] == 64; w.dispose; Window.clear_registry; ok ? 1 : 0",
                 1L,
             )
             assertEval(

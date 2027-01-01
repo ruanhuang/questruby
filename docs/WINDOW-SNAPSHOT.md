@@ -114,8 +114,11 @@ frame row.
 
 ## Out of scope
 
-Tone application, openness height scaling (opacity scaling
-only, as for contents), XP 192x128 skin coordinates, cursor
+XP 192x128 skin coordinates, cursor
 blink/inactive dimming, and black-box confirmation of arrow/
 pause placement. Each waits for verified evidence and its
 own synthetic asserts.
+
+Openness height scaling implemented 2027-01-01: frame row
+dest height and contents clip height scale by openness/255
+around the window centre (opacity scaling kept, provisional).
