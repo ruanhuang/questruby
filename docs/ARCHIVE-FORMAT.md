@@ -386,6 +386,20 @@ size of one level, overall or for one file kind, and
 `contentSizeAtThirdQuartileShareUnder` /
 `contentSizeAtThirdQuartileShareUnderWithExtensions` give the
 same atThirdQuartile share for a whole folder tree, overall or
-for one file kind.
+for one file kind, and `childFileSizeNotAtFirstQuartileShare` /
+`childFileSizeNotAtFirstQuartileShareWithExtensions` give the byte
+share of direct files not equal to the first-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeNotAtFirstQuartileShareUnder` /
+`contentSizeNotAtFirstQuartileShareUnderWithExtensions` give the
+same notAtFirstQuartile share for a whole folder tree, overall or
+for one file kind, and `childFileSizeNotAtThirdQuartileShare` /
+`childFileSizeNotAtThirdQuartileShareWithExtensions` give the byte
+share of direct files not equal to the third-quartile direct-file
+size of one level, overall or for one file kind, and
+`contentSizeNotAtThirdQuartileShareUnder` /
+`contentSizeNotAtThirdQuartileShareUnderWithExtensions` give the
+same notAtThirdQuartile share for a whole folder tree, overall or
+for one file kind..
 Table parsing
 and decryption are pending.
