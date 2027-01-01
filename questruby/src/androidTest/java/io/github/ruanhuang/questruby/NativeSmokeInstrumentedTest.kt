@@ -1123,7 +1123,12 @@ class NativeSmokeInstrumentedTest {
                     "b.set_pixel(0, 0, Color.new(255, 0, 0, 255)); " +
                     "b.set_pixel(1, 0, Color.new(0, 255, 0, 255)); " +
                     "s = Sprite.new; s.bitmap = b; s.x = 3; s.y = 4; " +
-                    "Graphics.update; 1",
+                    "QuestRuby.last_error = nil; " +
+                    "r = QuestRuby.scene_snapshot.size; " +
+                    "Graphics.update; " +
+                    "(r == 1 && " +
+                    "QuestRuby.respond_to?(:host_publish_scene) && " +
+                    "QuestRuby.last_error.nil?) ? 1 : 0",
                 1L,
             )
             val sprites = HostBridge.latestSceneSprites()
@@ -1188,6 +1193,50 @@ class NativeSmokeInstrumentedTest {
             renderer.renderScene(sprites)
             assertEquals(0xFFFF0000.toInt(), renderer.framebuffer[32 * 32 + 22])
             assertEquals(0xFF00FF00.toInt(), renderer.framebuffer[32 * 32 + 23])
+            assertEval(
+                engine,
+                "Window.registry.each(&:dispose); " +
+                    "Window.clear_registry; Graphics.update; 1",
+                1L,
+            )
+            assertTrue(HostBridge.latestSceneSprites().isEmpty())
+        }
+        HostBridge.publishScene("")
+    }
+
+    @Test
+    fun windowFramePublishesSceneToHostBridge() {
+        HostBridge.publishScene("")
+        sharedEngine().let { engine ->
+            assertEval(
+                engine,
+                "Sprite.clear_registry; Window.clear_registry; " +
+                    "Plane.clear_registry; " +
+                    "skin = Bitmap.new(128, 128); " +
+                    "skin.fill_rect(0, 0, 64, 64, " +
+                    "Color.new(255, 0, 0, 255)); " +
+                    "skin.fill_rect(64, 0, 64, 64, " +
+                    "Color.new(255, 255, 0, 255)); " +
+                    "skin.fill_rect(64, 0, 16, 16, " +
+                    "Color.new(255, 0, 255, 255)); " +
+                    "w = Window.new(0, 0, 64, 48); " +
+                    "w.windowskin = skin; Graphics.update; 1",
+                1L,
+            )
+            val sprites = HostBridge.latestSceneSprites()
+            assertEquals(1, sprites.size)
+            assertEquals(64, sprites[0].width)
+            assertEquals(48, sprites[0].height)
+            val renderer = SoftwareRenderer(64, 48)
+            renderer.clear(0xFF000000.toInt())
+            renderer.renderScene(sprites)
+            assertEquals(0xFFFF00FF.toInt(), renderer.framebuffer[0])
+            assertEquals(
+                0xFFFFFF00.toInt(), renderer.framebuffer[8 * 64 + 40],
+            )
+            assertEquals(
+                0xFFFF0000.toInt(), renderer.framebuffer[40 * 64 + 32],
+            )
             assertEval(
                 engine,
                 "Window.registry.each(&:dispose); " +

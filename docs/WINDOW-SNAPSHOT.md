@@ -1,10 +1,11 @@
 # Window snapshot design
 
-Status: contents slice implemented locally 2027-01-01, awaiting
-CI proof. No Window pixels are presented yet; the shim's
-`Window` class holds state (position, size, z, opacity family,
-openness, padding, cursor rect, tone, windowskin and contents
-Bitmaps) and nothing renders it.
+Status: contents slice pushed 2027-01-01 (commit 2712f05, CI
+proof pending at writing); frame slice implemented locally
+2027-01-01, awaiting CI proof. The frame is composed in Ruby
+into a cached Bitmap from a 128x128 windowskin and published as
+a scene row before the contents row (same z/order, insertion
+order breaks the tie).
 
 ## Problem
 
@@ -39,12 +40,30 @@ opens a window would show the map with no UI over it.
    window's inner rect, with `contents_opacity` and openness
    scaling. This needs no windowskin knowledge and already shows
    text/menus drawn into contents.
-4. Frame second: only after the windowskin layout is verified, the
-   frame (background + border + cursor + arrows + pause sign) is
-   composed either in Ruby into a cached Bitmap (rebuilt on
-   resize/skin/tone change) or as extra rows. Composing in Ruby
-   reuses the existing bitmap-version fetch path and keeps the
-   presenter dumb; that is the preferred route.
+4. Frame second (implemented locally 2027-01-01): composed in
+   Ruby into a cached Bitmap (rebuilt on resize/skin version/
+   back_opacity/padding/ox/oy/active/cursor change; tone not yet
+   applied), reusing the bitmap-version fetch path.
+
+## Windowskin layout evidence (VX/VX Ace, 128x128)
+
+Recorded 2027-01-01 from public documentation, not from any
+implementation: the VX Ace windowskin is 128x128 in 64x64
+quarters. Top-left: background, stretched to the window inset
+by 2 px. Bottom-left: background pattern, tiled over it.
+Top-right: frame and scroll arrows; 16x16 corners, sides tiled
+at 16 px thickness. Bottom-right quarter split again: cursor
+(32x32, 2 px periphery, rest stretched), pause sign (four
+16x16 patterns), and text colors (four rows of eight 8x8
+cells). Sources: community explanation of the default system
+window image (rpgmakerchat.com thread 105382, quoting the
+layout table) and an RGSS overview noting 192x128 XP vs
+128x128 VX/Ace skins (vectree.io/c/rgss). XP's 192x128 layout
+is NOT yet verified: skins that are not exactly 128x128
+produce no frame row rather than a guessed one. Arrows and
+the pause sign are not drawn yet; `Window#text_color` samples
+the centre of each 8x8 palette cell (assumption, synthetic
+asserts only).
 5. Opacity family: `opacity` scales the frame, `back_opacity` the
    background, `contents_opacity` the contents; openness scales
    height around the window centre during open/close animation.
@@ -62,6 +81,7 @@ opens a window would show the map with no UI over it.
 
 ## Out of scope
 
-Windowskin frame rendering, cursor/arrows/pause, tone application,
-and any claim about the proprietary skin layout. Each waits for
-verified layout evidence and its own synthetic asserts.
+Scroll arrows, pause sign, tone application, openness height
+scaling (opacity scaling only, as for contents), XP 192x128
+skin layout, and cursor blink/inactive dimming. Each waits for
+verified evidence and its own synthetic asserts.
