@@ -1391,6 +1391,52 @@ class NativeSmokeInstrumentedTest {
                 engine,
                 "Tilemap.registry.each(&:dispose); " +
                     "Tilemap.clear_registry; " +
+                    "a5 = Bitmap.new(256, 64); " +
+                    "a5.fill_rect(0, 32, 32, 32, Color.new(255, 0, 0, 255)); " +
+                    "bs = Bitmap.new(288, 64); " +
+                    "bs.fill_rect(256, 32, 32, 32, Color.new(0, 255, 0, 255)); " +
+                    "md2 = Table.new(2, 1, 3); md2[0, 0, 0] = 1544; " +
+                    "md2[1, 0, 2] = 136; tm2 = Tilemap.new; " +
+                    "tm2.bitmaps[4] = a5; tm2.bitmaps[5] = bs; " +
+                    "tm2.map_data = md2; Graphics.update; 1",
+                1L,
+            )
+            val vxSprites = HostBridge.latestSceneSprites()
+            assertEquals(2, vxSprites.size)
+            val vxRenderer = SoftwareRenderer(64, 32)
+            vxRenderer.clear(0xFF000000.toInt())
+            vxRenderer.renderScene(vxSprites)
+            assertEquals(0xFFFF0000.toInt(), vxRenderer.framebuffer[0])
+            assertEquals(0xFF00FF00.toInt(), vxRenderer.framebuffer[32])
+            assertEval(
+                engine,
+                "Tilemap.registry.each(&:dispose); " +
+                    "Tilemap.clear_registry; " +
+                    "Tilemap.clear_registry; a2 = Bitmap.new(512, 384); a2.fill_rect(32, 64, 16, 16, Color.new(" +
+                    "255, 0, 0, 255)); a2.fill_rect(16, 64, 16, 16, Color.new(0, 255, 0, 255)); a2.fill_rect(32" +
+                    ", 48, 16, 16, Color.new(0, 0, 255, 255)); a2.fill_rect(16, 48, 16, 16, Color.new(255, 255," +
+                    " 0, 255)); a2.fill_rect(32, 0, 16, 16, Color.new(255, 0, 255, 255)); a2.fill_rect(0, 32, 1" +
+                    "6, 16, Color.new(255, 255, 255, 255)); a2.fill_rect(48, 32, 16, 16, Color.new(0, 255, 255," +
+                    " 255)); a2.fill_rect(0, 80, 16, 16, Color.new(255, 128, 0, 255)); a2.fill_rect(48, 80, 16," +
+                    " 16, Color.new(128, 0, 255, 255)); a2.fill_rect(16, 32, 16, 16, Color.new(128, 128, 128, 2" +
+                    "55)); a2.fill_rect(0, 64, 16, 16, Color.new(128, 64, 0, 255)); a2.fill_rect(0, 0, 32, 32, " +
+                    "Color.new(0, 128, 128, 255)); check = lambda do |id| md = Table.new(1, 1, 3); md[0, 0, 0] " +
+                    "= id; tm = Tilemap.new; tm.bitmaps[1] = a2; tm.map_data = md; g = tm.composed_layers(32, 3" +
+                    "2)[0][1]; px = [g.get_pixel(40, 40), g.get_pixel(56, 40), g.get_pixel(40, 56), g.get_pixel" +
+                    "(56, 56)]; tm.dispose; px end; red = Color.new(255, 0, 0, 255); green = Color.new(0, 255, " +
+                    "0, 255); blue = Color.new(0, 0, 255, 255); yellow = Color.new(255, 255, 0, 255); ok = chec" +
+                    "k.call(2816) == [red, green, blue, yellow]; ok = ok && check.call(2817) == [Color.new(255," +
+                    " 0, 255, 255), green, blue, yellow]; ok = ok && check.call(2862) == [Color.new(255, 255, 2" +
+                    "55, 255), Color.new(0, 255, 255, 255), Color.new(255, 128, 0, 255), Color.new(128, 0, 255," +
+                    " 255)]; ok = ok && check.call(2850) == [Color.new(255, 255, 255, 255), Color.new(128, 128," +
+                    " 128, 255), Color.new(128, 64, 0, 255), yellow]; teal = Color.new(0, 128, 128, 255); ok = " +
+                    "ok && check.call(2863) == [teal, teal, teal, teal]; Tilemap.clear_registry; ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Tilemap.registry.each(&:dispose); " +
+                    "Tilemap.clear_registry; " +
                     "Graphics.resize_screen(640, 480); Graphics.update; 1",
                 1L,
             )

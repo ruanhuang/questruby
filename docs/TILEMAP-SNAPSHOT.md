@@ -128,10 +128,38 @@ per variant (which island quarters compose each of the 48
 variants) is still NOT verified, so XP autotile composition
 still skips autotile ids. B-E sheets (512x512) display in the Ace
 editor palette as 8x32 with the right half below the left half
-(rpgmakerchat.com thread 58454); whether tile ids follow that
-palette order (left half ids 0-127, right half 128-255) or plain
-16-column row-major is still NOT verified, so VX/VX Ace plain-tile
-composition waits for a primary source. Sprite zoom/mirror landed
+(rpgmakerchat.com thread 58454); tile ids DO follow that palette order: forums.rpgmakerweb.com
+thread 2829 gives B-E id = 256*set + column + 8*row with
+column 0..7, row 0..31, and A5 id = 1536 + column + 8*row
+with column 0..7, row 0..15. VX/VX Ace plain-tile composition
+(B-E + A5, autotiles skipped, bitmaps[0..8] = A1-A5/B-E)
+was prepared locally on that evidence; star/priority flags
+and autotile quarters remain unverified. Sprite zoom/mirror landed
 in the scene row (fields 17-19: dest width/height, mirror flag)
 the same day; Plane zoom and Sprite angle/tone/blend remain
 unclaimed.
+
+## A2 floor autotile quarters (derived 2027-01-01)
+
+Public sources: forums.rpgmakerweb.com thread 2829 lists the 48
+normal-autotile variants (0 centre; 1-15 diagonal-missing
+combinations in TL,TR,BR,BL bit order; 16-31 one side edge plus
+far-diagonal combinations; 32/33 opposite edges; 34-41 adjacent
+side pairs with/without the opposite diagonal; 42-45 three
+edges; 46 isolated; 47 display graphic) and the A2 id formula
+2816 + 48*slot + shape. gridwright.dev/blog/
+rpg-maker-autotile-sheets and gridwright.store/blog/
+rpg-maker-autotiles-a2-sheet-explained describe the same 2x3
+block for VX Ace (64x96, 16x16 quarters, 8x4 slots row-major):
+top-left display tile, top-right inner corners, bottom 2x2
+island (outer corners, edges, centre fill); each map quarter is
+picked by its two side neighbours and the diagonal between them
+(both sides missing = island outer corner, one missing = island
+edge, both present but diagonal missing = inner corner, all
+present = island centre), and a quarter always lands in the
+same corner it came from. The shape-to-neighbour-mask table and
+quarter picks in the shim are derived from those two public
+descriptions, not copied from any implementation. Implemented
+for A2 only (bitmaps[1]); A1 animated/waterfall, A3/A4 wall
+types and XP 3x4 blocks remain unimplemented. VX pattern-layer
+semantics and real-game rendering are not yet verified.
