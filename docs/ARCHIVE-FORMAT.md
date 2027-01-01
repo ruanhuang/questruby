@@ -118,5 +118,10 @@ of a whole folder tree, overall or for one file kind, and `childFileSizeRange` /
 largest and smallest direct-file sizes of one level, overall or
 for one file kind, and `contentSizeRangeUnder` /
 `contentSizeRangeUnderWithExtensions` give the same spread for a
-whole folder tree, overall or for one file kind. Table parsing
+whole folder tree, overall or for one file kind, and `childFileSizeVariance` /
+`childFileSizeVarianceWithExtensions` give the population variance of
+direct-file sizes of one level, overall or for one file kind, and
+`contentSizeVarianceUnder` / `contentSizeVarianceUnderWithExtensions`
+give the same variance for a whole folder tree, overall or for one
+file kind. Table parsing
 and decryption are pending.

@@ -1249,4 +1249,74 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeRangeUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeVarianceUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            74.66666666666667,
+            RgssArchiveEntries.childFileSizeVariance(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeVariance(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeVariance(index, "../Data"))
+        assertEquals(
+            100.0,
+            RgssArchiveEntries.childFileSizeVarianceWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeVarianceWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeVarianceWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeVarianceUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            1541.1875,
+            RgssArchiveEntries.contentSizeVarianceUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeVarianceUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeVarianceUnder(index, "../Data"))
+        assertEquals(
+            1748.6666666666667,
+            RgssArchiveEntries.contentSizeVarianceUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeVarianceUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeVarianceUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

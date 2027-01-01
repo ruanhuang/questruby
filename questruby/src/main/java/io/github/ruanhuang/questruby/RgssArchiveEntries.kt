@@ -1055,6 +1055,78 @@ object RgssArchiveEntries {
         return sizeRange(entries)
     }
 
+    /**
+     * Population variance of the direct file sizes inside
+     * [directory] (subdirectory contents excluded), for judging
+     * how uneven one folder level is beyond its spread. Zero
+     * when fewer than two files live there; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeVariance(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeVariance(files)
+    }
+
+    /**
+     * Population variance of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions]. Zero
+     * when fewer than two files match; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeVarianceWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeVariance(files)
+    }
+
+    /**
+     * Population variance of every entry size below [directory]
+     * (root "" or "." means the whole archive), for judging how
+     * uneven a folder tree is beyond its spread. Zero when
+     * fewer than two entries live there; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeVarianceUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeVariance(entries)
+    }
+
+    /**
+     * Population variance of the entry sizes
+     * [entriesUnderWithExtensions] would return for [directory]
+     * and [extensions]. Zero when fewer than two entries match;
+     * null for an unsafe directory query.
+     */
+    fun contentSizeVarianceUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeVariance(entries)
+    }
+
+    private fun sizeVariance(entries: List<RgssArchiveEntry>): Double {
+        if (entries.size < 2) return 0.0
+        val mean = entries.sumOf { it.contentSize }.toDouble() /
+            entries.size
+        return entries.sumOf {
+            val delta = it.contentSize.toDouble() - mean
+            delta * delta
+        } / entries.size
+    }
+
     private fun sizeRange(entries: List<RgssArchiveEntry>): Long {
         if (entries.size < 2) return 0L
         return entries.maxOf { it.contentSize } -
