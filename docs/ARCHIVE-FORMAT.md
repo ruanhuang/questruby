@@ -232,6 +232,34 @@ direct-file size of one level, overall or for one file
 kind, and `contentSizeRangeShareUnder` /
 `contentSizeRangeShareUnderWithExtensions` give the same
 range share for a whole folder tree, overall or for one
-file kind.
+file kind, and `childFileSizeAboveMeanShare` /
+`childFileSizeAboveMeanShareWithExtensions` give the byte
+share of direct files larger than the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeAboveMeanShareUnder` /
+`contentSizeAboveMeanShareUnderWithExtensions` give the
+same above-mean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeBelowMeanShare` /
+`childFileSizeBelowMeanShareWithExtensions` give the byte
+share of direct files smaller than the mean direct-file
+size of one level, overall or for one file kind, and
+`contentSizeBelowMeanShareUnder` /
+`contentSizeBelowMeanShareUnderWithExtensions` give the
+same below-mean share for a whole folder tree, overall or
+for one file kind, and `childFileSizeAboveMedianShare` /
+`childFileSizeAboveMedianShareWithExtensions` give the
+byte share of direct files larger than the median
+direct-file size of one level, overall or for one file
+kind, and `contentSizeAboveMedianShareUnder` /
+`contentSizeAboveMedianShareUnderWithExtensions` give the
+same above-median share for a whole folder tree, overall
+or for one file kind, and `childFileSizeBelowMedianShare`
+/ `childFileSizeBelowMedianShareWithExtensions` give the
+byte share of direct files smaller than the median
+direct-file size of one level, overall or for one file
+kind, and `contentSizeBelowMedianShareUnder` /
+`contentSizeBelowMedianShareUnderWithExtensions` give the
+same below-median share for a whole folder tree, overall
+or for one file kind.
 Table parsing
 and decryption are pending.
