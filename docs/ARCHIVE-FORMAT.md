@@ -55,5 +55,7 @@ match first, malformed extensions skipped). Directory listing over the index
 case-insensitive directory match, root as "" or ".") supports
 scripts that enumerate a folder inside the archive, and
 `entriesUnder` lists every entry below a directory recursively,
-sorted by path, for extraction or tree scans.
+sorted by path, for extraction or tree scans, and `isDirectory`
+answers folder-existence probes (root always exists, a file path
+is not a directory, unsafe queries return null).
 Table parsing and decryption are pending.

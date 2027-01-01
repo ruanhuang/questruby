@@ -277,4 +277,31 @@ class RgssArchiveEntriesTest {
         assertNull(RgssArchiveEntries.entriesUnder(index, "../Data"))
         assertNull(RgssArchiveEntries.entriesUnder(index, "/Data"))
     }
+
+    @Test
+    fun isDirectoryDetectsFoldersOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata"),
+                entry("data/Sub/extra.rxdata"),
+                entry("Game.ini"),
+            ))!!
+        assertEquals(true, RgssArchiveEntries.isDirectory(index, ""))
+        assertEquals(true, RgssArchiveEntries.isDirectory(index, "."))
+        // Case and separator style do not split a folder.
+        assertEquals(
+            true, RgssArchiveEntries.isDirectory(index, "DATA\\sub"))
+        // A file's own path and an absent folder are not directories.
+        assertEquals(
+            false, RgssArchiveEntries.isDirectory(index, "Game.ini"))
+        assertEquals(
+            false, RgssArchiveEntries.isDirectory(index, "Audio"))
+        assertNull(RgssArchiveEntries.isDirectory(index, "../Data"))
+        assertNull(RgssArchiveEntries.isDirectory(index, "/Data"))
+        // The root exists even when the table is empty.
+        val empty = RgssArchiveEntries.index(emptyList())!!
+        assertEquals(true, RgssArchiveEntries.isDirectory(empty, ""))
+        assertEquals(
+            false, RgssArchiveEntries.isDirectory(empty, "Data"))
+    }
 }

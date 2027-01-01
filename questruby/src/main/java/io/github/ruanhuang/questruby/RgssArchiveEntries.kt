@@ -197,4 +197,28 @@ object RgssArchiveEntries {
             .filter { it.path.lowercase().startsWith(prefix) }
             .sortedBy { it.path.lowercase() }
     }
+
+    /**
+     * Whether [directory] names a folder inside the archive: true
+     * when at least one entry lives strictly below it, the way a
+     * directory-existence check over loose game files would answer
+     * (scripts probing optional folders before listing them). The
+     * archive root ("" or ".") always exists, even for an empty
+     * table. A file entry's own path is not a directory. The query
+     * is sanitized and matched ignoring case like [lookup];
+     * returns null for an unsafe query so callers can tell
+     * "malformed" from "absent".
+     */
+    fun isDirectory(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Boolean? {
+        if (directory.isEmpty() || directory == ".") return true
+        val normalized = RgssArchivePath.sanitize(directory)
+            ?: return null
+        val prefix = normalized.lowercase() + "/"
+        return index.values.any {
+            it.path.lowercase().startsWith(prefix)
+        }
+    }
 }
