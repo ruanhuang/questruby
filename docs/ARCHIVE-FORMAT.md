@@ -94,5 +94,7 @@ extensionless name with the caller's extension list, and
 `countChildNames` / `hasChildNames` count and probe the names
 on one folder level, and `totalChildFileSize` /
 `largestChildFile` summarize the direct files of one level by
-content size.
+content size, and `totalChildFileSizeWithExtensions` /
+`largestChildFileWithExtensions` do the same for one file kind
+on one level.
 Table parsing and decryption are pending.
