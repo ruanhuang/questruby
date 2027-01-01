@@ -373,4 +373,22 @@ class RgssArchiveEntriesTest {
             0L, RgssArchiveEntries.maxContentSizeUnder(index, "Audio"))
         assertNull(RgssArchiveEntries.maxContentSizeUnder(index, "../Data"))
     }
+
+    @Test
+    fun largestEntryUnderNamesLargestEntry() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Map001.rxdata", 0, 100),
+                entry("data/Sub/extra.rxdata", 100, 23),
+                entry("Game.ini", 123, 7),
+            ))!!
+        assertEquals(
+            "Data/Map001.rxdata",
+            RgssArchiveEntries.largestEntryUnder(index, "")?.path)
+        assertEquals(
+            "data/Sub/extra.rxdata",
+            RgssArchiveEntries.largestEntryUnder(index, "data/sub")?.path)
+        assertNull(RgssArchiveEntries.largestEntryUnder(index, "Audio"))
+        assertNull(RgssArchiveEntries.largestEntryUnder(index, "../Data"))
+    }
 }

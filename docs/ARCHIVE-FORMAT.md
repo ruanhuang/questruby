@@ -62,5 +62,5 @@ probes (exact entry path only; folders and root are not files), and `totalSizeUn
 content bytes below a directory for extraction estimates, and
 `countUnder` counts entries below a directory for progress totals, and
 `maxContentSizeUnder` reports the largest single entry below a directory
-for buffer sizing.
+for buffer sizing, and `largestEntryUnder` names that entry itself.
 Table parsing and decryption are pending.

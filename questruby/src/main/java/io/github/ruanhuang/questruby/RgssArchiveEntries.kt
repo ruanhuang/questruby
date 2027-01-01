@@ -283,4 +283,21 @@ object RgssArchiveEntries {
         val entries = entriesUnder(index, directory) ?: return null
         return entries.maxOfOrNull { it.contentSize } ?: 0L
     }
+
+    /**
+     * The largest entry below [directory] itself (root "" or "."
+     * means the whole archive), for naming the file that drives a
+     * buffer-size or extraction-time estimate. Ties resolve to the
+     * first path in case-insensitive order, matching
+     * [entriesUnder]. Null when nothing lives there, and null for
+     * an unsafe directory query; callers that must tell those
+     * apart can probe with [isDirectory] first.
+     */
+    fun largestEntryUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): RgssArchiveEntry? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return entries.maxByOrNull { it.contentSize }
+    }
 }
