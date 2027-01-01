@@ -85,3 +85,34 @@ layout (which 16x16 quarters compose each variant) is still NOT
 verified from a public source, so composition still skips
 autotile ids. MV/MZ quarter tables are a different source layout
 and must not be assumed to match XP.
+
+## VX/VX Ace sheet evidence (recorded 2027-01-01)
+
+From public documentation (not from any GPL implementation):
+nine sheets A1-A5 + B-E, 32x32 px tiles. Sheet sizes at
+32 px: A1/A2 512x384, A3 512x256, A4 512x480, A5 256x512,
+B-E 512x512 each. Tile-id ranges: B 0-255, C 256-511,
+D 512-767, E 768-1023, A5 1536-1663, A1 2048-2815,
+A2 2816-4351, A3 4352-5887, A4 5888-8191; ids 1024-1535
+unused. Each A1-A4 autotile reserves 48 ids (shape
+variants). A1 is animated water/waterfalls, A2 ground
+autotiles (one autotile block is 2x3 tiles = 64x96, quarter
+16x16), A3 building roofs/fronts, A4 walls with tops, A5
+plain ground, B-E objects above ground. Map data layers in
+VX Ace: ground, ground-over, object 1, object 2 (plus shadow
+and region layers that are not tile layers). The flags table
+is indexed by tile id; its low bits carry four-direction
+passability and property bits (bush/counter/star-draw-above
+among them), with terrain tag in the high bits - exact bit
+positions still need a primary source before use. Sources:
+gridwright.dev/blog/rpg-maker-tileset-size (sheet sizes,
+roles), rpgmakerchat.com thread 91129 (tile-id ranges,
+48 shapes), rpgmakerchat.com thread 133448 (layer order,
+flag structure), forums.rpgmakerweb.com thread 104491
+(Ace B-E id order starts top-left). NOT yet verified: the
+within-sheet ordering of B-E/A5 plain tiles (row-major vs
+two 8-column halves), autotile source-quarter tables per
+sheet type, A1 animation frame layout/cadence, and exact
+flag bit positions. VX (non-Ace) uses the same sheet family
+with fixed tileset slots; per-generation differences are
+not yet recorded.

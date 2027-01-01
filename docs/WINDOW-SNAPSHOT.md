@@ -2,8 +2,10 @@
 
 Status: contents + frame slices pushed 2027-01-01 (commits
 2712f05, 07219d2); scene publish to HostBridge was blocked by
-Float color channels in rgba_rows, fixed in commit b0667a3,
-CI proof pending. The frame is composed in Ruby
+Float color channels in rgba_rows, fixed in b0667a3 with the
+window-frame assert fix in 67ac041. Scroll arrows + pause sign
+composition added after that (see evidence below); exact RGSS
+placement still needs black-box confirmation. The frame is composed in Ruby
 into a cached Bitmap from a 128x128 windowskin and published as
 a scene row before the contents row (same z/order, insertion
 order breaks the tie).
@@ -61,10 +63,40 @@ window image (rpgmakerchat.com thread 105382, quoting the
 layout table) and an RGSS overview noting 192x128 XP vs
 128x128 VX/Ace skins (vectree.io/c/rgss). XP's 192x128 layout
 is NOT yet verified: skins that are not exactly 128x128
-produce no frame row rather than a guessed one. Arrows and
-the pause sign are not drawn yet; `Window#text_color` samples
-the centre of each 8x8 palette cell (assumption, synthetic
-asserts only).
+produce no frame row rather than a guessed one.
+`Window#text_color` samples the centre of each 8x8 palette
+cell (assumption, synthetic asserts only).
+
+Scroll arrows + pause sign (added 2027-01-01): the arrow
+cells sit in the centre 32x32 of the top-right quarter.
+Their sizes (16x8 up/down) and the pause sign's placement
+(bottom-centre, four 16x16 patterns in row-major order,
+advancing every 16 frames) follow the same layout family
+documented publicly for the later 192x192 skin, scaled by
+2/3 (official RPG Maker blog windowskin breakdown;
+rpgmakerweb.com/blog/what-makes-up-a-windowskin), plus the
+VX/Ace quarter table above. Source cells used: up
+(88,16,16,8), down (88,40,16,8), pause patterns from
+(96,64) in 16px steps. Destination: up centred at y=4,
+down centred at y=height-12, pause centred at
+y=height-16. Arrows show only when `arrows_visible` and the
+contents actually scroll that way (`oy > 0` for up,
+`oy + contents_height < contents.height` for down); the
+pause pattern index is `(Graphics.frame_count / 16) % 4`
+and joins the frame cache key. Left/right arrow cells exist
+in the skin family but no public source shows RGSS drawing
+them, so they are not drawn. All of this is synthetic-assert
+only until a black-box check against a real game confirms
+placement and cadence.
+
+XP 192x128 evidence so far is qualitative only (Steam
+Community XP sprite guide, sharedfiles/filedetails/
+?id=3198133891): a large background area on the left, the
+frame with scroll arrows top-right, a four-frame bobbing
+pause arrow below it, a stretched selection cursor, and
+battle target arrows bottom-right. No coordinates are
+recorded from that source, so XP skins still produce no
+frame row.
 5. Opacity family: `opacity` scales the frame, `back_opacity` the
    background, `contents_opacity` the contents; openness scales
    height around the window centre during open/close animation.
@@ -82,7 +114,8 @@ asserts only).
 
 ## Out of scope
 
-Scroll arrows, pause sign, tone application, openness height
-scaling (opacity scaling only, as for contents), XP 192x128
-skin layout, and cursor blink/inactive dimming. Each waits for
-verified evidence and its own synthetic asserts.
+Tone application, openness height scaling (opacity scaling
+only, as for contents), XP 192x128 skin coordinates, cursor
+blink/inactive dimming, and black-box confirmation of arrow/
+pause placement. Each waits for verified evidence and its
+own synthetic asserts.

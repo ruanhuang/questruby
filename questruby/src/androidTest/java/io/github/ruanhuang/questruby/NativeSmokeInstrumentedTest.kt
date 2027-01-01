@@ -1297,6 +1297,23 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "skin.fill_rect(88, 16, 16, 8, " +
+                    "Color.new(0, 255, 0, 255)); " +
+                    "skin.fill_rect(88, 40, 16, 8, " +
+                    "Color.new(0, 0, 255, 255)); " +
+                    "skin.fill_rect(96, 64, 16, 16, " +
+                    "Color.new(255, 255, 255, 255)); " +
+                    "w.contents = Bitmap.new(10, 200); w.oy = 10; " +
+                    "Graphics.frame_count = 0; w.pause = true; " +
+                    "f = w.frame_bitmap; " +
+                    "px = ->(x, y) { p = f.get_pixel(x, y); " +
+                    "[p.red.to_i, p.green.to_i, p.blue.to_i] }; " +
+                    "px.(32, 7) == [0, 255, 0] && " +
+                    "px.(32, 40) == [255, 255, 255] ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "Window.registry.each(&:dispose); " +
                     "Window.clear_registry; Graphics.update; 1",
                 1L,
