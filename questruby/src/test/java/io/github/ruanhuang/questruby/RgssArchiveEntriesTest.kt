@@ -1669,4 +1669,74 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeKurtosisUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeIqrUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            10.0,
+            RgssArchiveEntries.childFileSizeIqr(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeIqr(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeIqr(index, "../Data"))
+        assertEquals(
+            10.0,
+            RgssArchiveEntries.childFileSizeIqrWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeIqrWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeIqrWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeIqrUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            36.25,
+            RgssArchiveEntries.contentSizeIqrUnder(index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeIqrUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeIqrUnder(index, "../Data"))
+        assertEquals(
+            48.5,
+            RgssArchiveEntries.contentSizeIqrUnderWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeIqrUnderWithExtensions(
+                index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeIqrUnderWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
 }

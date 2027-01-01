@@ -1426,6 +1426,80 @@ object RgssArchiveEntries {
         return sizeKurtosis(entries)
     }
 
+    /**
+     * Interquartile range (75th minus 25th percentile, linear
+     * interpolation) of the direct file sizes inside
+     * [directory], in bytes. Zero when fewer than two files
+     * live there; null for an unsafe directory query.
+     */
+    fun childFileSizeIqr(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeIqr(files)
+    }
+
+    /**
+     * Interquartile range of the direct file sizes inside
+     * [directory] whose name ends in one of [extensions].
+     * Zero when fewer than two files match; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeIqrWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeIqr(files)
+    }
+
+    /**
+     * Interquartile range of every entry size below
+     * [directory] (root "" or "." means the whole archive),
+     * in bytes. Zero when fewer than two entries live there;
+     * null for an unsafe directory query.
+     */
+    fun contentSizeIqrUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeIqr(entries)
+    }
+
+    /**
+     * Interquartile range of the entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when fewer than two
+     * entries match; null for an unsafe directory query.
+     */
+    fun contentSizeIqrUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeIqr(entries)
+    }
+
+    private fun sizeIqr(entries: List<RgssArchiveEntry>): Double {
+        if (entries.size < 2) return 0.0
+        val sizes = entries.map { it.contentSize.toDouble() }.sorted()
+        fun percentile(p: Double): Double {
+            val pos = p * (sizes.size - 1)
+            val lower = pos.toInt()
+            val fraction = pos - lower
+            val upper = minOf(lower + 1, sizes.size - 1)
+            return sizes[lower] +
+                fraction * (sizes[upper] - sizes[lower])
+        }
+        return percentile(0.75) - percentile(0.25)
+    }
+
     private fun sizeKurtosis(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val mean = entries.sumOf { it.contentSize }.toDouble() /

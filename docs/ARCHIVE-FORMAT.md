@@ -154,6 +154,11 @@ one level, overall or for one file kind, and
 `contentSizeKurtosisUnder` /
 `contentSizeKurtosisUnderWithExtensions` give the same excess
 kurtosis for a whole folder tree, overall or for one file
-kind.
+kind, and `childFileSizeIqr` /
+`childFileSizeIqrWithExtensions` give the interquartile
+range of direct-file sizes of one level, overall or for
+one file kind, and `contentSizeIqrUnder` /
+`contentSizeIqrUnderWithExtensions` give the same range
+for a whole folder tree, overall or for one file kind.
 Table parsing
 and decryption are pending.
