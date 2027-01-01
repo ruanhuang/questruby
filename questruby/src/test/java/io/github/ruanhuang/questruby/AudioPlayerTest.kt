@@ -165,6 +165,27 @@ class AudioPlayerTest {
     }
 
     @Test
+    fun pumpDrainsCommandsThenTicksFade() {
+        makeFile("Audio/BGM/Theme.ogg")
+        val backend = FakeBackend()
+        val queue = AudioCommandQueue()
+        queue.addAll(
+            listOf(
+                AudioCommand("play", "bgm", "Theme", 100, 100, 0L),
+                AudioCommand("fade", "bgm", "", 0, 100, 1000L),
+            ),
+        )
+        val pump = AudioPump(controller(backend, temp.root)) {
+            queue.drain()
+        }
+        pump.pump(0L)
+        assertEquals(1, backend.starts.size)
+        pump.pump(500L)
+        assertEquals(listOf("bgm" to 0.5f), backend.volumes)
+        assertTrue(queue.drain().isEmpty())
+    }
+
+    @Test
     fun bgmPositionComesFromBackend() {
         val backend = FakeBackend()
         backend.position = 4321L

@@ -33,8 +33,10 @@ missing file starts nothing and is recorded, later commands still
 apply. `MediaPlayerAudioBackend` decodes with the platform
 MediaPlayer (no bundled component); pitch uses PlaybackParams
 speed, which also shifts tempo, provisional until a resampling
-decoder slice. The embedding app registers its controller as
-`HostBridge.audioPlayer`; `Audio.bgm_pos`/`bgs_pos` then read the
+decoder slice. `QuestRubyView.gameRoot` wires this up: while its surface is
+alive the presenter loop drains commands into a
+`MediaPlayerAudioBackend` controller each frame and ticks fades,
+registering it as `HostBridge.audioPlayer`; `Audio.bgm_pos`/`bgs_pos` then read the
 live player position through `QuestRuby.host_audio_pos`, falling
 back to the stored start position when no player is registered.
 

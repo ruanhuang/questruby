@@ -1,9 +1,11 @@
 # Input bridge: design
 
-Status: shim mask logic + Kotlin InputSnapshotHolder/InputButtons/
-HostBridge pushed 2027-01-01 (commits ae2132f, 8607e6c); JNI wiring
-(QuestRuby.host_input_mask fallback when no input_source hook) written
-2027-01-01, CI proof pending.
+Status: shim mask logic + Kotlin holder + JNI wiring verified in CI
+2027-01-01. Host side: `QuestRubyInput.setButtonsDown/clear` is the
+public entry point for on-screen controls; `QuestRubyView` feeds
+hardware keys itself (d-pad/WASD, Enter/Space/Z/gamepad A = C,
+Esc/Back/X/gamepad B = B, Shift/Ctrl/Alt, F5-F9, L1/R1) and releases
+held keys on focus loss or surface destruction.
 Today `Input` in the compat shim
 reports every button idle (`press?`/`trigger?`/`repeat?` false,
 `dir4`/`dir8` zero), so a game loop can run but never react. This

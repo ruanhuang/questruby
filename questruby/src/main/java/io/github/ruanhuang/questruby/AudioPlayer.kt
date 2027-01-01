@@ -273,3 +273,19 @@ internal class MediaPlayerAudioBackend : AudioBackend {
         const val MAX_SE_VOICES = 16
     }
 }
+
+/**
+ * One host-frame audio pass: drain queued commands into the
+ * controller in order, then advance fades. The view's presenter
+ * loop calls [pump] every frame; keeping it separate from the view
+ * makes the drain+tick ordering unit-testable.
+ */
+internal class AudioPump(
+    private val controller: AudioPlayerController,
+    private val drain: () -> List<AudioCommand>,
+) {
+    fun pump(nowMs: Long) {
+        controller.apply(drain(), nowMs)
+        controller.tick(nowMs)
+    }
+}
