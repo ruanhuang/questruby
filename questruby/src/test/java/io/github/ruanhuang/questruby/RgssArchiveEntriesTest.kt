@@ -989,4 +989,64 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.smallestChildFileWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+    @Test
+    fun maxChildFileSizeUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            23L,
+            RgssArchiveEntries.maxChildFileSize(index, "data"))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.maxChildFileSize(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.maxChildFileSize(index, "../Data"))
+        assertEquals(
+            23L,
+            RgssArchiveEntries.maxChildFileSizeWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.maxChildFileSizeWithExtensions(
+                index, "Data", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.maxChildFileSizeWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun minChildFileSizeUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/tiny.rxdata", 0, 1),
+                entry("Data/notes.txt", 1, 7),
+                entry("Data/big.rxdata", 8, 23),
+                entry("Data/small.RXDATA", 31, 3),
+            ))!!
+        assertEquals(
+            3L,
+            RgssArchiveEntries.minChildFileSize(index, "data"))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.minChildFileSize(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.minChildFileSize(index, "../Data"))
+        assertEquals(
+            3L,
+            RgssArchiveEntries.minChildFileSizeWithExtensions(
+                index, "DATA", listOf(".rxdata", "../txt")))
+        assertEquals(
+            0L,
+            RgssArchiveEntries.minChildFileSizeWithExtensions(
+                index, "Data", listOf("png")))
+        assertNull(
+            RgssArchiveEntries.minChildFileSizeWithExtensions(
+                index, "../Data", listOf("rxdata")))
+    }
+
 }

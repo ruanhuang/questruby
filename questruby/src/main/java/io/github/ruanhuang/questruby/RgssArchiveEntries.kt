@@ -294,6 +294,67 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Largest single content size among the direct file entries
+     * inside [directory] (subdirectory contents excluded), for
+     * sizing a read buffer for one folder level without recursing.
+     * Zero when no file lives there; null for an unsafe directory
+     * query.
+     */
+    fun maxChildFileSize(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val files = childFiles(index, directory) ?: return null
+        return files.maxOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
+     * Largest single content size among the direct file entries
+     * inside [directory] whose name ends in one of [extensions].
+     * Zero when nothing matches; null for an unsafe directory
+     * query.
+     */
+    fun maxChildFileSizeWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return files.maxOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
+     * Smallest single content size among the direct file entries
+     * inside [directory] (subdirectory contents excluded). Zero
+     * when no file lives there; null for an unsafe directory
+     * query.
+     */
+    fun minChildFileSize(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val files = childFiles(index, directory) ?: return null
+        return files.minOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
+     * Smallest single content size among the direct file entries
+     * inside [directory] whose name ends in one of [extensions].
+     * Zero when nothing matches; null for an unsafe directory
+     * query.
+     */
+    fun minChildFileSizeWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Long? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return files.minOfOrNull { it.contentSize } ?: 0L
+    }
+
+    /**
      * Lists only the immediate subdirectory names inside
      * [directory] (not direct files), for callers walking the
      * archive folder tree level by level. Same sanitization,

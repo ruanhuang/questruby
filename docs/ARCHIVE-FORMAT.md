@@ -98,5 +98,10 @@ content size, and `totalChildFileSizeWithExtensions` /
 `largestChildFileWithExtensions` do the same for one file kind
 on one level, and `smallestChildFile` /
 `smallestChildFileWithExtensions` pick the lightest direct file
-of one level, overall or for one file kind.
+of one level, overall or for one file kind, and
+`maxChildFileSize` / `maxChildFileSizeWithExtensions` give the
+largest single direct-file size of one level, overall or for
+one file kind, and `minChildFileSize` /
+`minChildFileSizeWithExtensions` give the smallest single
+direct-file size of one level, overall or for one file kind.
 Table parsing and decryption are pending.
