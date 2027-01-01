@@ -218,6 +218,20 @@ level, overall or for one file kind, and
 `contentSizeTopThreeShareUnder` /
 `contentSizeTopThreeShareUnderWithExtensions` give the same
 combined share for a whole folder tree, overall or for one
+file kind, and `childFileSizeBottomThreeShare` /
+`childFileSizeBottomThreeShareWithExtensions` give the combined
+byte share of the three smallest direct-file sizes of one
+level, overall or for one file kind, and
+`contentSizeBottomThreeShareUnder` /
+`contentSizeBottomThreeShareUnderWithExtensions` give the same
+combined share for a whole folder tree, overall or for one
+file kind, and `childFileSizeRangeShare` /
+`childFileSizeRangeShareWithExtensions` give the byte-size
+range (largest minus smallest) as a share of the total
+direct-file size of one level, overall or for one file
+kind, and `contentSizeRangeShareUnder` /
+`contentSizeRangeShareUnderWithExtensions` give the same
+range share for a whole folder tree, overall or for one
 file kind.
 Table parsing
 and decryption are pending.

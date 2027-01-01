@@ -2043,6 +2043,154 @@ object RgssArchiveEntries {
         return sizeTopThreeShare(entries)
     }
 
+    /**
+     * Combined byte share (0..1) of the three smallest direct
+     * file sizes inside [directory]. Zero when no file lives
+     * there or their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun childFileSizeBottomThreeShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeBottomThreeShare(files)
+    }
+
+    /**
+     * Combined byte share (0..1) of the three smallest direct file
+     * sizes inside [directory] whose name ends in one of
+     * [extensions]. Zero when no file matches or their total
+     * size is zero; null for an unsafe directory query.
+     */
+    fun childFileSizeBottomThreeShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBottomThreeShare(files)
+    }
+
+    /**
+     * Combined byte share of the three smallest entry sizes
+     * below [directory] (root "" or "." means the whole
+     * archive). Zero when no entry lives there or their
+     * total size is zero; null for an unsafe directory
+     * query.
+     */
+    fun contentSizeBottomThreeShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeBottomThreeShare(entries)
+    }
+
+    /**
+     * Combined byte share of the three smallest entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when no entry
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun contentSizeBottomThreeShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBottomThreeShare(entries)
+    }
+
+    /**
+     * Byte-size range (largest minus smallest) as a share
+     * (0..1) of the total direct file size inside
+     * [directory]. Zero when no file lives there or their
+     * total size is zero; null for an unsafe directory
+     * query.
+     */
+    fun childFileSizeRangeShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeRangeShare(files)
+    }
+
+    /**
+     * Byte-size range as a share (0..1) of the total direct
+     * file size inside [directory] for files whose name ends
+     * in one of [extensions]. Zero when no file matches or
+     * their total size is zero; null for an unsafe directory
+     * query.
+     */
+    fun childFileSizeRangeShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeRangeShare(files)
+    }
+
+    /**
+     * Byte-size range as a share of the total entry size
+     * below [directory] (root "" or "." means the whole
+     * archive). Zero when no entry lives there or their
+     * total size is zero; null for an unsafe directory
+     * query.
+     */
+    fun contentSizeRangeShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeRangeShare(entries)
+    }
+
+    /**
+     * Byte-size range as a share of the total size of the
+     * entries [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when no entry
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun contentSizeRangeShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeRangeShare(entries)
+    }
+
+    private fun sizeBottomThreeShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val bottomThree = entries.map { it.contentSize }
+            .sorted().take(3).sum()
+        return bottomThree.toDouble() / total
+    }
+
+    private fun sizeRangeShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val range = entries.maxOf { it.contentSize } -
+            entries.minOf { it.contentSize }
+        return range.toDouble() / total
+    }
+
     private fun sizeBottomTwoShare(
         entries: List<RgssArchiveEntry>,
     ): Double {
