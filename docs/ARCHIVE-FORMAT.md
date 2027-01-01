@@ -142,6 +142,11 @@ one level, overall or for one file kind, and
 `contentSizeCoeffVarUnder` /
 `contentSizeCoeffVarUnderWithExtensions` give the same
 coefficient for a whole folder tree, overall or for one file
-kind.
+kind, and `childFileSizeSkewness` /
+`childFileSizeSkewnessWithExtensions` give the population
+skewness of direct-file sizes of one level, overall or for one
+file kind, and `contentSizeSkewnessUnder` /
+`contentSizeSkewnessUnderWithExtensions` give the same skewness
+for a whole folder tree, overall or for one file kind.
 Table parsing
 and decryption are pending.
