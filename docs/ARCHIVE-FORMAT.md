@@ -203,6 +203,21 @@ file kind, and `childFileSizeBottomShare` /
 byte share of direct-file sizes of one level, overall or
 for one file kind, and `contentSizeBottomShareUnder` /
 `contentSizeBottomShareUnderWithExtensions` give the same
-share for a whole folder tree, overall or for one file kind.
+share for a whole folder tree, overall or for one file kind,
+and `childFileSizeBottomTwoShare` /
+`childFileSizeBottomTwoShareWithExtensions` give the combined
+byte share of the two smallest direct-file sizes of one
+level, overall or for one file kind, and
+`contentSizeBottomTwoShareUnder` /
+`contentSizeBottomTwoShareUnderWithExtensions` give the same
+combined share for a whole folder tree, overall or for one
+file kind, and `childFileSizeTopThreeShare` /
+`childFileSizeTopThreeShareWithExtensions` give the combined
+byte share of the three largest direct-file sizes of one
+level, overall or for one file kind, and
+`contentSizeTopThreeShareUnder` /
+`contentSizeTopThreeShareUnderWithExtensions` give the same
+combined share for a whole folder tree, overall or for one
+file kind.
 Table parsing
 and decryption are pending.
