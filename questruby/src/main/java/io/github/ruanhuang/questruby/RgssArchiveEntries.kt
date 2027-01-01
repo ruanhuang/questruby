@@ -1486,6 +1486,67 @@ object RgssArchiveEntries {
         return sizeIqr(entries)
     }
 
+    /**
+     * Median absolute deviation from the median of the
+     * direct file sizes inside [directory], in bytes. Zero
+     * when fewer than two files live there; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeMedianAbsDev(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeMedianAbsDev(files)
+    }
+
+    /**
+     * Median absolute deviation of the direct file sizes
+     * inside [directory] whose name ends in one of
+     * [extensions]. Zero when fewer than two files match;
+     * null for an unsafe directory query.
+     */
+    fun childFileSizeMedianAbsDevWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeMedianAbsDev(files)
+    }
+
+    /**
+     * Median absolute deviation of every entry size below
+     * [directory] (root "" or "." means the whole archive),
+     * in bytes. Zero when fewer than two entries live
+     * there; null for an unsafe directory query.
+     */
+    fun contentSizeMedianAbsDevUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeMedianAbsDev(entries)
+    }
+
+    /**
+     * Median absolute deviation of the entry sizes
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions]. Zero when fewer than
+     * two entries match; null for an unsafe directory
+     * query.
+     */
+    fun contentSizeMedianAbsDevUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeMedianAbsDev(entries)
+    }
+
     private fun sizeIqr(entries: List<RgssArchiveEntry>): Double {
         if (entries.size < 2) return 0.0
         val sizes = entries.map { it.contentSize.toDouble() }.sorted()
@@ -1498,6 +1559,25 @@ object RgssArchiveEntries {
                 fraction * (sizes[upper] - sizes[lower])
         }
         return percentile(0.75) - percentile(0.25)
+    }
+
+    private fun sizeMedianAbsDev(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.size < 2) return 0.0
+        val sizes = entries.map { it.contentSize.toDouble() }.sorted()
+        fun median(values: List<Double>): Double {
+            val mid = values.size / 2
+            return if (values.size % 2 == 1) {
+                values[mid]
+            } else {
+                (values[mid - 1] + values[mid]) / 2.0
+            }
+        }
+        val center = median(sizes)
+        val deviations = sizes.map { kotlin.math.abs(it - center) }
+            .sorted()
+        return median(deviations)
     }
 
     private fun sizeKurtosis(entries: List<RgssArchiveEntry>): Double {

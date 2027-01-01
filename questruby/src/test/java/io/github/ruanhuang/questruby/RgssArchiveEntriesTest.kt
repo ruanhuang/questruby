@@ -1739,4 +1739,84 @@ class RgssArchiveEntriesTest {
             RgssArchiveEntries.contentSizeIqrUnderWithExtensions(
                 index, "../Data", listOf("rxdata")))
     }
+
+    @Test
+    fun childFileSizeMedianAbsDevUsesDirectMatchesOnly() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            4.0,
+            RgssArchiveEntries.childFileSizeMedianAbsDev(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.childFileSizeMedianAbsDev(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.childFileSizeMedianAbsDev(
+                index, "../Data"))
+        assertEquals(
+            10.0,
+            RgssArchiveEntries
+                .childFileSizeMedianAbsDevWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .childFileSizeMedianAbsDevWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .childFileSizeMedianAbsDevWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
+
+    @Test
+    fun contentSizeMedianAbsDevUnderIncludesSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/huge.rxdata", 0, 100),
+                entry("Data/notes.txt", 100, 7),
+                entry("Data/big.rxdata", 107, 23),
+                entry("Data/small.RXDATA", 130, 3),
+            ))!!
+        assertEquals(
+            10.0,
+            RgssArchiveEntries.contentSizeMedianAbsDevUnder(
+                index, "data")!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries.contentSizeMedianAbsDevUnder(
+                index, "Missing")!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries.contentSizeMedianAbsDevUnder(
+                index, "../Data"))
+        assertEquals(
+            20.0,
+            RgssArchiveEntries
+                .contentSizeMedianAbsDevUnderWithExtensions(
+                    index, "DATA", listOf(".rxdata", "../txt"))!!,
+            0.001)
+        assertEquals(
+            0.0,
+            RgssArchiveEntries
+                .contentSizeMedianAbsDevUnderWithExtensions(
+                    index, "Data", listOf("png"))!!,
+            0.001)
+        assertNull(
+            RgssArchiveEntries
+                .contentSizeMedianAbsDevUnderWithExtensions(
+                    index, "../Data", listOf("rxdata")))
+    }
 }

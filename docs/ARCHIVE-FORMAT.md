@@ -159,6 +159,14 @@ kind, and `childFileSizeIqr` /
 range of direct-file sizes of one level, overall or for
 one file kind, and `contentSizeIqrUnder` /
 `contentSizeIqrUnderWithExtensions` give the same range
-for a whole folder tree, overall or for one file kind.
+for a whole folder tree, overall or for one file kind, and
+`childFileSizeMedianAbsDev` /
+`childFileSizeMedianAbsDevWithExtensions` give the median
+absolute deviation of direct-file sizes of one level,
+overall or for one file kind, and
+`contentSizeMedianAbsDevUnder` /
+`contentSizeMedianAbsDevUnderWithExtensions` give the same
+deviation for a whole folder tree, overall or for one
+file kind.
 Table parsing
 and decryption are pending.
