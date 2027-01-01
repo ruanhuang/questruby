@@ -123,5 +123,11 @@ whole folder tree, overall or for one file kind, and `childFileSizeVariance` /
 direct-file sizes of one level, overall or for one file kind, and
 `contentSizeVarianceUnder` / `contentSizeVarianceUnderWithExtensions`
 give the same variance for a whole folder tree, overall or for one
-file kind. Table parsing
+file kind, and `childFileSizeStdDev` /
+`childFileSizeStdDevWithExtensions` give the population standard
+deviation of direct-file sizes of one level, overall or for one
+file kind, and `contentSizeStdDevUnder` /
+`contentSizeStdDevUnderWithExtensions` give the same standard
+deviation for a whole folder tree, overall or for one file kind.
+Table parsing
 and decryption are pending.
