@@ -201,6 +201,35 @@ object RgssArchiveEntries {
     }
 
     /**
+     * Total content bytes of the direct file entries inside
+     * [directory] (subdirectory contents excluded), for size
+     * estimates over one folder level without recursing. Null
+     * for an unsafe directory query, zero when no file lives
+     * there.
+     */
+    fun totalChildFileSize(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Long? {
+        val files = childFiles(index, directory) ?: return null
+        return files.sumOf { it.contentSize }
+    }
+
+    /**
+     * The largest direct file entry inside [directory] by content
+     * size (ties keep the first in [childFiles] path order), for
+     * callers spotting the heavy file on one folder level. Null
+     * for an unsafe directory query or when no file lives there.
+     */
+    fun largestChildFile(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): RgssArchiveEntry? {
+        val files = childFiles(index, directory) ?: return null
+        return files.maxByOrNull { it.contentSize }
+    }
+
+    /**
      * Lists only the immediate subdirectory names inside
      * [directory] (not direct files), for callers walking the
      * archive folder tree level by level. Same sanitization,

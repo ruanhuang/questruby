@@ -92,5 +92,7 @@ same for one file kind below a directory, and
 `existsWithExtensions` probes an optional file by its
 extensionless name with the caller's extension list, and
 `countChildNames` / `hasChildNames` count and probe the names
-on one folder level.
+on one folder level, and `totalChildFileSize` /
+`largestChildFile` summarize the direct files of one level by
+content size.
 Table parsing and decryption are pending.
