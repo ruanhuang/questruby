@@ -90,5 +90,7 @@ on one level, and `hasUnder` answers whether anything lives below
 a directory at all, and `hasUnderWithExtensions` answers the
 same for one file kind below a directory, and
 `existsWithExtensions` probes an optional file by its
-extensionless name with the caller's extension list.
+extensionless name with the caller's extension list, and
+`countChildNames` / `hasChildNames` count and probe the names
+on one folder level.
 Table parsing and decryption are pending.

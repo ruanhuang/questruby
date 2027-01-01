@@ -172,6 +172,35 @@ object RgssArchiveEntries {
     }
 
     /**
+     * How many names [childNames] would list inside [directory]
+     * (direct files plus immediate subdirectories), for progress
+     * totals over one folder level without materializing the
+     * listing. Null for an unsafe directory query, zero when
+     * nothing lives there.
+     */
+    fun countChildNames(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Int? {
+        val names = childNames(index, directory) ?: return null
+        return names.size
+    }
+
+    /**
+     * Whether [directory] holds at least one direct file or
+     * immediate subdirectory, for callers deciding whether a
+     * folder level has anything to list at all. Null for an
+     * unsafe directory query, false when nothing lives there.
+     */
+    fun hasChildNames(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Boolean? {
+        val count = countChildNames(index, directory) ?: return null
+        return count > 0
+    }
+
+    /**
      * Lists only the immediate subdirectory names inside
      * [directory] (not direct files), for callers walking the
      * archive folder tree level by level. Same sanitization,

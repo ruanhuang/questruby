@@ -878,4 +878,27 @@ class RgssArchiveEntriesTest {
                 index, "../Graphics/hero", listOf("png")))
     }
 
+
+    @Test
+    fun countChildNamesCountsFilesAndSubdirectories() {
+        val index = RgssArchiveEntries.index(
+            listOf(
+                entry("Data/Sub/extra.rxdata", 0, 23),
+                entry("Data/notes.txt", 23, 7),
+                entry("readme.txt", 30, 5),
+            ))!!
+        assertEquals(2, RgssArchiveEntries.countChildNames(index, ""))
+        assertEquals(
+            2, RgssArchiveEntries.countChildNames(index, "DATA"))
+        assertEquals(
+            0,
+            RgssArchiveEntries.countChildNames(index, "Missing"))
+        assertNull(
+            RgssArchiveEntries.countChildNames(index, "../Data"))
+        assertEquals(true, RgssArchiveEntries.hasChildNames(index, ""))
+        assertEquals(
+            false,
+            RgssArchiveEntries.hasChildNames(index, "Missing"))
+        assertNull(RgssArchiveEntries.hasChildNames(index, "../Data"))
+    }
 }
