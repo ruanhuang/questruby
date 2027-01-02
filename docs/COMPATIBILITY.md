@@ -57,7 +57,22 @@ pseudo-handle from `GetModuleHandle(A/W)`, and `Sleep`
 (milliseconds, capped at 10 s), `QueryPerformanceCounter`/
 `QueryPerformanceFrequency` (microsecond count, 1,000,000 Hz,
 int64 buffer), `timeBeginPeriod`/`timeEndPeriod` (no-error 0),
-and `GetLocalTime`/`GetSystemTime` (SYSTEMTIME buffer). All
+`GetLocalTime`/`GetSystemTime` (SYSTEMTIME buffer),
+`GetLastError`/`SetLastError` (stored code),
+`GetCurrentProcessId`/`GetCurrentThreadId`, `GetVersion`
+(major 10), `GetCurrentDirectory(A/W)`/`SetCurrentDirectory(A/W)`,
+`GetModuleFileName(A/W)` (game root + `/Game.exe`),
+`GetTempPath(A/W)`, and file operations
+`CreateDirectory(A/W)`/`RemoveDirectory(A/W)`/`DeleteFile(A/W)`/
+`CopyFile(A/W)` (fail-if-exists honoured)/`MoveFile(Ex)(A/W)`/
+`GetFileAttributes(A/W)` (0x10 directory, 0x20 file, -1 missing)/
+`SetFileAttributes(A/W)`, `Beep` accepted,
+`GetEnvironmentVariable(A/W)`/`SetEnvironmentVariable(A/W)`,
+`GetUserName(A/W)`/`GetComputerName(A/W)` (neutral names, no host
+identity), `ShellExecute(A/W)` (success value, no host shell), and
+an in-memory registry stand-in (`RegCreateKeyEx`/`RegOpenKeyEx`
+pseudo-handle, `RegSetValueEx`/`RegQueryValueEx`/`RegDeleteValue`/
+`RegCloseKey`/`RegDeleteKey`, process-local only). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.

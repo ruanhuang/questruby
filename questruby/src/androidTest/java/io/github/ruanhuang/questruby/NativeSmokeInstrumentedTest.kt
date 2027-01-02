@@ -1130,12 +1130,27 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "qbuf = [0].pack('q<'); qpc = Win32API.new('kernel32', 'QueryPerformanceCounter', 'p', 'i'); qpf = Win32API.new('kernel32', 'QueryPerformanceFrequency', 'p', 'i'); ok1 = qpf.call(qbuf) == 1 && qbuf.unpack1('q<') == 1000000 && qpc.call(qbuf) == 1 && qbuf.unpack1('q<') > 0 && qpc.call(nil) == 0; ok2 = Win32API.new('winmm', 'timeBeginPeriod', 'i', 'i').call(1) == 0 && Win32API.new('winmm', 'timeEndPeriod', 'i', 'i').call(1) == 0; tbuf = [0].pack('v8'); ok3 = Win32API.new('kernel32', 'GetLocalTime', 'p', 'i').call(tbuf) == 1 && tbuf.unpack('v8')[0] >= 2026 && tbuf.unpack('v8')[1].between?(1, 12) && Win32API.new('kernel32', 'GetSystemTime', 'p', 'i').call(nil) == 0; ok1 && ok2 && ok3 ? 1 : 0",
+                "qbuf = [0].pack('q<'); qpc = Win32API.new('kernel32', 'QueryPerformanceCounter', 'p', 'i'); qpf = Win32API.new('kernel32', 'QueryPerformanceFrequency', 'p', 'i'); ok1 = qpf.call(qbuf) == 1 && qbuf.unpack1('q<') == 1000000 && qpc.call(qbuf) == 1 && qbuf.unpack1('q<') > 0 && qpc.call(nil) == 0; ok2 = Win32API.new('winmm', 'timeBeginPeriod', 'i', 'i').call(1) == 0 && Win32API.new('winmm', 'timeEndPeriod', 'i', 'i').call(1) == 0; tbuf = ([0] * 8).pack('v8'); ok3 = Win32API.new('kernel32', 'GetLocalTime', 'p', 'i').call(tbuf) == 1 && tbuf.unpack('v8')[0] >= 2026 && tbuf.unpack('v8')[1].between?(1, 12) && Win32API.new('kernel32', 'GetSystemTime', 'p', 'i').call(nil) == 0; ok1 && ok2 && ok3 ? 1 : 0",
                 1L,
             )
             assertEval(
                 engine,
                 "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); w = Win32API.new('kernel32', 'WritePrivateProfileStringA', 'pppp', 'i'); ok = w.call('Game', 'Title', 'Changed', path); buf2 = 'x' * 64; api.call('Game', 'Title', 'Def', buf2, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' && ok == 1 && buf2 == 'Changed' ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "buf = 'x' * 512; gcd = Win32API.new('kernel32', 'GetCurrentDirectoryA', 'ip', 'i'); ok1 = gcd.call(512, buf) == Dir.pwd.length && buf == Dir.pwd && gcd.call(0, nil) == Dir.pwd.length + 1; ok2 = Win32API.new('kernel32', 'GetVersion', '', 'i').call == 10 && Win32API.new('kernel32', 'GetCurrentProcessId', '', 'i').call == Process.pid && Win32API.new('kernel32', 'GetCurrentThreadId', '', 'i').call > 0; Win32API.new('kernel32', 'SetLastError', 'i', 'i').call(87); ok3 = Win32API.new('kernel32', 'GetLastError', '', 'i').call == 87; QuestRuby.last_win32_error = nil; ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "require 'fileutils'; root = '${runtimeRoot.absolutePath}/questruby_win32_synthetic'; FileUtils.rm_rf(root); cd = Win32API.new('kernel32', 'CreateDirectoryA', 'pp', 'i'); gfa = Win32API.new('kernel32', 'GetFileAttributesA', 'p', 'i'); ok1 = cd.call(root, nil) == 1 && gfa.call(root) == 0x10 && gfa.call(root + '/missing') == -1; File.write(root + '/a.txt', 'synthetic'); cp = Win32API.new('kernel32', 'CopyFileA', 'ppi', 'i'); ok2 = cp.call(root + '/a.txt', root + '/b.txt', 1) == 1 && cp.call(root + '/a.txt', root + '/b.txt', 1) == 0 && File.read(root + '/b.txt') == 'synthetic' && gfa.call(root + '/b.txt') == 0x20; mv = Win32API.new('kernel32', 'MoveFileA', 'pp', 'i'); del = Win32API.new('kernel32', 'DeleteFileA', 'p', 'i'); ok3 = mv.call(root + '/b.txt', root + '/c.txt') == 1 && del.call(root + '/a.txt') == 1 && del.call(root + '/c.txt') == 1 && Win32API.new('kernel32', 'RemoveDirectoryA', 'p', 'i').call(root) == 1; ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "buf = 'x' * 64; sev = Win32API.new('kernel32', 'SetEnvironmentVariableA', 'pp', 'i'); gev = Win32API.new('kernel32', 'GetEnvironmentVariableA', 'ppi', 'i'); ok1 = sev.call('QUESTRUBY_SYNTHETIC', 'yes') == 1 && gev.call('QUESTRUBY_SYNTHETIC', buf, 64) == 3 && buf == 'yes'; sev.call('QUESTRUBY_SYNTHETIC', nil); buf2 = 'x' * 64; ok1 = ok1 && gev.call('QUESTRUBY_SYNTHETIC', buf2, 64) == 0; ubuf = 'x' * 64; ok2 = Win32API.new('advapi32', 'GetUserNameA', 'pp', 'i').call(ubuf, nil) == 1 && ubuf == 'Player' && Win32API.new('shell32', 'ShellExecuteA', 'pppppi', 'i').call(0, 'open', 'https://example.invalid', nil, nil, 1) > 32; hbuf = [0].pack('l<'); ok3 = Win32API.new('advapi32', 'RegCreateKeyExA', 'ppippppp', 'i').call(0, 'Software\\\\QuestRubySynthetic', 0, nil, 0, 0, nil, hbuf) == 0 && hbuf.unpack1('l<') == 1; Win32API.new('advapi32', 'RegSetValueExA', 'ipiipp', 'i').call(1, 'Synthetic', 0, 1, 'stored', 7); vbuf = 'x' * 64; ok3 = ok3 && Win32API.new('advapi32', 'RegQueryValueExA', 'ippppp', 'i').call(1, 'Synthetic', nil, nil, vbuf, nil) == 0 && vbuf == 'stored' && Win32API.new('advapi32', 'RegQueryValueExA', 'ippppp', 'i').call(1, 'Missing', nil, nil, vbuf, nil) == 2; QuestRuby.registry_store = nil; ok1 && ok2 && ok3 ? 1 : 0",
                 1L,
             )
             // Structured error reporting: a broken synthetic script
