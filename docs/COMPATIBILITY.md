@@ -116,7 +116,19 @@ name, `GetLastError` 183), `ReleaseMutex`/`CloseHandle`,
 (`PeekMessage`/`GetMessage` report none, `TranslateMessage`/
 `DispatchMessage` accepted), `RegisterClass(A/W)` atom,
 `GetClassName(A/W)`, `GetWindowThreadProcessId`,
-`IsWindowUnicode` (0) and `GetMessageTime`. All
+`IsWindowUnicode` (0) and `GetMessageTime`. clipboard text stand-in (`OpenClipboard`/`EmptyClipboard`/
+`SetClipboardData`/`GetClipboardData` CF_TEXT/CF_UNICODETEXT,
+process-local, no host clipboard), `GlobalAlloc`/`LocalAlloc`/
+`HeapAlloc`/`VirtualAlloc` buffer handles with `GlobalLock`
+(mutable buffer)/`GlobalUnlock`/`GlobalFree`/`GlobalSize`,
+`GetFullPathName(A/W)`, `GetFileAttributesEx(A/W)`,
+`SearchPath(A/W)`, `GetLogicalDriveStrings(A/W)` (drive C),
+`GetVolumeInformation(A/W)` (neutral volume), `FormatMessage(A/W)`,
+`IsDebuggerPresent` (0), `OutputDebugString(A/W)` accepted,
+`GetSystemInfo`/`GlobalMemoryStatusEx` buffers, and process
+stand-ins (`OpenProcess`, `DuplicateHandle`,
+`GetExitCodeProcess` 259, `TerminateProcess`/`ExitProcess`
+never terminate the host). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
