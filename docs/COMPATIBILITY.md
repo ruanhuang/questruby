@@ -140,7 +140,19 @@ buffers, `GetModuleHandle(Ex)`, `GetCommandLine`,
 `GetVersionEx` (6.1.7601 stand-in), `GetComputerName`,
 `GetWindowsDirectory`, `MulDiv`, `CompareFileTime`,
 local/UTC FILETIME conversion, `GetTimeZoneInformation`,
-and `lstrcpyn`. All
+`lstrcpyn`, `GetTempFileName`, `PathFileExists`/
+`PathIsDirectory`, `GetFileTime`/`SetFileTime`,
+DOS-date FILETIME conversion, `GetStdHandle`,
+console stand-ins (`AllocConsole`/`FreeConsole`,
+console title/code page), `GetStartupInfo`,
+`GetEnvironmentStrings`, process/system time
+buffers, and `CreateProcess` refused (never spawns
+a host process), shlwapi path helpers
+(`PathFindExtension`/`PathRemoveExtension`,
+`PathFindFileName`/`PathStripPath`,
+`PathRemoveFileSpec`, `PathCombine`/`PathAppend`),
+`IsCharAlpha`/`IsCharAlphaNumeric`/`IsCharLower`/
+`IsCharUpper`, and `CharNext`/`CharPrev`. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
