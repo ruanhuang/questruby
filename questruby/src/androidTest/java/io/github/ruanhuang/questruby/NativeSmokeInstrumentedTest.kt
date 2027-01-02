@@ -2298,7 +2298,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
 # state, weather/fog/screen effects, an autonomous event move
 # route with a conditional branch, a show/move/erase
-# picture, and an 1800-frame
+# picture, a battle animation with damage/blink, and an
+# 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2386,6 +2387,7 @@ module SampleGame
       scene_weather
       scene_event_route
       scene_picture
+      scene_animation
       scene_soak
       @log << 'done'
       @result
@@ -2752,6 +2754,39 @@ module SampleGame
       mark(8388608) if shown && !pic.visible
       pic.dispose
     end
+    def scene_animation
+      # Battle animation surface: RPG::Animation data (frames and a
+      # timing) played on an RPG::Sprite with damage digits and
+      # blink, the way a battle scene drives effects per frame.
+      anim = RPG::Animation.new
+      anim.id = 1; anim.name = 'Spark'
+      anim.animation_name = 'Spark'; anim.position = 1
+      anim.frame_max = 4
+      anim.frames = Array.new(4) do
+        f = RPG::Animation::Frame.new
+        f.cell_max = 1; f.cell_data = Table.new(1, 8); f
+      end
+      timing = RPG::Animation::Timing.new
+      timing.frame = 2; timing.flash_scope = 1
+      timing.flash_duration = 5
+      anim.timings = [timing]
+      battler = RPG::Sprite.new
+      battler.bitmap = Bitmap.new(48, 48)
+      battler.bitmap.fill_rect(0, 0, 48, 48, Color.new(80, 160, 200))
+      battler.animation(anim, true)
+      battler.damage(37, true)
+      battler.blink_on
+      started = battler.effect? && battler.blink?
+      45.times { battler.update; frame }
+      battler.animation(nil, false)
+      battler.blink_off
+      battler.whiten
+      16.times { battler.update; frame }
+      mark(16777216) if started && !battler.effect? &&
+        !battler.blink? && anim.frames.size == 4 &&
+        anim.timings[0].frame == 2 && anim.frame_max == 4
+      battler.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -2826,8 +2861,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 16777215 = all stages incl. picture + soak)
-# plus 16777216 when every other harness check also passes. Any
+# (stage bitmask, 33554431 = all stages incl. animation + soak)
+# plus 33554432 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -2917,7 +2952,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 16777216 : 0))
+    codes << (SampleGame.result + (ok ? 33554432 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2930,7 +2965,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [33554431, 33554431, 33554431]
+unless codes == [67108863, 67108863, 67108863]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

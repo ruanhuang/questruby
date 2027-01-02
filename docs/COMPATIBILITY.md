@@ -17,8 +17,8 @@ transfer between two maps, menu, turn-based battle, save/load,
 `RPG::*` database files, RTP picture lookup, and
 shop/equip/status scenes, looping BGM/BGS audio state,
 weather/fog/screen effects, an autonomous event move route with
-conditional branch, a show/move/erase picture, and an
-1800-frame soak scene),
+conditional branch, a show/move/erase picture, a battle
+animation with damage/blink, and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions
