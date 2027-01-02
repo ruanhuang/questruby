@@ -2,7 +2,8 @@
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
-# RTP-only picture, and shop/equip/status scenes -- without
+# RTP-only picture, shop/equip/status scenes, and looping
+# BGM/BGS audio state -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -85,6 +86,7 @@ module SampleGame
       scene_shop
       scene_equip
       scene_status
+      scene_audio
       @log << 'done'
       @result
     end
@@ -164,7 +166,7 @@ module SampleGame
           @variables[2] = turns
           @actor.gain_exp(25)
           @actor.gold += 30
-          mark(16) if turns == 3 && @actor.hp == 42
+          mark(16) if turns == 3 && @actor.hp == 52
           break
         end
         @actor.hp -= enemy_atk
@@ -257,7 +259,7 @@ module SampleGame
       before = @actor.hp
       @actor.hp = [@actor.hp + items[1].recover_hp,
         @actor.max_hp].min
-      mark(8192) if @actor.hp == before + 10
+      mark(8192) if before == 52 && @actor.hp == 60
       marker = Bitmap.new('Graphics/Pictures/rtp_marker')
       mark(16384) if marker.loaded? && marker.width == 2 &&
         marker.height == 2 &&
@@ -323,6 +325,28 @@ module SampleGame
       mark(131072) if lines[0] == 'Hero Lv2' &&
         lines[2] == 'ATK 20 Sword' && lines[3] == 'Gold 5'
       win.dispose
+    end
+
+    def scene_audio
+      # BGM/BGS are the looping kinds (host player loops them,
+      # ME/SE play once); exercise state, last, fade/stop, replay.
+      RPG::BGM.new('Field', 80, 100).play(1200)
+      RPG::BGS.new('Rain', 60, 90).play
+      RPG::ME.new('Fanfare', 70, 100).play
+      mark(262144) if Audio.state(:bgm) == ['Field', 80, 100] &&
+        Audio.state(:bgs) == ['Rain', 60, 90] &&
+        Audio.state(:me) == ['Fanfare', 70, 100] &&
+        RPG::BGM.last.name == 'Field' &&
+        RPG::BGS.last.name == 'Rain' &&
+        RPG::ME.last.name == 'Fanfare'
+      RPG::BGS.fade(500)
+      RPG::ME.stop
+      faded = Audio.state(:bgs).nil? && Audio.state(:me).nil?
+      RPG::BGM.new('Town', 75, 105).play
+      mark(524288) if faded &&
+        Audio.state(:bgm) == ['Town', 75, 105] &&
+        RPG::BGM.last.name == 'Town'
+      RPG::BGM.stop
     end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,

@@ -2295,7 +2295,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
-# RTP-only picture, and shop/equip/status scenes -- without
+# RTP-only picture, shop/equip/status scenes, and looping
+# BGM/BGS audio state -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -2378,6 +2379,7 @@ module SampleGame
       scene_shop
       scene_equip
       scene_status
+      scene_audio
       @log << 'done'
       @result
     end
@@ -2457,7 +2459,7 @@ module SampleGame
           @variables[2] = turns
           @actor.gain_exp(25)
           @actor.gold += 30
-          mark(16) if turns == 3 && @actor.hp == 42
+          mark(16) if turns == 3 && @actor.hp == 52
           break
         end
         @actor.hp -= enemy_atk
@@ -2550,7 +2552,7 @@ module SampleGame
       before = @actor.hp
       @actor.hp = [@actor.hp + items[1].recover_hp,
         @actor.max_hp].min
-      mark(8192) if @actor.hp == before + 10
+      mark(8192) if before == 52 && @actor.hp == 60
       marker = Bitmap.new('Graphics/Pictures/rtp_marker')
       mark(16384) if marker.loaded? && marker.width == 2 &&
         marker.height == 2 &&
@@ -2617,6 +2619,28 @@ module SampleGame
         lines[2] == 'ATK 20 Sword' && lines[3] == 'Gold 5'
       win.dispose
     end
+
+    def scene_audio
+      # BGM/BGS are the looping kinds (host player loops them,
+      # ME/SE play once); exercise state, last, fade/stop, replay.
+      RPG::BGM.new('Field', 80, 100).play(1200)
+      RPG::BGS.new('Rain', 60, 90).play
+      RPG::ME.new('Fanfare', 70, 100).play
+      mark(262144) if Audio.state(:bgm) == ['Field', 80, 100] &&
+        Audio.state(:bgs) == ['Rain', 60, 90] &&
+        Audio.state(:me) == ['Fanfare', 70, 100] &&
+        RPG::BGM.last.name == 'Field' &&
+        RPG::BGS.last.name == 'Rain' &&
+        RPG::ME.last.name == 'Fanfare'
+      RPG::BGS.fade(500)
+      RPG::ME.stop
+      faded = Audio.state(:bgs).nil? && Audio.state(:me).nil?
+      RPG::BGM.new('Town', 75, 105).play
+      mark(524288) if faded &&
+        Audio.state(:bgm) == ['Town', 75, 105] &&
+        RPG::BGM.last.name == 'Town'
+      RPG::BGM.stop
+    end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,
         'y' => @player_y, 'chest' => @chest_open,
@@ -2654,11 +2678,12 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation returns SampleGame.result
-# (stage bitmask, 262143 = all stages) plus 10000 when every other
+# (stage bitmask, 1048575 = all stages) plus 1048576 when every other
 # harness check also passes, so a failure value shows exactly
 # which generation and which stages completed. Generations are
-# packed into one Long: ((g1 * 300000) + g2) * 300000 + g3,
-# expected ((272143 * 300000) + 272143) * 300000 + 272143.
+# packed into one Long: ((g1 * 2097152) + g2) * 2097152 + g3,
+# expected ((2097151 * 2097152) + 2097151) * 2097152 + 2097151
+# = Long.MAX_VALUE.
 codes = []
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
@@ -2745,7 +2770,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 10000 : 0))
+    codes << (SampleGame.result + (ok ? 1048576 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2758,9 +2783,9 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-((codes[0] * 300000) + codes[1]) * 300000 + codes[2]
+((codes[0] * 2097152) + codes[1]) * 2097152 + codes[2]
                 """.trimIndent(),
-                24492951643172143L,
+                9223372036854775807L,
             )
         }
     }
