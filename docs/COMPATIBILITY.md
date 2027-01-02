@@ -32,7 +32,8 @@ its own `Viewport`, `Font` defaults inherited by new fonts
 with a resized `Table`, a `Tilemap` with autotiles/
 priorities scrolling in its own `Viewport`, `Color`/`Tone`/
 `Rect` value objects, a transformed `Sprite` with cropped
-`src_rect`/flash/dup, and an 1800-frame soak scene),
+`src_rect`/flash/dup, window metrics with windowskin
+text colours, and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions

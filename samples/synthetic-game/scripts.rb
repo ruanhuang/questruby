@@ -17,7 +17,8 @@
 # defaults with a resized data table, a tilemap with
 # autotiles/priorities scrolling in its own viewport,
 # colour/tone/rect value objects, a transformed sprite with
-# cropped src_rect/flash/dup, and an 1800-frame soak scene
+# cropped src_rect/flash/dup, window metrics with
+# windowskin text colours, and an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -120,6 +121,7 @@ module SampleGame
       scene_tilemap_scroll
       scene_value_objects
       scene_sprite_transform
+      scene_window_metrics
       scene_soak
       @log << 'done'
       @result
@@ -1316,6 +1318,96 @@ module SampleGame
       mark(274877906944) if full && cropped && clamped &&
         flash_start && flash_mid && dup_ok && flash_done &&
         cleared && disposed
+    end
+    def scene_window_metrics
+      # Window metrics: menu/message scripts size contents from
+      # padding, fade opacity layers, move/resize windows, and
+      # read text colours from the 128x128 windowskin palette.
+      win = Window.new(10, 20, 200, 120)
+      defaults = win.x == 10 && win.y == 20 && win.width == 200 &&
+        win.height == 120 && win.padding == 12 &&
+        win.padding_bottom == 12 && win.contents_width == 176 &&
+        win.contents_height == 96 && win.opacity == 255 &&
+        win.back_opacity == 255 && win.contents_opacity == 255 &&
+        win.openness == 255 && win.open? && !win.close? &&
+        win.active && win.visible && win.arrows_visible &&
+        !win.pause && win.cursor_rect == Rect.new(0, 0, 0, 0) &&
+        win.windowskin.nil? && win.contents.nil? &&
+        Window.registry.include?(win)
+      win.padding = 16; win.padding_bottom = 20
+      padded = win.contents_width == 168 &&
+        win.contents_height == 84
+      win.padding = -5; win.padding_bottom = -1
+      padded = padded && win.padding == 0 &&
+        win.padding_bottom == 0 && win.contents_width == 200 &&
+        win.contents_height == 120
+      win.padding = 12; win.padding_bottom = 12
+      win.opacity = 999; win.back_opacity = -3
+      win.contents_opacity = 300; win.openness = -1
+      clamped = win.opacity == 255 && win.back_opacity == 0 &&
+        win.contents_opacity == 255 && win.openness == 0 &&
+        win.close? && !win.open?
+      win.opacity = 180; win.back_opacity = 200
+      win.contents_opacity = 150; win.openness = 255
+      clamped = clamped && win.opacity == 180 &&
+        win.back_opacity == 200 && win.contents_opacity == 150 &&
+        win.open?
+      moved = win.move(30, 40, 160, 96).equal?(win) &&
+        win.x == 30 && win.y == 40 && win.width == 160 &&
+        win.height == 96 && win.contents_width == 136 &&
+        win.contents_height == 72
+      win.width = -10; win.height = -10
+      moved = moved && win.width == 0 && win.height == 0 &&
+        win.contents_width == 0 && win.contents_height == 0
+      win.move(30, 40, 160, 96)
+      win.padding = 100; win.padding_bottom = 100
+      moved = moved && win.contents_width == 0 &&
+        win.contents_height == 0
+      win.padding = 12; win.padding_bottom = 12
+      win.cursor_rect = Rect.new(4, 8, -10, 24)
+      cursor = win.cursor_rect.x == 4 && win.cursor_rect.y == 8 &&
+        win.cursor_rect.width == 0 && win.cursor_rect.height == 24
+      win.cursor_rect = Rect.new(0, 0, 120, 24)
+      cursor = cursor && win.cursor_rect.width == 120
+      white = win.text_color(0)
+      no_skin = white.red == 255 && white.green == 255 &&
+        white.blue == 255 && white.alpha == 255 &&
+        win.frame_bitmap.nil?
+      small = Bitmap.new(64, 64)
+      win.windowskin = small
+      wrong_size = win.text_color(1).red == 255 &&
+        win.frame_bitmap.nil?
+      small.dispose
+      skin = Bitmap.new(128, 128)
+      skin.fill_rect(64, 96, 8, 8, Color.new(10, 20, 30))
+      skin.fill_rect(72, 96, 8, 8, Color.new(40, 50, 60))
+      skin.fill_rect(120, 120, 8, 8, Color.new(70, 80, 90))
+      win.windowskin = skin
+      c0 = win.text_color(0); c1 = win.text_color(1)
+      c31 = win.text_color(31)
+      palette = c0.red == 10 && c0.green == 20 && c0.blue == 30 &&
+        c1.red == 40 && c1.green == 50 && c1.blue == 60 &&
+        c31.red == 70 && c31.green == 80 && c31.blue == 90 &&
+        win.text_color(99).red == 70 &&
+        win.text_color(-3).red == 10
+      frame = win.frame_bitmap
+      framed = !frame.nil? && frame.width == 160 &&
+        frame.height == 96 && win.frame_bitmap.equal?(frame)
+      contents = Bitmap.new(win.contents_width, win.contents_height)
+      contents.draw_text(0, 0, 136, 24, 'Metrics')
+      win.contents = contents
+      framed = framed && win.contents.equal?(contents)
+      10.times { frame }
+      skin.dispose
+      after_dispose = win.text_color(0).red == 255 &&
+        win.frame_bitmap.nil?
+      win.dispose
+      disposed = win.disposed? &&
+        !Window.registry.include?(win) && !contents.disposed?
+      contents.dispose
+      mark(549755813888) if defaults && padded && clamped &&
+        moved && cursor && no_skin && wrong_size && palette &&
+        framed && after_dispose && disposed
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
