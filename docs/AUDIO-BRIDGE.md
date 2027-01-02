@@ -52,6 +52,14 @@ the loop end is the file end). Missing/invalid tags fall back
 to whole-file looping. XP does not use these tags. Seek
 precision is the platform player's, not sample-exact.
 
+MIDI: `.mid`/`.midi` resolve like other audio and play through
+the platform player; Android's supported-formats table lists
+MIDI type 0 and 1 (.mid) decoding, so no bundled synth is
+needed. SoundFont quality is the device's, and pitch/position
+behaviour for MIDI is whatever the platform player reports.
+A synthetic type-0 fixture proves start + advancing position
+on the emulator (`AudioMidiInstrumentedTest`).
+
 Not yet claimed: ME-over-BGM ducking, WMA decoding
 (platform-dependent), and audible verification on a real
 device.

@@ -3,7 +3,8 @@
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
-# state, and an 1800-frame soak scene -- without
+# state, weather/fog/screen effects, and an 1800-frame
+# soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -87,6 +88,7 @@ module SampleGame
       scene_equip
       scene_status
       scene_audio
+      scene_weather
       scene_soak
       @log << 'done'
       @result
@@ -348,6 +350,42 @@ module SampleGame
         Audio.state(:bgm) == ['Town', 75, 105] &&
         RPG::BGM.last.name == 'Town'
       RPG::BGM.stop
+    end
+    def scene_weather
+      # Weather + fog plane + viewport flash + screen fade, the
+      # screen-effect surface a map scene drives every frame.
+      viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
+      weather = RPG::Weather.new(viewport)
+      weather.type = 99
+      clamped_type = weather.type == 3
+      weather.type = 1
+      weather.max = 99
+      fog = Plane.new(viewport)
+      fog.bitmap = Bitmap.new(64, 64)
+      fog.bitmap.fill_rect(0, 0, 64, 64, Color.new(180, 190, 200, 90))
+      fog.opacity = 64
+      fog.zoom_x = 2.0; fog.zoom_y = 2.0
+      fog.blend_type = 1
+      viewport.flash(Color.new(255, 255, 255, 128), 10)
+      flash_mid = nil
+      30.times do |i|
+        weather.ox = i; weather.oy = i * 2
+        fog.ox = i * 3; fog.oy = i
+        weather.update; fog.update; viewport.update
+        flash_mid = viewport.flash_rgba if i == 4
+        frame
+      end
+      flash_done = viewport.flash_rgba.nil?
+      Graphics.fadeout(10)
+      dark = Graphics.brightness == 0
+      Graphics.fadein(10)
+      mark(2097152) if clamped_type && weather.type == 1 &&
+        weather.max == 40 && weather.ox == 29 && weather.oy == 58 &&
+        fog.opacity == 64 && fog.zoom_x == 2.0 &&
+        fog.blend_type == 1 && fog.ox == 87 && fog.oy == 29 &&
+        !flash_mid.nil? && flash_mid[3] > 0 && flash_mid[3] < 128 &&
+        flash_done && dark && Graphics.brightness == 255
+      fog.dispose; weather.dispose; viewport.dispose
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,

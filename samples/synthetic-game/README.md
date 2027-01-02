@@ -23,6 +23,8 @@ data:
   scene (weapon raises effective ATK), and status scene,
 - looping-audio scene (BGM/BGS loop kinds + ME state/`last`,
   fade/stop, BGM replay),
+- weather/fog scene (`RPG::Weather` clamps, fog `Plane`,
+  viewport flash fade, `Graphics` fadeout/fadein),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 
@@ -31,7 +33,7 @@ data:
 synthetic `Data/Map001`/`Map002`, feeds scripted input through
 `QuestRuby.input_source`, and boots it through
 `QuestRuby::Boot.load_game_scripts` for each generation, asserting
-`SampleGame.result == 2097151` (all twenty-one stages completed). It runs in
+`SampleGame.result == 4194303` (all twenty-two stages completed). It runs in
 the host smoke (`native/questruby_host_smoke.c`, reading this file
 from the checkout) and on the Android emulator (instrumented test,
 source embedded verbatim because the emulator has no checkout; keep
