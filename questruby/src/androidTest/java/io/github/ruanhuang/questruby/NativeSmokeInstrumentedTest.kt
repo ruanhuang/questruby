@@ -2304,7 +2304,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # and boarding a boat vehicle, screen shake with a colour-tone
 # change and map scroll, a name-input window driven by held-key
 # repeat and diagonal input, a freeze/transition with a
-# window opening and closing over gradient/blit contents, and
+# window opening and closing over gradient/blit contents, a
+# wave/bush sprite over hue-shifted and blurred bitmaps, and
 # an 1800-frame soak scene
 # -- without
 # any proprietary script,
@@ -2400,6 +2401,7 @@ module SampleGame
       scene_screen_effects
       scene_name_input
       scene_transition_window
+      scene_wave_bitmap
       scene_soak
       @log << 'done'
       @result
@@ -3128,6 +3130,52 @@ module SampleGame
         !win.opening? && !win.closing?
       win.dispose
     end
+    def scene_wave_bitmap
+      # Wave/bush sprite + bitmap effects: a water sprite with
+      # wave amplitude/length/speed and bush depth/opacity (the
+      # tall-grass/water surface), over bitmaps run through
+      # hue_change, blur and radial_blur with exact pixel math.
+      water = Sprite.new
+      water.bitmap = Bitmap.new(64, 32)
+      water.bitmap.fill_rect(0, 0, 64, 32, Color.new(40, 90, 200))
+      water.wave_amp = -5
+      clamped = water.wave_amp == 0
+      water.wave_amp = 8
+      water.wave_length = 90
+      water.wave_speed = 180
+      water.wave_phase = 400
+      clamped = clamped && water.wave_phase == 360.0
+      water.wave_phase = 0
+      water.bush_depth = 12
+      water.bush_opacity = 999
+      clamped = clamped && water.bush_opacity == 255
+      water.bush_opacity = 200
+      30.times { water.update; frame }
+      waved = clamped && water.wave_amp == 8 &&
+        water.wave_length == 90 && water.wave_speed == 180 &&
+        water.wave_phase == 90.0 && water.bush_depth == 12 &&
+        water.bush_opacity == 200
+      hue = Bitmap.new(2, 2)
+      hue.fill_rect(0, 0, 2, 2, Color.new(255, 0, 0))
+      hue.hue_change(120)
+      green = hue.get_pixel(0, 0) == Color.new(0, 255, 0, 255)
+      hue.hue_change(120)
+      blue = hue.get_pixel(1, 1) == Color.new(0, 0, 255, 255)
+      soft = Bitmap.new(3, 3)
+      soft.fill_rect(0, 0, 3, 3, Color.new(0, 0, 0))
+      soft.set_pixel(1, 1, Color.new(255, 255, 255))
+      soft.blur
+      blurred = soft.get_pixel(1, 1) == Color.new(28, 28, 28, 255) &&
+        soft.get_pixel(0, 0) == Color.new(64, 64, 64, 255) &&
+        soft.get_pixel(1, 0) == Color.new(43, 43, 43, 255)
+      radial = Bitmap.new(5, 5)
+      radial.fill_rect(0, 0, 5, 5, Color.new(10, 20, 30))
+      radial.radial_blur(30, 4)
+      spun = radial.get_pixel(2, 2) == Color.new(10, 20, 30, 255) &&
+        radial.get_pixel(0, 0) == Color.new(10, 20, 30, 255)
+      mark(4294967296) if waved && green && blue && blurred && spun
+      water.dispose; hue.dispose; soft.dispose; radial.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3202,8 +3250,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 2147483647 = all stages incl. transition/window
-# + soak) plus 2147483648 when every other harness check also passes. Any
+# (stage bitmask, 8589934591 = all stages incl. wave/bitmap
+# + soak) plus 8589934592 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -3293,7 +3341,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 2147483648 : 0))
+    codes << (SampleGame.result + (ok ? 8589934592 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3306,7 +3354,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [4294967295, 4294967295, 4294967295]
+unless codes == [17179869183, 17179869183, 17179869183]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

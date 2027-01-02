@@ -36,6 +36,8 @@ data:
 - transition/window scene (`Graphics.freeze`/`transition`,
   window openness open/close, gradient/`blt`/`stretch_blt`
   contents, `text_size`),
+- wave/bitmap scene (sprite wave/bush state, `hue_change`,
+  `blur`, `radial_blur` pixel math),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 

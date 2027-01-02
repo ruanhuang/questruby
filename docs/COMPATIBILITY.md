@@ -24,7 +24,8 @@ followers trailing the leader and boarding a boat vehicle,
 screen shake with colour-tone change and map scroll,
 a name-input window driven by held-key repeat and diagonal
 input, a freeze/transition with a window opening and closing
-over gradient/blit contents, and an 1800-frame soak scene),
+over gradient/blit contents, a wave/bush sprite over
+hue-shifted and blurred bitmaps, and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions

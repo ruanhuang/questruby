@@ -11,7 +11,8 @@
 # and boarding a boat vehicle, screen shake with a colour-tone
 # change and map scroll, a name-input window driven by held-key
 # repeat and diagonal input, a freeze/transition with a
-# window opening and closing over gradient/blit contents, and
+# window opening and closing over gradient/blit contents, a
+# wave/bush sprite over hue-shifted and blurred bitmaps, and
 # an 1800-frame soak scene
 # -- without
 # any proprietary script,
@@ -107,6 +108,7 @@ module SampleGame
       scene_screen_effects
       scene_name_input
       scene_transition_window
+      scene_wave_bitmap
       scene_soak
       @log << 'done'
       @result
@@ -834,6 +836,52 @@ module SampleGame
         transitioned && closed_at == 6 && win.openness == 0 &&
         !win.opening? && !win.closing?
       win.dispose
+    end
+    def scene_wave_bitmap
+      # Wave/bush sprite + bitmap effects: a water sprite with
+      # wave amplitude/length/speed and bush depth/opacity (the
+      # tall-grass/water surface), over bitmaps run through
+      # hue_change, blur and radial_blur with exact pixel math.
+      water = Sprite.new
+      water.bitmap = Bitmap.new(64, 32)
+      water.bitmap.fill_rect(0, 0, 64, 32, Color.new(40, 90, 200))
+      water.wave_amp = -5
+      clamped = water.wave_amp == 0
+      water.wave_amp = 8
+      water.wave_length = 90
+      water.wave_speed = 180
+      water.wave_phase = 400
+      clamped = clamped && water.wave_phase == 360.0
+      water.wave_phase = 0
+      water.bush_depth = 12
+      water.bush_opacity = 999
+      clamped = clamped && water.bush_opacity == 255
+      water.bush_opacity = 200
+      30.times { water.update; frame }
+      waved = clamped && water.wave_amp == 8 &&
+        water.wave_length == 90 && water.wave_speed == 180 &&
+        water.wave_phase == 90.0 && water.bush_depth == 12 &&
+        water.bush_opacity == 200
+      hue = Bitmap.new(2, 2)
+      hue.fill_rect(0, 0, 2, 2, Color.new(255, 0, 0))
+      hue.hue_change(120)
+      green = hue.get_pixel(0, 0) == Color.new(0, 255, 0, 255)
+      hue.hue_change(120)
+      blue = hue.get_pixel(1, 1) == Color.new(0, 0, 255, 255)
+      soft = Bitmap.new(3, 3)
+      soft.fill_rect(0, 0, 3, 3, Color.new(0, 0, 0))
+      soft.set_pixel(1, 1, Color.new(255, 255, 255))
+      soft.blur
+      blurred = soft.get_pixel(1, 1) == Color.new(28, 28, 28, 255) &&
+        soft.get_pixel(0, 0) == Color.new(64, 64, 64, 255) &&
+        soft.get_pixel(1, 0) == Color.new(43, 43, 43, 255)
+      radial = Bitmap.new(5, 5)
+      radial.fill_rect(0, 0, 5, 5, Color.new(10, 20, 30))
+      radial.radial_blur(30, 4)
+      spun = radial.get_pixel(2, 2) == Color.new(10, 20, 30, 255) &&
+        radial.get_pixel(0, 0) == Color.new(10, 20, 30, 255)
+      mark(4294967296) if waved && green && blue && blurred && spun
+      water.dispose; hue.dispose; soft.dispose; radial.dispose
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
