@@ -328,7 +328,29 @@ firmware-table access refused
 refused (`StartDocPrinter`/`GetPrinter`/
 `EnumJobs`/`GetDefaultPrinter` 0,
 `DocumentProperties` -1), and scanner
-TWAIN refused (`DSM_Entry` 1). All
+TWAIN refused (`DSM_Entry` 1), smartcard
+refused (`SCardEstablishContext`
+SCARD_E_NO_SERVICE), biometric refused
+(`WinBioOpenSession` E_NOTIMPL), WLAN
+refused (`WlanOpenHandle` 5), FTP refused
+(`FtpOpenFile` 0), domain-controller lookup
+refused (`DsGetDcName` 1355), ICMP refused
+(`IcmpCreateFile` -1, `GetBestRoute` 87),
+WebSocket refused (`WebSocketCreateClient`
+E_NOTIMPL), HTTP server refused
+(`HttpInitialize` 5), sensor/location/NFC/
+Bluetooth GATT refused (E_NOTIMPL), and
+process-identity/logon refused
+(`QueryFullProcessImageName`/`LogonUser`
+0), COM class/storage/marshal refused
+(`CoGetClassObject` REGDB_E_CLASSNOTREG,
+`StgCreateDocfile`/`CoMarshalInterface`
+E_NOTIMPL), type-library refused
+(`LoadTypeLib` TYPE_E_CANTLOADLIBRARY),
+Automation strings/variants/safe-arrays
+neutral 0, and network-drive refused
+(`WNetAddConnection2` ERROR_NO_NETWORK
+1222, `NetUseAdd` 53). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
