@@ -26,7 +26,9 @@ data:
 - weather/fog scene (`RPG::Weather` clamps, fog `Plane`,
   viewport flash fade, `Graphics` fadeout/fadein),
 - event-route scene (autonomous NPC move route with wait/turn
-  and a switch/variable conditional branch)
+  and a switch/variable conditional branch),
+- picture scene (show/move/erase with zoom, angle, opacity,
+  tone, blend and mirror interpolated over 60 frames),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 
@@ -35,7 +37,7 @@ data:
 synthetic `Data/Map001`/`Map002`, feeds scripted input through
 `QuestRuby.input_source`, and boots it through
 `QuestRuby::Boot.load_game_scripts` for each generation, asserting
-`SampleGame.result == 4194303` (all twenty-two stages completed). It runs in
+`SampleGame.result == 16777215` (all twenty-four stages completed). It runs in
 the host smoke (`native/questruby_host_smoke.c`, reading this file
 from the checkout) and on the Android emulator (instrumented test,
 source embedded verbatim because the emulator has no checkout; keep
@@ -45,6 +47,6 @@ Purpose: expose real compatibility gaps in the core runtime. New
 Win32API functions are added only when this game (or a real
 user-supplied game) proves one missing.
 
-Next slices, in order: XP windowskin evidence; MIDI/loop-point evidence. Each
+Next slices, in order: XP windowskin evidence. Each
 slice extends the result bitmask and must stay green on host and
 emulator before the next slice starts.

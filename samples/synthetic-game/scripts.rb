@@ -4,7 +4,8 @@
 # turn-based battle, save/load, RPG::* database files, an
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
 # state, weather/fog/screen effects, an autonomous event move
-# route with a conditional branch, and an 1800-frame
+# route with a conditional branch, a show/move/erase
+# picture, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -91,6 +92,7 @@ module SampleGame
       scene_audio
       scene_weather
       scene_event_route
+      scene_picture
       scene_soak
       @log << 'done'
       @result
@@ -425,6 +427,37 @@ module SampleGame
         waited == 2 && direction == 8 && branch == :rich &&
         @variables[3] == 12 && npc.x == 96 && npc.y == 64
       npc.dispose
+    end
+    def scene_picture
+      # Show/move/erase picture surface: a sprite interpolated over
+      # 60 frames (position, zoom, opacity, angle) with tone, blend
+      # and mirror, the way a picture event command drives it.
+      pic = Sprite.new
+      pic.bitmap = Bitmap.new(64, 48)
+      pic.bitmap.fill_rect(0, 0, 64, 48, Color.new(200, 120, 40))
+      pic.ox = 32; pic.oy = 24; pic.z = 100
+      pic.tone = Tone.new(20, -10, 0, 30)
+      pic.blend_type = 1
+      pic.mirror = true
+      60.times do |i|
+        t = (i + 1) / 60.0
+        pic.x = (40 + 120 * t).round
+        pic.y = (30 + 60 * t).round
+        pic.zoom_x = 1.0 + t
+        pic.zoom_y = 1.0 + 0.5 * t
+        pic.opacity = (255 * t).round
+        pic.angle = 90 * t
+        pic.update
+        frame
+      end
+      shown = pic.x == 160 && pic.y == 90 && pic.zoom_x == 2.0 &&
+        pic.zoom_y == 1.5 && pic.opacity == 255 && pic.angle == 90.0 &&
+        pic.tone.red == 20 && pic.tone.gray == 30 &&
+        pic.blend_type == 1 && pic.mirror && pic.width == 64 &&
+        pic.height == 48
+      pic.visible = false
+      mark(8388608) if shown && !pic.visible
+      pic.dispose
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,

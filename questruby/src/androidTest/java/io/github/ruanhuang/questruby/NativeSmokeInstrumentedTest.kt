@@ -2297,7 +2297,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # turn-based battle, save/load, RPG::* database files, an
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
 # state, weather/fog/screen effects, an autonomous event move
-# route with a conditional branch, and an 1800-frame
+# route with a conditional branch, a show/move/erase
+# picture, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2384,6 +2385,7 @@ module SampleGame
       scene_audio
       scene_weather
       scene_event_route
+      scene_picture
       scene_soak
       @log << 'done'
       @result
@@ -2719,6 +2721,37 @@ module SampleGame
         @variables[3] == 12 && npc.x == 96 && npc.y == 64
       npc.dispose
     end
+    def scene_picture
+      # Show/move/erase picture surface: a sprite interpolated over
+      # 60 frames (position, zoom, opacity, angle) with tone, blend
+      # and mirror, the way a picture event command drives it.
+      pic = Sprite.new
+      pic.bitmap = Bitmap.new(64, 48)
+      pic.bitmap.fill_rect(0, 0, 64, 48, Color.new(200, 120, 40))
+      pic.ox = 32; pic.oy = 24; pic.z = 100
+      pic.tone = Tone.new(20, -10, 0, 30)
+      pic.blend_type = 1
+      pic.mirror = true
+      60.times do |i|
+        t = (i + 1) / 60.0
+        pic.x = (40 + 120 * t).round
+        pic.y = (30 + 60 * t).round
+        pic.zoom_x = 1.0 + t
+        pic.zoom_y = 1.0 + 0.5 * t
+        pic.opacity = (255 * t).round
+        pic.angle = 90 * t
+        pic.update
+        frame
+      end
+      shown = pic.x == 160 && pic.y == 90 && pic.zoom_x == 2.0 &&
+        pic.zoom_y == 1.5 && pic.opacity == 255 && pic.angle == 90.0 &&
+        pic.tone.red == 20 && pic.tone.gray == 30 &&
+        pic.blend_type == 1 && pic.mirror && pic.width == 64 &&
+        pic.height == 48
+      pic.visible = false
+      mark(8388608) if shown && !pic.visible
+      pic.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -2793,8 +2826,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 4194303 = all stages incl. weather + soak)
-# plus 8388608 when every other harness check also passes. Any
+# (stage bitmask, 16777215 = all stages incl. picture + soak)
+# plus 16777216 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -2884,7 +2917,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 8388608 : 0))
+    codes << (SampleGame.result + (ok ? 16777216 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2897,7 +2930,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [16777215, 16777215, 16777215]
+unless codes == [33554431, 33554431, 33554431]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
