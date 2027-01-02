@@ -122,6 +122,7 @@ module SampleGame
       scene_value_objects
       scene_sprite_transform
       scene_window_metrics
+      scene_audio_direct
       scene_soak
       @log << 'done'
       @result
@@ -1408,6 +1409,38 @@ module SampleGame
       mark(549755813888) if defaults && padded && clamped &&
         moved && cursor && no_skin && wrong_size && palette &&
         framed && after_dispose && disposed
+    end
+    def scene_audio_direct
+      # Direct Audio module surface (not via RPG::BGM etc.):
+      # volume/pitch clamps, start-position floor, fade/stop
+      # clearing state and position, setup_midi no-op, plus a
+      # screen-size Graphics.snap_to_bitmap.
+      Audio.drain_commands
+      Audio.bgm_play('DirectBgm', 250, 10, -50)
+      Audio.bgs_play('DirectBgs', -5, 999, 700)
+      Audio.me_play('DirectMe')
+      Audio.se_play('DirectSe', 55, 130)
+      playing = Audio.state(:bgm) == ['DirectBgm', 100, 50] &&
+        Audio.state(:bgs) == ['DirectBgs', 0, 150] &&
+        Audio.state(:me) == ['DirectMe', 100, 100] &&
+        Audio.state(:se) == ['DirectSe', 55, 130] &&
+        Audio.bgm_pos == 0 && Audio.bgs_pos == 700
+      Audio.bgm_fade(-100)
+      Audio.bgs_stop
+      Audio.me_fade(250)
+      Audio.se_stop
+      stopped = Audio.state(:bgm).nil? && Audio.state(:bgs).nil? &&
+        Audio.state(:me).nil? && Audio.state(:se).nil? &&
+        Audio.bgm_pos == 0 && Audio.bgs_pos == 0
+      Audio.setup_midi
+      Audio.drain_commands
+      snap = Graphics.snap_to_bitmap
+      snapped = snap.is_a?(Bitmap) &&
+        snap.width == Graphics.width &&
+        snap.height == Graphics.height && !snap.disposed?
+      snap.dispose
+      mark(1099511627776) if playing && stopped && snapped &&
+        snap.disposed?
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,

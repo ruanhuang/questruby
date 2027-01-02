@@ -2415,6 +2415,7 @@ module SampleGame
       scene_value_objects
       scene_sprite_transform
       scene_window_metrics
+      scene_audio_direct
       scene_soak
       @log << 'done'
       @result
@@ -3702,6 +3703,38 @@ module SampleGame
         moved && cursor && no_skin && wrong_size && palette &&
         framed && after_dispose && disposed
     end
+    def scene_audio_direct
+      # Direct Audio module surface (not via RPG::BGM etc.):
+      # volume/pitch clamps, start-position floor, fade/stop
+      # clearing state and position, setup_midi no-op, plus a
+      # screen-size Graphics.snap_to_bitmap.
+      Audio.drain_commands
+      Audio.bgm_play('DirectBgm', 250, 10, -50)
+      Audio.bgs_play('DirectBgs', -5, 999, 700)
+      Audio.me_play('DirectMe')
+      Audio.se_play('DirectSe', 55, 130)
+      playing = Audio.state(:bgm) == ['DirectBgm', 100, 50] &&
+        Audio.state(:bgs) == ['DirectBgs', 0, 150] &&
+        Audio.state(:me) == ['DirectMe', 100, 100] &&
+        Audio.state(:se) == ['DirectSe', 55, 130] &&
+        Audio.bgm_pos == 0 && Audio.bgs_pos == 700
+      Audio.bgm_fade(-100)
+      Audio.bgs_stop
+      Audio.me_fade(250)
+      Audio.se_stop
+      stopped = Audio.state(:bgm).nil? && Audio.state(:bgs).nil? &&
+        Audio.state(:me).nil? && Audio.state(:se).nil? &&
+        Audio.bgm_pos == 0 && Audio.bgs_pos == 0
+      Audio.setup_midi
+      Audio.drain_commands
+      snap = Graphics.snap_to_bitmap
+      snapped = snap.is_a?(Bitmap) &&
+        snap.width == Graphics.width &&
+        snap.height == Graphics.height && !snap.disposed?
+      snap.dispose
+      mark(1099511627776) if playing && stopped && snapped &&
+        snap.disposed?
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3867,7 +3900,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 1099511627776 : 0))
+    codes << (SampleGame.result + (ok ? 2199023255552 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3880,7 +3913,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [2199023255551, 2199023255551, 2199023255551]
+unless codes == [4398046511103, 4398046511103, 4398046511103]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
