@@ -393,7 +393,7 @@ class RgssArchiveDecrypterTest {
                 ),
             ),
         )
-        assertArchiveFails(ace.copyOf(ace.size - 10), "invalid")
+        assertArchiveFails(ace.copyOf(ace.size - 10), "truncated")
     }
 
     @Test

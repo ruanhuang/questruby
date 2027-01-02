@@ -441,6 +441,16 @@ class RgssArchiveDecrypter private constructor(
                         keyByte.toInt()).toByte()
                 }
                 pos += nameLen
+                if (contentOffset > source.size ||
+                    contentSize > source.size - contentOffset
+                ) {
+                    throw RgssArchiveException(
+                        "archive content is truncated: entry at " +
+                            "offset $contentOffset claims " +
+                            "$contentSize bytes, archive is " +
+                            "${source.size} bytes",
+                    )
+                }
                 entries.add(
                     checkedEntry(
                         contentOffset, contentSize,
