@@ -2296,7 +2296,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
-# state, weather/fog/screen effects, and an 1800-frame
+# state, weather/fog/screen effects, an autonomous event move
+# route with a conditional branch, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2382,6 +2383,7 @@ module SampleGame
       scene_status
       scene_audio
       scene_weather
+      scene_event_route
       scene_soak
       @log << 'done'
       @result
@@ -2680,6 +2682,43 @@ module SampleGame
         flash_done && dark && Graphics.brightness == 255
       fog.dispose; weather.dispose; viewport.dispose
     end
+    def scene_event_route
+      # Autonomous NPC event: scripted move route (right x3, down
+      # x2, left, wait, turn) on an 8x6 grid with passability, plus
+      # a conditional branch on switch/variable state.
+      npc = Sprite.new
+      npc.bitmap = Bitmap.new(32, 32)
+      npc.bitmap.fill_rect(0, 0, 32, 32, Color.new(60, 160, 80))
+      x = 1; y = 1; direction = 2; steps = 0; waited = 0
+      route = [:right, :right, :right, :down, :down, :left,
+               :wait, :wait, :turn_up, :up]
+      route.each do |cmd|
+        frame
+        case cmd
+        when :wait then waited += 1
+        when :turn_up then direction = 8
+        else
+          dx = cmd == :left ? -1 : cmd == :right ? 1 : 0
+          dy = cmd == :up ? -1 : cmd == :down ? 1 : 0
+          direction = cmd == :down ? 2 : cmd == :left ? 4 :
+            cmd == :right ? 6 : 8
+          nx = x + dx; ny = y + dy
+          if nx > 0 && ny > 0 && nx < 7 && ny < 5
+            x = nx; y = ny; steps += 1
+          end
+        end
+        npc.x = x * 32; npc.y = y * 32; npc.update
+      end
+      branch = if @switches[1] && @variables[1] >= 15
+                 @variables[3] += 10; :rich
+               else
+                 :poor
+               end
+      mark(4194304) if x == 3 && y == 2 && steps == 7 &&
+        waited == 2 && direction == 8 && branch == :rich &&
+        @variables[3] == 12 && npc.x == 96 && npc.y == 64
+      npc.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -2755,7 +2794,7 @@ class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestR
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
 # (stage bitmask, 4194303 = all stages incl. weather + soak)
-# plus 4194304 when every other harness check also passes. Any
+# plus 8388608 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -2845,7 +2884,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 4194304 : 0))
+    codes << (SampleGame.result + (ok ? 8388608 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2858,7 +2897,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [8388607, 8388607, 8388607]
+unless codes == [16777215, 16777215, 16777215]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

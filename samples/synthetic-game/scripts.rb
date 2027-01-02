@@ -3,7 +3,8 @@
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
-# state, weather/fog/screen effects, and an 1800-frame
+# state, weather/fog/screen effects, an autonomous event move
+# route with a conditional branch, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -89,6 +90,7 @@ module SampleGame
       scene_status
       scene_audio
       scene_weather
+      scene_event_route
       scene_soak
       @log << 'done'
       @result
@@ -386,6 +388,43 @@ module SampleGame
         !flash_mid.nil? && flash_mid[3] > 0 && flash_mid[3] < 128 &&
         flash_done && dark && Graphics.brightness == 255
       fog.dispose; weather.dispose; viewport.dispose
+    end
+    def scene_event_route
+      # Autonomous NPC event: scripted move route (right x3, down
+      # x2, left, wait, turn) on an 8x6 grid with passability, plus
+      # a conditional branch on switch/variable state.
+      npc = Sprite.new
+      npc.bitmap = Bitmap.new(32, 32)
+      npc.bitmap.fill_rect(0, 0, 32, 32, Color.new(60, 160, 80))
+      x = 1; y = 1; direction = 2; steps = 0; waited = 0
+      route = [:right, :right, :right, :down, :down, :left,
+               :wait, :wait, :turn_up, :up]
+      route.each do |cmd|
+        frame
+        case cmd
+        when :wait then waited += 1
+        when :turn_up then direction = 8
+        else
+          dx = cmd == :left ? -1 : cmd == :right ? 1 : 0
+          dy = cmd == :up ? -1 : cmd == :down ? 1 : 0
+          direction = cmd == :down ? 2 : cmd == :left ? 4 :
+            cmd == :right ? 6 : 8
+          nx = x + dx; ny = y + dy
+          if nx > 0 && ny > 0 && nx < 7 && ny < 5
+            x = nx; y = ny; steps += 1
+          end
+        end
+        npc.x = x * 32; npc.y = y * 32; npc.update
+      end
+      branch = if @switches[1] && @variables[1] >= 15
+                 @variables[3] += 10; :rich
+               else
+                 :poor
+               end
+      mark(4194304) if x == 3 && y == 2 && steps == 7 &&
+        waited == 2 && direction == 8 && branch == :rich &&
+        @variables[3] == 12 && npc.x == 96 && npc.y == 64
+      npc.dispose
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,

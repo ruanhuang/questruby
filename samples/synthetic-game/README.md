@@ -25,6 +25,8 @@ data:
   fade/stop, BGM replay),
 - weather/fog scene (`RPG::Weather` clamps, fog `Plane`,
   viewport flash fade, `Graphics` fadeout/fadein),
+- event-route scene (autonomous NPC move route with wait/turn
+  and a switch/variable conditional branch)
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 
