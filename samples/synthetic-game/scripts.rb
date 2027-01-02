@@ -16,7 +16,8 @@
 # a scrolling parallax plane in its own viewport, font
 # defaults with a resized data table, a tilemap with
 # autotiles/priorities scrolling in its own viewport,
-# colour/tone/rect value objects, and an 1800-frame soak scene
+# colour/tone/rect value objects, a transformed sprite with
+# cropped src_rect/flash/dup, and an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -118,6 +119,7 @@ module SampleGame
       scene_font_table
       scene_tilemap_scroll
       scene_value_objects
+      scene_sprite_transform
       scene_soak
       @log << 'done'
       @result
@@ -1249,6 +1251,71 @@ module SampleGame
       30.times { frame }
       mark(137438953472) if clamped && copied && independent &&
         color_dump && tone_clamped && tone_ok && rect_ok && dup_ok
+    end
+    def scene_sprite_transform
+      # Sprite transform: character/picture scripts crop src_rect
+      # per animation frame, zoom/mirror/rotate, flash on hit, and
+      # dup sprites for shadows; clamps keep bad values sane.
+      viewport = Viewport.new(0, 0, 320, 240)
+      sprite = Sprite.new(viewport)
+      bitmap = Bitmap.new(96, 128)
+      bitmap.fill_rect(0, 0, 96, 128, Color.new(30, 120, 200))
+      sprite.bitmap = bitmap
+      full = sprite.src_rect == Rect.new(0, 0, 96, 128) &&
+        sprite.width == 96 && sprite.height == 128 &&
+        sprite.viewport.equal?(viewport) && sprite.visible &&
+        sprite.opacity == 255 && sprite.blend_type == 0 &&
+        sprite.bush_depth == 0 && sprite.bush_opacity == 128 &&
+        sprite.zoom_x == 1.0 && sprite.zoom_y == 1.0 &&
+        sprite.angle == 0 && !sprite.mirror &&
+        Sprite.registry.include?(sprite)
+      sprite.src_rect = Rect.new(32, 64, 32, 32)
+      sprite.x = 100; sprite.y = 80; sprite.z = 5
+      sprite.ox = 16; sprite.oy = 32
+      sprite.zoom_x = 2.0; sprite.zoom_y = 0.5
+      sprite.angle = 45; sprite.mirror = true
+      sprite.color = Color.new(10, 20, 30, 40)
+      sprite.tone = Tone.new(-10, 20, 30, 40)
+      cropped = sprite.width == 32 && sprite.height == 32 &&
+        sprite.src_rect.x == 32 && sprite.src_rect.y == 64
+      sprite.opacity = 999; sprite.blend_type = 9
+      sprite.bush_depth = -4; sprite.bush_opacity = -1
+      clamped = sprite.opacity == 255 && sprite.blend_type == 2 &&
+        sprite.bush_depth == 0 && sprite.bush_opacity == 0
+      sprite.opacity = -5; sprite.blend_type = -1
+      clamped = clamped && sprite.opacity == 0 &&
+        sprite.blend_type == 0
+      sprite.opacity = 200; sprite.blend_type = 1
+      sprite.bush_depth = 12; sprite.bush_opacity = 90
+      sprite.flash(Color.new(255, 0, 0, 200), 10)
+      flash_start = sprite.flash_rgba == [255, 0, 0, 200]
+      5.times { sprite.update; frame }
+      flash_mid = sprite.flash_rgba == [255, 0, 0, 100]
+      copy = sprite.dup
+      copy.src_rect.x = 0; copy.color.red = 99
+      copy.tone.red = 99; copy.x = 1
+      dup_ok = sprite.src_rect.x == 32 && sprite.color.red == 10 &&
+        sprite.tone.red == -10 && sprite.x == 100 &&
+        copy.bitmap.equal?(bitmap) &&
+        copy.flash_rgba == [255, 0, 0, 100]
+      5.times { sprite.update; frame }
+      flash_done = sprite.flash_rgba.nil?
+      sprite.flash(Color.new(0, 255, 0, 255), 0)
+      flash_done = flash_done && sprite.flash_rgba.nil?
+      copy.dispose
+      sprite.bitmap = nil
+      cleared = sprite.bitmap.nil? &&
+        sprite.src_rect == Rect.new(0, 0, 0, 0) &&
+        sprite.width == 0 && !bitmap.disposed?
+      sprite.dispose
+      viewport.dispose
+      disposed = sprite.disposed? && copy.disposed? &&
+        !Sprite.registry.include?(sprite) &&
+        !Sprite.registry.include?(copy)
+      bitmap.dispose
+      mark(274877906944) if full && cropped && clamped &&
+        flash_start && flash_mid && dup_ok && flash_done &&
+        cleared && disposed
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
