@@ -84,6 +84,17 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "require 'fileutils'; root = '" + runtimeRoot.absolutePath + "'; " +
+                    "FileUtils.mkdir_p(root + '/Fonts'); " +
+                    "File.binwrite(root + '/Fonts/QuestFileFont.TTF', 'synthetic'); " +
+                    "QuestRuby.game_root = root; " +
+                    "ok = Font.exist?('questfilefont') && !Font.exist?('OtherFont'); " +
+                    "QuestRuby.game_root = nil; " +
+                    "FileUtils.rm_rf(root + '/Fonts'); ok ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "t = Tone.new(300, -300, 128, 999); " +
                     "t.red == 255 && t.green == -255 && t.blue == 128 && " +
                     "t.gray == 255 ? 1 : 0",
@@ -635,7 +646,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "s = RPG::Skill.new; s.name = 'synthetic'; s.id == 0 && s.name == 'synthetic' && s.icon_name == '' && s.description == '' && s.scope == 1 && s.occasion == 1 && s.animation1_id == 0 && s.animation2_id == 0 && s.menu_se.is_a?(RPG::AudioFile) && s.common_event_id == 0 && s.sp_cost == 0 && s.power == 0 && s.atk_f == 0 && s.eva_f == 0 && s.str_f == 0 && s.dex_f == 0 && s.agi_f == 0 && s.int_f == 0 && s.hit == 100 && s.pdef_f == 0 && s.mdef_f == 0 && s.variance == 15 && s.element_set == [] && s.plus_state_set == [] && s.minus_state_set == [] ? 1 : 0",
+                "s = RPG::Skill.new; s.name = 'synthetic'; s.id == 0 && s.name == 'synthetic' && s.icon_name == '' && s.description == '' && s.scope == 0 && s.occasion == 1 && s.animation1_id == 0 && s.animation2_id == 0 && s.menu_se.is_a?(RPG::AudioFile) && s.common_event_id == 0 && s.sp_cost == 0 && s.power == 0 && s.atk_f == 0 && s.eva_f == 0 && s.str_f == 0 && s.dex_f == 0 && s.agi_f == 0 && s.int_f == 100 && s.hit == 100 && s.pdef_f == 0 && s.mdef_f == 100 && s.menu_se.volume == 80 && s.variance == 15 && s.element_set == [] && s.plus_state_set == [] && s.minus_state_set == [] ? 1 : 0",
                 1L,
             )
             assertEval(

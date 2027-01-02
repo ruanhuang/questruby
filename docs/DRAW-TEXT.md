@@ -44,3 +44,10 @@ and text_size keeps the length estimate.
 
 Game-supplied font files, outline/shadow rendering, and any
 pixel-exact match with the original engine's text rasterizer.
+
+`Font.exist?` also reports true when a `.ttf`/`.otf`/`.ttc` file
+with a case-insensitively matching base name sits in the game
+root's `Fonts/` folder (prepared locally 2027-01-02, synthetic
+assert; matching a font's internal family name to a differently
+named file is not claimed, and rendering still uses the system
+typeface).

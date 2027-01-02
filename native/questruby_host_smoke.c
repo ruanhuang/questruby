@@ -334,6 +334,7 @@ int main(int argc, char **argv) {
         {"s = Sprite.new; d = s.wave_phase; s.wave_phase = -45; a = s.wave_phase; s.wave_phase = 90; d == 0 && a == 0 && s.wave_phase == 90 ? 1 : 0", 1},
         {"w = Window.new; d = w.viewport; v = Viewport.new(0, 0, 64, 64); w.viewport = v; d.nil? && w.viewport.equal?(v) ? 1 : 0", 1},
         {"Font.default_name = ['QuestTestFont']; ok = Font.exist?('QuestTestFont') && Font.exist?(['Nope', 'QuestTestFont']) && !Font.exist?('Nope') && !Font.exist?(nil); Font.default_name = nil; ok && !Font.exist?('QuestTestFont') ? 1 : 0", 1},
+        {"require 'fileutils'; root = 'questruby_font_synthetic'; FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/Fonts'); File.binwrite(root + '/Fonts/QuestFileFont.TTF', 'synthetic'); QuestRuby.game_root = root; ok = Font.exist?('questfilefont') && !Font.exist?('OtherFont'); QuestRuby.game_root = nil; FileUtils.rm_rf(root); ok && !Font.exist?('QuestFileFont') ? 1 : 0", 1},
         {"t = Table.new(2, 2); t[0, 0] = 99999; t[1, 0] = -99999; t[0, 1] = 123; t[0, 0] == 32767 && t[1, 0] == -32768 && t[0, 1] == 123 ? 1 : 0", 1},
         {"c = Color.new(0, 0, 0, 0); c.set(Color.new(10, 20, 30, 40)); tn = Tone.new(0, 0, 0, 0); tn.set(Tone.new(-5, 6, 7, 8)); r = Rect.new; r.set(Rect.new(1, 2, 3, 4)); c == Color.new(10, 20, 30, 40) && tn == Tone.new(-5, 6, 7, 8) && r == Rect.new(1, 2, 3, 4) ? 1 : 0", 1},
         {"respond_to?(:rgss_stop) && respond_to?(:rgss_main) ? 1 : 0", 1},
