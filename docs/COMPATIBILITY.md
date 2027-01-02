@@ -186,7 +186,21 @@ stand-in handles, `GetKeyboardLayout`
 stand-ins (`BitBlt`/`StretchBlt`/`PatBlt`,
 `FillRect`/`FrameRect`/`InvertRect`,
 `DrawText`, `TextOut`, `GetPixel`/
-`SetPixel`, shapes, `MoveToEx`). All
+`SetPixel`, shapes, `MoveToEx`), network
+calls refused (`URLDownloadToFile`,
+WinINet `InternetOpen`/`InternetConnect`/
+`HttpOpenRequest`/`HttpSendRequest`/
+`InternetReadFile`/`InternetCloseHandle`),
+`ShellExecuteEx`/`WinExec` refused,
+`mciSendString`/`PlaySound`/`sndPlaySound`
+accepted without effect, `joyGetPos`/
+`joyGetPosEx` report no joystick (165),
+`FindWindowEx`/`SetParent` neutral,
+`MessageBoxEx`/`MessageBoxIndirect`
+stand-in, common dialogs refused
+(`GetOpenFileName`/`GetSaveFileName`/
+`ChooseColor`/`ChooseFont`), and
+`GetDiskFreeSpaceEx` zeroed buffers. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
