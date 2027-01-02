@@ -258,7 +258,40 @@ clipboard-format enumeration
 extras (`HeapCreate`/`HeapDestroy`,
 `HeapReAlloc`, `GlobalReAlloc`,
 `GlobalHandle`, `VirtualQuery` refused,
-`IsBadReadPtr`/`IsBadWritePtr`). All
+`IsBadReadPtr`/`IsBadWritePtr`), and
+window-query stand-ins (`GetTopWindow`/
+`GetNextWindow`/`GetAncestor` neutral,
+`WindowFromPoint`, `GetClassLong`/
+`SetClassLong`, `CallWindowProc`,
+`GetWindowInfo`/`GetWindowPlacement`
+refused, `AnimateWindow`/`FlashWindow`/
+`RedrawWindow` accepted), menu
+stand-ins (`CreateMenu`/`CreatePopupMenu`
+handles, `AppendMenu`/`DestroyMenu`
+accepted, `GetMenuItemCount`/
+`GetMenuItemID` -1, `TrackPopupMenu`
+refused), scroll stand-ins
+(`GetScrollPos`/`SetScrollPos` 0,
+`GetScrollInfo` refused, `ScrollWindow`
+accepted), and dialog stand-ins
+(`CreateDialogParam` refused,
+`DialogBoxParam` -1, `EndDialog`/
+`SetDlgItemText`/`CheckDlgButton`
+accepted, `GetDlgItemText`/
+`IsDlgButtonChecked` neutral,
+`IsIconic`/`IsZoomed` 0), IME
+refused (`ImmGetContext`/
+`ImmGetCompositionString`/
+`ImmSetOpenStatus`/`ImmNotifyIME`
+neutral 0), accessibility/message-wait
+refused (`SetWinEventHook`/
+`AccessibleObjectFromWindow`/
+`WaitMessage` 0,
+`MsgWaitForMultipleObjects` -1), and
+desktop/window-station/shutdown refused
+(`CreateDesktop`/`SwitchDesktop`/
+`LockWorkStation`/`ExitWindowsEx` 0).
+All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
