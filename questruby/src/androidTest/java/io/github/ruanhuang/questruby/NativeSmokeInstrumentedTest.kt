@@ -2306,7 +2306,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # repeat and diagonal input, a freeze/transition with a
 # window opening and closing over gradient/blit contents, a
 # wave/bush sprite over hue-shifted and blurred bitmaps,
-# a scrolling parallax plane in its own viewport, and
+# a scrolling parallax plane in its own viewport, font
+# defaults with a resized data table, and
 # an 1800-frame soak scene
 # -- without
 # any proprietary script,
@@ -2406,6 +2407,7 @@ module SampleGame
       scene_cache
       scene_database(root)
       scene_parallax
+      scene_font_table
       scene_soak
       @log << 'done'
       @result
@@ -3385,6 +3387,67 @@ module SampleGame
         Viewport.registry.size == viewports_before
       bitmap.dispose
     end
+    def scene_font_table
+      # Font defaults + Table resize: Main scripts set Font
+      # defaults once and every window inherits them; map
+      # editors resize Table data keeping the overlap.
+      saved = [Font.default_name, Font.default_size,
+        Font.default_bold, Font.default_italic,
+        Font.default_color, Font.default_out_color,
+        Font.default_outline, Font.default_shadow]
+      Font.default_name = ['Quest Sans', 'Quest Serif']
+      Font.default_size = 28
+      Font.default_bold = true
+      Font.default_color = Color.new(10, 20, 30, 40)
+      Font.default_out_color = Color.new(50, 60, 70, 80)
+      Font.default_outline = false
+      Font.default_shadow = true
+      font = Font.new
+      inherited = font.name == ['Quest Sans', 'Quest Serif'] &&
+        font.size == 28 && font.bold && !font.italic &&
+        font.color == Color.new(10, 20, 30, 40) &&
+        font.out_color == Color.new(50, 60, 70, 80) &&
+        !font.outline && font.shadow &&
+        Font.exist?('Quest Serif') && !Font.exist?('Nope')
+      font.color.red = 99
+      independent = Font.default_color.red == 10
+      Font.default_size = 0
+      clamped = Font.default_size == 1
+      Font.default_size = 5000
+      clamped = clamped && Font.default_size == 1000
+      explicit = Font.new('Mono', 12)
+      explicit_ok = explicit.name == 'Mono' &&
+        explicit.size == 12 && explicit.bold
+      copy = font.dup
+      copy.name[0] << 'X'; copy.color.red = 1
+      dup_ok = font.name[0] == 'Quest Sans' &&
+        font.color.red == 99
+      table = Table.new(3, 2, 2)
+      table[2, 1, 1] = 32767; table[0, 0, 0] = -32768
+      table[1, 0, 0] = 40000
+      saturated = table[1, 0, 0] == 32767 &&
+        table[9, 9, 9].nil?
+      table.resize(4, 3, 1)
+      grown = table.xsize == 4 && table.ysize == 3 &&
+        table.zsize == 1 && table[0, 0, 0] == -32768 &&
+        table[3, 2, 0] == 0 && table[2, 1, 1].nil?
+      table.resize(2, 1)
+      shrunk = table.xsize == 2 && table[0, 0] == -32768 &&
+        table[1, 0] == 32767
+      loaded = Marshal.load(Marshal.dump(table))
+      round_trip = loaded.xsize == 2 && loaded.ysize == 1 &&
+        loaded[1, 0] == 32767
+      Font.default_name, Font.default_size, Font.default_bold,
+        Font.default_italic, Font.default_color,
+        Font.default_out_color, Font.default_outline,
+        Font.default_shadow = saved
+      restored = Font.default_size == saved[1] &&
+        Font.default_name == saved[0]
+      30.times { frame }
+      mark(34359738368) if inherited && independent &&
+        clamped && explicit_ok && dup_ok && saturated &&
+        grown && shrunk && round_trip && restored
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3550,7 +3613,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 34359738368 : 0))
+    codes << (SampleGame.result + (ok ? 68719476736 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3563,7 +3626,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [68719476735, 68719476735, 68719476735]
+unless codes == [137438953471, 137438953471, 137438953471]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
