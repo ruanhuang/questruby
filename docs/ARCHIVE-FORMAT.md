@@ -410,5 +410,8 @@ by extension) and whole-tree (`contentSize...ShareUnder`,
 optionally filtered by extension) queries. Zero when no entry
 matches or their total size is zero; null for an unsafe directory
 query.
-Table parsing
-and decryption are pending.
+Content decryption is implemented (`RgssArchiveCipher`: content XORed
+with the entry key little-endian four bytes at a time, key advancing
+as `key * 7 + 3` wrapping at 32 bits after each group; synthetic
+round-trip tests pin it). Table parsing is still pending, so archive
+support is not claimed yet.
