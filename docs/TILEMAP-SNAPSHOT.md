@@ -205,3 +205,35 @@ figure. The sheet is 512x480 and the A4 id range holds 48 slots,
 which fits 24 ceiling+wall pairs, but the slot ordering (which
 slots are ceiling vs wall, and their positions in the sheet) is
 still NOT verified, so A3/A4 composition still skips those ids.
+
+## A3/A4 composition (provisional, implemented 2027-01-02)
+
+New evidence recorded 2027-01-02: the A4 sheet is one row of
+ceiling tiles above one row of wall tiles, repeated three times
+(forums.rpgmakerweb.com thread 182184); A3 and A4 rows alternate
+tops (odd rows) and fronts (even rows) (threads 141750, 91637);
+the A3 sheet divides into 64x64 sections and the A4 sheet into
+64x160 ceiling+wall pair sections. With the id ranges above
+(A3 4352-5887 = 32 slots, A4 5888-8191 = 48 slots) and the
+8-slots-per-row geometry, slot order is: A3 slots row-major in
+an 8x4 grid of 64x64 blocks; A4 slots 0-7/16-23/32-39 are
+ceilings (64x96 floor type) at pair y = (slot/16)*160 and
+slots 8-15/24-31/40-47 are walls (64x64 wall type) at
+y = (slot/16)*160 + 96, x = (slot%8)*64 in both cases.
+
+Implemented provisionally, same status as A2: A4 ceilings reuse
+the floor quarter picks; A3 roofs/fronts and A4 walls use
+wall-type picks derived geometrically from the 16-shape edge
+bits (left=1, up=2, right=4, down=8) and the mirrored-centre
+convention the A2 picks already use - each destination quarter
+comes from the block quarter selected by its two sides (both
+edges = outer corner, one edge = that side's edge quarter, no
+edge = centre quarter). Wall shapes 16-47 are NOT composed
+(their repeat rule is unverified; editors emit only 0-15 for
+wall types), and A1 animated/waterfall autotiles still skip.
+Synthetic host-smoke asserts cover A3 centre/isolated/left-edge,
+A4 ceiling centre, A4 wall isolated (slot 8), A4 second-pair
+ceiling display tile (slot 16, shape 47) and wall shape 16
+skipping. Real-game rendering and the exact slot order remain
+unverified until a black-box check; do not claim compatibility
+beyond these asserts.
