@@ -136,7 +136,11 @@ conversions (`GetSystemTimeAsFileTime`,
 `GetFileSizeEx`, semaphore store
 (`CreateSemaphore`/`OpenSemaphore`/`ReleaseSemaphore`), and
 neutral `GetDateFormat`/`GetTimeFormat`/`GetLocaleInfo`
-buffers. All
+buffers, `GetModuleHandle(Ex)`, `GetCommandLine`,
+`GetVersionEx` (6.1.7601 stand-in), `GetComputerName`,
+`GetWindowsDirectory`, `MulDiv`, `CompareFileTime`,
+local/UTC FILETIME conversion, `GetTimeZoneInformation`,
+and `lstrcpyn`. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
