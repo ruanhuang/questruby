@@ -108,7 +108,15 @@ name, `GetLastError` 183), `ReleaseMutex`/`CloseHandle`,
 `GetUserDefaultLCID`/`GetSystemDefaultLCID`/`GetThreadLocale`
 (1033 stand-in), and `FindFirstFile(A/W)`/`FindNextFile(A/W)`/
 `FindClose` (WIN32_FIND_DATA snapshot, cFileName at offset 44,
--1 when nothing matches). All
+-1 when nothing matches), file handles
+`CreateFile(A/W)` (dispositions honoured, -1 on failure)/
+`ReadFile`/`WriteFile` (caller buffer + bytes-transferred dword)/
+`GetFileSize`/`SetFilePointer`/`FlushFileBuffers`/`SetEndOfFile`/
+`CloseHandle` (closes the file stream), message-queue stand-ins
+(`PeekMessage`/`GetMessage` report none, `TranslateMessage`/
+`DispatchMessage` accepted), `RegisterClass(A/W)` atom,
+`GetClassName(A/W)`, `GetWindowThreadProcessId`,
+`IsWindowUnicode` (0) and `GetMessageTime`. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
