@@ -95,7 +95,20 @@ store), RECT helpers (`SetRect`/`SetRectEmpty`/`CopyRect`/
 and `MapVirtualKey`/`VkKeyScan` identity stand-ins, `ExpandEnvironmentStrings` (`%VAR%` from
 the process environment), `GetLogicalDrives` (drive C bit),
 `GetShortPathName`/`GetLongPathName` (identity), and
-`GetDoubleClickTime`/`GetCaretBlinkTime` defaults. All
+`GetDoubleClickTime`/`GetCaretBlinkTime` defaults, `CreateMutex(A/W)`/`OpenMutex(A/W)` (same handle for an existing
+name, `GetLastError` 183), `ReleaseMutex`/`CloseHandle`,
+`CreateEvent(A/W)`/`SetEvent`/`ResetEvent`/`PulseEvent`/
+`WaitForSingleObject`/`WaitForMultipleObjects` (signalled 0),
+`LoadLibrary(Ex)(A/W)`/`GetProcAddress`/`FreeLibrary` pseudo-handles
+(no DLL loaded), `SetTimer`/`KillTimer`, `PostMessage(A/W)`/
+`SendMessage(A/W)`/`DefWindowProc(A/W)` accepted,
+`EnableWindow`/`IsWindowEnabled` store, pseudo-handles from
+`GetParent`/`GetWindow`/`GetDlgItem`/`CreateWindowEx(A/W)`,
+`DestroyWindow`/`AdjustWindowRect(Ex)` accepted, and
+`GetUserDefaultLCID`/`GetSystemDefaultLCID`/`GetThreadLocale`
+(1033 stand-in), and `FindFirstFile(A/W)`/`FindNextFile(A/W)`/
+`FindClose` (WIN32_FIND_DATA snapshot, cFileName at offset 44,
+-1 when nothing matches). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
