@@ -244,7 +244,21 @@ Winsock refused (`DnsQuery`, `WSAStartup`,
 `getaddrinfo`, `socket` -1), and
 `SHGetFolderPath`/`SHGetSpecialFolderPath`
 stand-in `.` (`SHBrowseForFolder` refused,
-`SHFileOperation` refused). All
+`SHFileOperation` refused), COM/OLE
+stand-ins (`CoInitialize`/`OleInitialize`
+accepted, `CoCreateInstance` refused,
+`CoTaskMemAlloc` store handles, drag-drop
+and OLE clipboard refused), GUID/UUID
+neutral buffers (`StringFromGUID2`,
+`CLSIDFromString`, `UuidCreate`),
+clipboard-format enumeration
+(`EnumClipboardFormats`,
+`GetPriorityClipboardFormat`,
+`GetClipboardFormatName`), and memory
+extras (`HeapCreate`/`HeapDestroy`,
+`HeapReAlloc`, `GlobalReAlloc`,
+`GlobalHandle`, `VirtualQuery` refused,
+`IsBadReadPtr`/`IsBadWritePtr`). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
