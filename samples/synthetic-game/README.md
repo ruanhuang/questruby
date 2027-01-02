@@ -1,0 +1,30 @@
+# Synthetic sample game
+
+Self-authored sample game for QuestRuby (Apache-2.0), written from
+scratch for this project. It simulates the structure of a default
+RGSS 1/2/3 game without any proprietary script, RTP, font, or game
+data:
+
+- title scene with a command window,
+- tile map (`Tilemap` + `Table` map data loaded with `load_data`)
+  with player movement, collision, a chest event, and an encounter
+  event,
+- menu scene with cursor movement and a Save command,
+- turn-based battle with EXP/level-up and gold,
+- save/load round-trip (`save_data`/`load_data`),
+- BGM/SE playback calls through `RPG::BGM`/`RPG::SE`.
+
+`scripts.rb` is the whole game. The test harness packages it as a
+`Data/Scripts.rxdata` / `.rvdata` / `.rvdata2` bundle, writes a
+synthetic `Data/Map001`, feeds scripted input through
+`QuestRuby.input_source`, and boots it through
+`QuestRuby::Boot.load_game_scripts` for each generation, asserting
+`SampleGame.result == 255` (all eight stages completed). It runs in
+the host smoke (`native/questruby_host_smoke.c`, reading this file
+from the checkout) and on the Android emulator (instrumented test,
+source embedded verbatim because the emulator has no checkout; keep
+the two copies in sync when editing).
+
+Purpose: expose real compatibility gaps in the core runtime. New
+Win32API functions are added only when this game (or a real
+user-supplied game) proves one missing.

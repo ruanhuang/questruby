@@ -1,0 +1,189 @@
+# Synthetic sample game for QuestRuby, written from scratch for this
+# project (Apache-2.0). It simulates the structure of a default
+# RGSS 1/2/3 game -- title scene, tile map with events, menu, a
+# turn-based battle, save/load -- without any proprietary script,
+# RTP, font, or game data. The test harness packages this file as a
+# Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
+# Data/Map001, feeds scripted input through QuestRuby.input_source,
+# and boots it through QuestRuby::Boot.load_game_scripts, so the
+# whole flow runs on the real boot path on host and emulator.
+# SampleGame.result is a bitmask of the stages that completed.
+
+module SampleGame
+  class Actor
+    attr_accessor :name, :hp, :max_hp, :atk, :level, :exp, :gold
+    def initialize
+      @name = 'Hero'; @max_hp = 50; @hp = 50; @atk = 12
+      @level = 1; @exp = 0; @gold = 0
+    end
+    def gain_exp(amount)
+      @exp += amount
+      if @exp >= 20 && @level == 1
+        @level = 2; @max_hp += 10; @hp += 10; @atk += 3
+      end
+    end
+    def to_h
+      { 'name' => @name, 'hp' => @hp, 'max_hp' => @max_hp,
+        'atk' => @atk, 'level' => @level, 'exp' => @exp,
+        'gold' => @gold }
+    end
+    def self.from_h(h)
+      a = new
+      a.name = h['name']; a.hp = h['hp']; a.max_hp = h['max_hp']
+      a.atk = h['atk']; a.level = h['level']; a.exp = h['exp']
+      a.gold = h['gold']; a
+    end
+  end
+
+  class << self
+    attr_reader :result, :actor, :player_x, :player_y, :log
+    def mark(bit); @result |= bit; end
+    def frame
+      Input.update
+      Graphics.update
+      @frames += 1
+      raise RGSSError, 'sample game frame cap' if @frames > 600
+    end
+    def window_with_text(x, y, w, h, lines)
+      win = Window.new(x, y, w, h)
+      win.contents = Bitmap.new([w - 32, 32].max, [h - 32, 32].max)
+      lines.each_with_index do |line, i|
+        win.contents.draw_text(0, i * 24, w - 32, 24, line)
+      end
+      win
+    end
+    def run(root)
+      @result = 0; @frames = 0; @log = []
+      @actor = Actor.new
+      @player_x = 1; @player_y = 1
+      @chest_open = false; @enemy_defeated = false
+      RPG::BGM.new('Field', 80, 100).play
+      scene_title
+      map = load_data(File.join(root, 'Data', 'Map001'))
+      mark(1) if map['width'] == 10 && map['tiles'].is_a?(Table)
+      scene_map(map)
+      scene_menu(root)
+      mark(64) if @actor.level == 2 && @actor.gold == 45 &&
+        @player_x == 5 && @player_y == 1
+      @log << 'done'
+      @result
+    end
+    def scene_title
+      win = window_with_text(120, 140, 280, 120,
+        ['QuestRuby Sample', 'New Game', 'Continue'])
+      win.cursor_rect = Rect.new(0, 24, 200, 24)
+      loop do
+        frame
+        if Input.trigger?(Input::C)
+          mark(2)
+          break
+        end
+      end
+      win.dispose
+    end
+    def passable?(map, x, y)
+      return false if x < 0 || y < 0 || x >= map['width'] ||
+        y >= map['height']
+      map['pass'][y * map['width'] + x] == 1
+    end
+    def scene_map(map)
+      tilemap = Tilemap.new
+      tilemap.tileset = Bitmap.new(256, 256)
+      tilemap.map_data = map['tiles']
+      player = Sprite.new
+      player.bitmap = Bitmap.new(32, 32)
+      player.bitmap.fill_rect(0, 0, 32, 32, Color.new(200, 60, 60))
+      loop do
+        frame
+        player.x = @player_x * 32; player.y = @player_y * 32
+        player.update
+        if Input.trigger?(Input::B)
+          mark(32) if @enemy_defeated
+          break
+        end
+        dx = 0; dy = 0
+        case Input.dir4
+        when Input::DOWN then dy = 1
+        when Input::LEFT then dx = -1
+        when Input::RIGHT then dx = 1
+        when Input::UP then dy = -1
+        end
+        next if dx == 0 && dy == 0
+        nx = @player_x + dx; ny = @player_y + dy
+        next unless passable?(map, nx, ny)
+        @player_x = nx; @player_y = ny
+        mark(4) if @player_x >= 2
+        if @player_x == 3 && @player_y == 1 && !@chest_open
+          @chest_open = true
+          @actor.gold += 15
+          RPG::SE.new('Chest', 90, 100).play
+          mark(8)
+        end
+        if @player_x == 5 && @player_y == 1 && !@enemy_defeated
+          scene_battle
+          @enemy_defeated = true
+        end
+      end
+      player.dispose
+      tilemap.dispose
+    end
+    def scene_battle
+      enemy_hp = 30; enemy_atk = 4; turns = 0
+      win = window_with_text(40, 280, 360, 110,
+        ['Slime appeared!', 'Attack'])
+      loop do
+        frame
+        next unless Input.trigger?(Input::C)
+        turns += 1
+        enemy_hp -= @actor.atk
+        RPG::SE.new('Hit', 90, 100).play
+        if enemy_hp <= 0
+          @actor.gain_exp(25)
+          @actor.gold += 30
+          mark(16) if turns == 3 && @actor.hp == 42
+          break
+        end
+        @actor.hp -= enemy_atk
+      end
+      win.dispose
+    end
+    def scene_menu(root)
+      win = window_with_text(360, 40, 180, 150,
+        ['Items', 'Save', 'End'])
+      cursor = 0
+      loop do
+        frame
+        if Input.trigger?(Input::DOWN)
+          cursor = [cursor + 1, 2].min
+          win.cursor_rect = Rect.new(0, cursor * 24, 140, 24)
+        elsif Input.trigger?(Input::C) && cursor == 1
+          save_game(root)
+          loaded = load_game(root)
+          mark(128) if loaded
+          break
+        elsif Input.trigger?(Input::B)
+          break
+        end
+      end
+      win.dispose
+    end
+    def save_game(root)
+      data = { 'actor' => @actor.to_h, 'x' => @player_x,
+        'y' => @player_y, 'chest' => @chest_open,
+        'enemy' => @enemy_defeated }
+      save_data(data, File.join(root, 'Save01'))
+    end
+    def load_game(root)
+      data = load_data(File.join(root, 'Save01'))
+      restored = Actor.from_h(data['actor'])
+      ok = restored.gold == @actor.gold &&
+        restored.level == @actor.level &&
+        data['x'] == @player_x && data['y'] == @player_y &&
+        data['chest'] == true && data['enemy'] == true
+      @actor = restored
+      ok
+    end
+  end
+end
+
+SampleGame.run(QuestRuby.game_root)
