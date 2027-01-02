@@ -14,7 +14,8 @@
 # window opening and closing over gradient/blit contents, a
 # wave/bush sprite over hue-shifted and blurred bitmaps,
 # a scrolling parallax plane in its own viewport, font
-# defaults with a resized data table, and
+# defaults with a resized data table, a tilemap with
+# autotiles/priorities scrolling in its own viewport, and
 # an 1800-frame soak scene
 # -- without
 # any proprietary script,
@@ -115,6 +116,7 @@ module SampleGame
       scene_database(root)
       scene_parallax
       scene_font_table
+      scene_tilemap_scroll
       scene_soak
       @log << 'done'
       @result
@@ -1154,6 +1156,60 @@ module SampleGame
       mark(34359738368) if inherited && independent &&
         clamped && explicit_ok && dup_ok && saturated &&
         grown && shrunk && round_trip && restored
+    end
+    def scene_tilemap_scroll
+      # Tilemap scroll: map scenes assign tileset/autotiles/
+      # map_data/priorities once, then scroll ox/oy per frame
+      # inside a viewport and dispose on transfer.
+      viewport = Viewport.new(0, 0, 320, 240)
+      tilemap = Tilemap.new(viewport)
+      defaults = tilemap.viewport.equal?(viewport) &&
+        tilemap.visible && tilemap.ox == 0 && tilemap.oy == 0 &&
+        tilemap.tileset.nil? && tilemap.map_data.nil? &&
+        tilemap.autotiles.size == 7 &&
+        tilemap.autotiles.all? { |a| a.nil? } &&
+        tilemap.bitmaps.size == 9 &&
+        Tilemap.registry.include?(tilemap)
+      tilemap.tileset = Bitmap.new(256, 256)
+      tilemap.tileset.fill_rect(0, 0, 32, 32, Color.new(90, 160, 90))
+      tilemap.autotiles[0] = Bitmap.new(96, 128)
+      tilemap.autotiles[1] = Bitmap.new(96, 128)
+      data = Table.new(10, 8, 3)
+      data[0, 0, 0] = 384; data[1, 0, 1] = 400; data[9, 7, 2] = 511
+      tilemap.map_data = data
+      tilemap.priorities = Table.new(1024)
+      tilemap.priorities[384] = 0; tilemap.priorities[400] = 5
+      tilemap.flags = Table.new(1024)
+      tilemap.flags[400] = 1
+      tilemap.flash_data = Table.new(10, 8)
+      tilemap.flash_data[2, 3] = 7
+      assigned = tilemap.map_data[9, 7, 2] == 511 &&
+        tilemap.priorities[400] == 5 && tilemap.flags[400] == 1 &&
+        tilemap.flash_data[2, 3] == 7 &&
+        tilemap.autotiles[0].width == 96 &&
+        tilemap.tileset.get_pixel(0, 0) == Color.new(90, 160, 90)
+      masks = Tilemap.floor_shape_mask(0) == 255 &&
+        Tilemap.floor_shape_mask(15) == 85 &&
+        Tilemap.floor_shape_mask(32) == 17 &&
+        Tilemap.floor_shape_mask(47) == 0
+      other = Tilemap.new
+      30.times do
+        tilemap.ox += 2; tilemap.oy += 1
+        tilemap.update
+        frame
+      end
+      scrolled = tilemap.ox == 60 && tilemap.oy == 30 &&
+        other.ox == 0 && other.oy == 0
+      tilemap.visible = false
+      hidden = !tilemap.visible && other.visible
+      other.dispose
+      tilemap.dispose
+      viewport.dispose
+      disposed = tilemap.disposed? && other.disposed? &&
+        !Tilemap.registry.include?(tilemap) &&
+        !Tilemap.registry.include?(other)
+      mark(68719476736) if defaults && assigned && masks &&
+        scrolled && hidden && disposed
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
