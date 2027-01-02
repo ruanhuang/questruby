@@ -2295,8 +2295,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
-# RTP-only picture, shop/equip/status scenes, and looping
-# BGM/BGS audio state -- without
+# RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
+# state, and an 1800-frame soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -2346,7 +2346,7 @@ module SampleGame
       Input.update
       Graphics.update
       @frames += 1
-      raise RGSSError, 'sample game frame cap' if @frames > 600
+      raise RGSSError, 'sample game frame cap' if @frames > 4000
     end
     def window_with_text(x, y, w, h, lines)
       win = Window.new(x, y, w, h)
@@ -2380,6 +2380,7 @@ module SampleGame
       scene_equip
       scene_status
       scene_audio
+      scene_soak
       @log << 'done'
       @result
     end
@@ -2641,6 +2642,43 @@ module SampleGame
         RPG::BGM.last.name == 'Town'
       RPG::BGM.stop
     end
+    def scene_soak
+      # 1800 frames (30s at 60fps simulated) with moving sprites,
+      # per-frame scene publishing, periodic Bitmap churn and
+      # GC.start; registries must not leak disposed sprites.
+      registry_before = Sprite.registry.size
+      sprites = []
+      8.times do |j|
+        s = Sprite.new
+        s.bitmap = Bitmap.new(32, 32)
+        s.bitmap.fill_rect(0, 0, 32, 32, Color.new(40 + j * 20, 80, 160))
+        sprites << s
+      end
+      start_count = Graphics.frame_count
+      gc_before = GC.count
+      churn = 0
+      1800.times do |i|
+        sprites.each_with_index do |s, j|
+          s.x = (i * (j + 1)) % 400
+          s.y = (i + j * 16) % 300
+          s.opacity = 128 + ((i + j) % 128)
+          s.update
+        end
+        if i % 60 == 59
+          tmp = Bitmap.new(64, 64)
+          tmp.fill_rect(0, 0, 64, 64, Color.new(i % 256, 64, 64))
+          tmp.dispose
+          churn += 1
+          GC.start
+        end
+        frame
+      end
+      sprites.each { |s| s.dispose }
+      mark(1048576) if Graphics.frame_count - start_count == 1800 &&
+        churn == 30 && GC.count > gc_before &&
+        sprites.all? { |s| s.disposed? } &&
+        Sprite.registry.size == registry_before
+    end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,
         'y' => @player_y, 'chest' => @chest_open,
@@ -2677,13 +2715,12 @@ ${'$'}sample_publish_calls = 0
 ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
-# Diagnostic encoding: each generation returns SampleGame.result
-# (stage bitmask, 1048575 = all stages) plus 1048576 when every other
-# harness check also passes, so a failure value shows exactly
-# which generation and which stages completed. Generations are
-# packed into one Long: ((g1 * 2097152) + g2) * 2097152 + g3,
-# expected ((2097151 * 2097152) + 2097151) * 2097152 + 2097151
-# = Long.MAX_VALUE.
+# Diagnostic encoding: each generation code is SampleGame.result
+# (stage bitmask, 2097151 = all stages incl. the 1800-frame soak)
+# plus 2097152 when every other harness check also passes. Any
+# mismatch raises with the three codes, so a failure shows exactly
+# which generation and which stages completed; success returns
+# Long.MAX_VALUE.
 codes = []
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
@@ -2770,7 +2807,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 1048576 : 0))
+    codes << (SampleGame.result + (ok ? 2097152 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2783,7 +2820,10 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-((codes[0] * 2097152) + codes[1]) * 2097152 + codes[2]
+unless codes == [4194303, 4194303, 4194303]
+  raise 'sample codes ' + codes.inspect
+end
+9223372036854775807
                 """.trimIndent(),
                 9223372036854775807L,
             )

@@ -2,8 +2,8 @@
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
 # turn-based battle, save/load, RPG::* database files, an
-# RTP-only picture, shop/equip/status scenes, and looping
-# BGM/BGS audio state -- without
+# RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
+# state, and an 1800-frame soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -53,7 +53,7 @@ module SampleGame
       Input.update
       Graphics.update
       @frames += 1
-      raise RGSSError, 'sample game frame cap' if @frames > 600
+      raise RGSSError, 'sample game frame cap' if @frames > 4000
     end
     def window_with_text(x, y, w, h, lines)
       win = Window.new(x, y, w, h)
@@ -87,6 +87,7 @@ module SampleGame
       scene_equip
       scene_status
       scene_audio
+      scene_soak
       @log << 'done'
       @result
     end
@@ -347,6 +348,43 @@ module SampleGame
         Audio.state(:bgm) == ['Town', 75, 105] &&
         RPG::BGM.last.name == 'Town'
       RPG::BGM.stop
+    end
+    def scene_soak
+      # 1800 frames (30s at 60fps simulated) with moving sprites,
+      # per-frame scene publishing, periodic Bitmap churn and
+      # GC.start; registries must not leak disposed sprites.
+      registry_before = Sprite.registry.size
+      sprites = []
+      8.times do |j|
+        s = Sprite.new
+        s.bitmap = Bitmap.new(32, 32)
+        s.bitmap.fill_rect(0, 0, 32, 32, Color.new(40 + j * 20, 80, 160))
+        sprites << s
+      end
+      start_count = Graphics.frame_count
+      gc_before = GC.count
+      churn = 0
+      1800.times do |i|
+        sprites.each_with_index do |s, j|
+          s.x = (i * (j + 1)) % 400
+          s.y = (i + j * 16) % 300
+          s.opacity = 128 + ((i + j) % 128)
+          s.update
+        end
+        if i % 60 == 59
+          tmp = Bitmap.new(64, 64)
+          tmp.fill_rect(0, 0, 64, 64, Color.new(i % 256, 64, 64))
+          tmp.dispose
+          churn += 1
+          GC.start
+        end
+        frame
+      end
+      sprites.each { |s| s.dispose }
+      mark(1048576) if Graphics.frame_count - start_count == 1800 &&
+        churn == 30 && GC.count > gc_before &&
+        sprites.all? { |s| s.disposed? } &&
+        Sprite.registry.size == registry_before
     end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,
