@@ -174,7 +174,19 @@ buffers, `OpenEvent`, and
 `SetSystemTime` accepted without effect,
 process-affinity/thread-priority stand-ins,
 `CreateThread` refused, `GetExitCodeThread`,
-`SleepEx`, and `GetNativeSystemInfo`. All
+`SleepEx`, `GetNativeSystemInfo`, shlwapi
+`StrCmp`/`StrCmpI`/`StrCpy`/`StrCat`,
+`GetConsoleMode`/`SetConsoleMode`,
+`LoadCursor`/`LoadIcon`/`LoadImage`
+stand-in handles, `GetKeyboardLayout`
+(0x04090409) / `GetKeyboardLayoutName`,
+`ToAscii`/`ToUnicode`, neutral
+`GetTextExtentPoint32` estimate
+(8 px/char, 16 px high), and GDI
+stand-ins (`BitBlt`/`StretchBlt`/`PatBlt`,
+`FillRect`/`FrameRect`/`InvertRect`,
+`DrawText`, `TextOut`, `GetPixel`/
+`SetPixel`, shapes, `MoveToEx`). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
