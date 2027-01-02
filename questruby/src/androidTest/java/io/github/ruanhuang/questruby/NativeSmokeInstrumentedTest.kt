@@ -2402,6 +2402,7 @@ module SampleGame
       scene_name_input
       scene_transition_window
       scene_wave_bitmap
+      scene_cache
       scene_soak
       @log << 'done'
       @result
@@ -3176,6 +3177,41 @@ module SampleGame
       mark(4294967296) if waved && green && blue && blurred && spun
       water.dispose; hue.dispose; soft.dispose; radial.dispose
     end
+    def scene_cache
+      # RPG::Cache: the bitmap cache every default script
+      # loads through. Same kind/name/hue returns the identical
+      # Bitmap, a different hue or load_bitmap folder key is a
+      # separate entry, an empty name yields the shared 32x32
+      # empty bitmap, and clear disposes entries so the next
+      # fetch reloads from the RTP root.
+      RPG::Cache.clear
+      first = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      again = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      hued = RPG::Cache.picture('Graphics/Pictures/rtp_marker', 120)
+      loaded = RPG::Cache.load_bitmap('Graphics/Pictures/',
+        'rtp_marker')
+      empty = RPG::Cache.picture('')
+      sprite = Sprite.new
+      sprite.bitmap = first
+      sprite.x = 64; sprite.y = 64
+      30.times { sprite.update; frame }
+      cached = first.equal?(again) && !first.equal?(hued) &&
+        !first.equal?(loaded) && first.loaded? &&
+        first.width == 2 && first.height == 2 &&
+        first.get_pixel(0, 0) == Color.new(0, 255, 0, 255) &&
+        hued.loaded? && loaded.loaded? &&
+        empty.equal?(RPG::Cache.empty_bitmap) &&
+        empty.width == 32 && empty.height == 32 &&
+        sprite.bitmap.equal?(first) && !first.disposed?
+      sprite.dispose
+      RPG::Cache.clear
+      refetched = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      mark(8589934592) if cached && first.disposed? &&
+        hued.disposed? && loaded.disposed? && empty.disposed? &&
+        !refetched.equal?(first) && refetched.loaded? &&
+        !refetched.disposed? &&
+        refetched.get_pixel(1, 1) == Color.new(0, 255, 0, 255)
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3250,8 +3286,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 8589934591 = all stages incl. wave/bitmap
-# + soak) plus 8589934592 when every other harness check also passes. Any
+# (stage bitmask, 15032385535 = all stages incl. cache
+# + soak) plus 17179869184 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -3341,7 +3377,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 8589934592 : 0))
+    codes << (SampleGame.result + (ok ? 17179869184 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3354,7 +3390,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [17179869183, 17179869183, 17179869183]
+unless codes == [32212254719, 32212254719, 32212254719]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

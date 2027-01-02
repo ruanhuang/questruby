@@ -38,6 +38,8 @@ data:
   contents, `text_size`),
 - wave/bitmap scene (sprite wave/bush state, `hue_change`,
   `blur`, `radial_blur` pixel math),
+- cache scene (`RPG::Cache` identity per kind/name/hue,
+  `load_bitmap`, empty bitmap, `clear` + refetch from RTP),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 

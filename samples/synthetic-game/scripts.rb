@@ -109,6 +109,7 @@ module SampleGame
       scene_name_input
       scene_transition_window
       scene_wave_bitmap
+      scene_cache
       scene_soak
       @log << 'done'
       @result
@@ -882,6 +883,41 @@ module SampleGame
         radial.get_pixel(0, 0) == Color.new(10, 20, 30, 255)
       mark(4294967296) if waved && green && blue && blurred && spun
       water.dispose; hue.dispose; soft.dispose; radial.dispose
+    end
+    def scene_cache
+      # RPG::Cache: the bitmap cache every default script
+      # loads through. Same kind/name/hue returns the identical
+      # Bitmap, a different hue or load_bitmap folder key is a
+      # separate entry, an empty name yields the shared 32x32
+      # empty bitmap, and clear disposes entries so the next
+      # fetch reloads from the RTP root.
+      RPG::Cache.clear
+      first = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      again = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      hued = RPG::Cache.picture('Graphics/Pictures/rtp_marker', 120)
+      loaded = RPG::Cache.load_bitmap('Graphics/Pictures/',
+        'rtp_marker')
+      empty = RPG::Cache.picture('')
+      sprite = Sprite.new
+      sprite.bitmap = first
+      sprite.x = 64; sprite.y = 64
+      30.times { sprite.update; frame }
+      cached = first.equal?(again) && !first.equal?(hued) &&
+        !first.equal?(loaded) && first.loaded? &&
+        first.width == 2 && first.height == 2 &&
+        first.get_pixel(0, 0) == Color.new(0, 255, 0, 255) &&
+        hued.loaded? && loaded.loaded? &&
+        empty.equal?(RPG::Cache.empty_bitmap) &&
+        empty.width == 32 && empty.height == 32 &&
+        sprite.bitmap.equal?(first) && !first.disposed?
+      sprite.dispose
+      RPG::Cache.clear
+      refetched = RPG::Cache.picture('Graphics/Pictures/rtp_marker')
+      mark(8589934592) if cached && first.disposed? &&
+        hued.disposed? && loaded.disposed? && empty.disposed? &&
+        !refetched.equal?(first) && refetched.loaded? &&
+        !refetched.disposed? &&
+        refetched.get_pixel(1, 1) == Color.new(0, 255, 0, 255)
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
