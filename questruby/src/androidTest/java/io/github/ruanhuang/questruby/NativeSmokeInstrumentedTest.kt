@@ -1100,7 +1100,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' ? 1 : 0",
+                "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); w = Win32API.new('kernel32', 'WritePrivateProfileStringA', 'pppp', 'i'); ok = w.call('Game', 'Title', 'Changed', path); buf2 = 'x' * 64; api.call('Game', 'Title', 'Def', buf2, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' && ok == 1 && buf2 == 'Changed' ? 1 : 0",
                 1L,
             )
             // Structured error reporting: a broken synthetic script

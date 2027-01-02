@@ -27,3 +27,13 @@ little-endian header (dim, x, y, z, items) followed by signed
 int16 little-endian cells. Implemented locally 2027-01-02 with
 synthetic round-trip asserts; not yet verified against real
 game data. `Rect` has no such binary form in that documentation.
+
+`Win32API` subset implemented from public Win32 semantics (not a
+general FFI): `GetTickCount`/`timeGetTime` monotonic milliseconds
+(32-bit wrap), `GetPrivateProfileString(A/W)` and
+`GetPrivateProfileInt(A/W)` INI reads (case-insensitive
+section/key, default fallback, caller-buffer write), and
+`WritePrivateProfileString(A/W)` INI writes preserving other
+lines (nil value deletes the key, nil key deletes the section).
+All other calls return 0. Verified with synthetic fixtures only;
+no real-game compatibility claimed.
