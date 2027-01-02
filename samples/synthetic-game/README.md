@@ -42,6 +42,9 @@ data:
   `load_bitmap`, empty bitmap, `clear` + refetch from RTP),
 - database scene (RPG::Map/Event/Tileset/Troop/State/
   MapInfo/CommonEvent save/load round-trip + dup independence),
+- parallax scene (scrolling `Plane` in its own `Viewport`:
+  rect copy/clamps, flash fade, dup independence, registry
+  dispose without disposing the bitmap),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 

@@ -27,7 +27,8 @@ input, a freeze/transition with a window opening and closing
 over gradient/blit contents, a wave/bush sprite over
 hue-shifted and blurred bitmaps, an `RPG::Cache` identity/
 clear/refetch scene, an `RPG::*` database save/load round-trip
-with dup independence, and an 1800-frame soak scene),
+with dup independence, a scrolling parallax `Plane` in
+its own `Viewport`, and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions

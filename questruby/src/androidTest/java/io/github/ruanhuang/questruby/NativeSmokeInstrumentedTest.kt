@@ -2305,7 +2305,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # change and map scroll, a name-input window driven by held-key
 # repeat and diagonal input, a freeze/transition with a
 # window opening and closing over gradient/blit contents, a
-# wave/bush sprite over hue-shifted and blurred bitmaps, and
+# wave/bush sprite over hue-shifted and blurred bitmaps,
+# a scrolling parallax plane in its own viewport, and
 # an 1800-frame soak scene
 # -- without
 # any proprietary script,
@@ -2404,6 +2405,7 @@ module SampleGame
       scene_wave_bitmap
       scene_cache
       scene_database(root)
+      scene_parallax
       scene_soak
       @log << 'done'
       @result
@@ -3309,6 +3311,80 @@ module SampleGame
       30.times { frame }
       mark(2147483648) if round_trip && independent
     end
+    def scene_parallax
+      # Parallax plane + viewport: the scrolling background
+      # surface map scenes drive with ox/oy every frame.
+      # Rect copies clamp negative sizes, opacity/blend clamp,
+      # flash fades linearly, dup colour/tone are independent,
+      # and dispose unregisters without disposing the bitmap.
+      planes_before = Plane.registry.size
+      viewports_before = Viewport.registry.size
+      src = Rect.new(16, 24, -5, 200)
+      viewport = Viewport.new(src)
+      src.x = 99
+      rect_copied = viewport.rect == Rect.new(16, 24, 0, 200)
+      viewport.rect = Rect.new(0, 0, 320, 240)
+      viewport.z = 3; viewport.ox = 4; viewport.oy = -2
+      viewport.tone = Tone.new(-10, 20, 30, 40)
+      plane = Plane.new(viewport)
+      defaults = plane.visible && plane.opacity == 255 &&
+        plane.blend_type == 0 && plane.zoom_x == 1.0 &&
+        plane.zoom_y == 1.0 && plane.color.alpha == 0 &&
+        plane.tone.gray == 0 && plane.viewport.equal?(viewport) &&
+        viewport.scene_order < plane.scene_order &&
+        Plane.registry.size == planes_before + 1 &&
+        Viewport.registry.size == viewports_before + 1
+      plane.bitmap = Bitmap.new(64, 48)
+      plane.bitmap.fill_rect(0, 0, 64, 48, Color.new(30, 60, 90))
+      plane.opacity = 999
+      clamped = plane.opacity == 255
+      plane.opacity = -5
+      clamped = clamped && plane.opacity == 0
+      plane.opacity = 180
+      plane.blend_type = 9
+      clamped = clamped && plane.blend_type == 2
+      plane.blend_type = -1
+      clamped = clamped && plane.blend_type == 0
+      plane.blend_type = 1
+      plane.z = 5; plane.zoom_x = 1.5; plane.zoom_y = 0.5
+      plane.visible = false
+      hidden = !plane.visible
+      plane.visible = true
+      plane.color = Color.new(10, 20, 30, 40)
+      plane.tone = Tone.new(-10, 20, 30, 40)
+      copy = plane.dup
+      copy.color.red = 99; copy.tone.gray = 99
+      independent = plane.color.red == 10 &&
+        plane.tone.gray == 40 &&
+        Plane.registry.size == planes_before + 1
+      60.times do
+        plane.ox = (plane.ox + 2) % 64
+        plane.oy = (plane.oy - 1) % 48
+        plane.update; viewport.update; frame
+      end
+      scrolled = plane.ox == 56 && plane.oy == 36
+      plane.flash(Color.new(255, 0, 0, 100), 10)
+      5.times { plane.update; frame }
+      flash_mid = plane.flash_rgba == [255, 0, 0, 50]
+      5.times { plane.update; frame }
+      flash_done = plane.flash_rgba.nil?
+      bitmap = plane.bitmap
+      plane.dispose; viewport.dispose
+      mark(17179869184) if rect_copied && defaults && clamped &&
+        hidden && independent && scrolled && flash_mid &&
+        flash_done && plane.opacity == 180 &&
+        plane.blend_type == 1 && plane.z == 5 &&
+        plane.zoom_x == 1.5 && plane.zoom_y == 0.5 &&
+        viewport.rect == Rect.new(0, 0, 320, 240) &&
+        viewport.z == 3 && viewport.ox == 4 &&
+        viewport.oy == -2 &&
+        viewport.tone == Tone.new(-10, 20, 30, 40) &&
+        plane.disposed? && viewport.disposed? &&
+        !bitmap.disposed? &&
+        Plane.registry.size == planes_before &&
+        Viewport.registry.size == viewports_before
+      bitmap.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3383,8 +3459,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 15032385535 = all stages incl. cache
-# + soak) plus 17179869184 when every other harness check also passes. Any
+# (stage bitmask, 34359738367 = all stages incl. parallax
+# + soak) plus 34359738368 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -3474,7 +3550,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 17179869184 : 0))
+    codes << (SampleGame.result + (ok ? 34359738368 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3487,7 +3563,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [34359738367, 34359738367, 34359738367]
+unless codes == [68719476735, 68719476735, 68719476735]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
