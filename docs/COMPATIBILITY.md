@@ -395,7 +395,35 @@ timer refused, sync primitives neutral
 (`InitializeCriticalSection` 0, `TlsAlloc` -1),
 remote-thread/debug refused, heap-walk refused,
 and file-link/stream refused (`CreateHardLink`
-0, `FindFirstFileEx`/`FindFirstStream` -1). All
+0, `FindFirstFileEx`/`FindFirstStream` -1), event-log refused
+(`OpenEventLog`/`ReportEvent` 0), MAPI refused
+(`MAPILogon`/`MAPISendMail` 2), ODBC refused
+(`SQLAllocHandle`/`SQLExecDirect` -1), VFW/AVI refused
+(`capCreateCaptureWindow`/`AVIFileOpen` 0), Media
+Foundation/WASAPI refused (`MFStartup`/
+`ActivateAudioInterfaceAsync` E_NOTIMPL), WinTrust
+refused (`WinVerifyTrust` TRUST_E_NOSIGNATURE),
+LSA/SAM refused (`LsaQueryInformationPolicy`
+STATUS_UNSUCCESSFUL), PDH refused (`PdhOpenQuery`
+PDH_CSTATUS_NO_MACHINE), ETW/WFP/WMI refused
+(`EventRegister`/`FwpmEngineOpen0`/`WmiOpenBlock` 5),
+and TAPI call refused (`lineMakeCall`
+LINEERR_OPERATIONFAILED), graphics/audio factory
+refused (`XAudio2Create`/`D2D1CreateFactory`/
+`DWriteCreateFactory`/`D3D12CreateDevice` E_NOTIMPL),
+Vulkan refused (`vkCreateInstance`
+VK_ERROR_INITIALIZATION_FAILED), GDI+ refused
+(`GdiplusStartup` GenericError), QoS/magnifier/UIA
+refused 0, Restart Manager refused 5, and
+transaction/threadpool/fiber/wait-chain refused
+(`CreateTransaction` -1, rest 0), X3DAudio/XAPOFX/
+Media Engine refused, WWAN/WLAN-set refused 5,
+Bluetooth GATT flat refused 87, HID/WinUSB/SetupDi
+interface refused 0, CM parent/child refused 19,
+Winsock poll/datagram refused -1 (`getnameinfo`
+11001), RPC server/binding refused 1722, COM
+security refused E_NOTIMPL, and IP-helper interface
+info refused 87. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
