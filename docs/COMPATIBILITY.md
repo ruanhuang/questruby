@@ -211,7 +211,19 @@ family, `CommDlgExtendedError` 0), file
 mapping refused (`CreateFileMapping`/
 `MapViewOfFile`, `UnmapViewOfFile`
 accepted), and `VirtualProtect`/
-`VirtualProtectEx` old-protect buffer. All
+`VirtualProtectEx` old-protect buffer,
+`QueryDosDevice` stand-in target
+(`DefineDosDevice` refused), network
+shares refused (`WNetGetUser`/
+`WNetAddConnection`/`WNetCancelConnection`
+2250, adapter info 232), neutral
+`GetComputerNameEx`/`GetUserNameEx`
+(`SetComputerName` refused), and account/
+token calls refused (`LookupAccountName`,
+`ConvertSidToStringSid`, `OpenProcessToken`,
+`DuplicateToken`, `AdjustTokenPrivileges`,
+`LookupPrivilegeValue`, `GetTokenInformation`).
+All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
