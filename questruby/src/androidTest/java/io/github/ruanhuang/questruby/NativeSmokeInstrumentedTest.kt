@@ -2294,7 +2294,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # Synthetic sample game for QuestRuby, written from scratch for this
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
-# turn-based battle, save/load -- without any proprietary script,
+# turn-based battle, save/load, RPG::* database files and an
+# RTP-only picture -- without any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
 # Data/Map001, feeds scripted input through QuestRuby.input_source,
@@ -2365,6 +2366,7 @@ module SampleGame
       scene_menu(root)
       mark(512) if @switches[1] && @switches[2] &&
         @variables[1] == 15 && @variables[2] == 3
+      scene_data(root)
       @log << 'done'
       @result
     end
@@ -2502,6 +2504,41 @@ module SampleGame
       end
       win.dispose
     end
+    def load_database(root, name)
+      %w[rxdata rvdata rvdata2].each do |ext|
+        path = File.join(root, 'Data', name + '.' + ext)
+        return load_data(path) if File.exist?(path)
+      end
+      nil
+    end
+    def scene_data(root)
+      actors = load_database(root, 'Actors')
+      classes = load_database(root, 'Classes')
+      skills = load_database(root, 'Skills')
+      items = load_database(root, 'Items')
+      enemies = load_database(root, 'Enemies')
+      system = load_database(root, 'System')
+      return unless actors && classes && skills && items &&
+        enemies && system
+      mark(4096) if actors[1].name == 'Hero' &&
+        actors[1].parameters[0, 1] == 50 &&
+        classes[1].name == 'Fighter' &&
+        classes[1].learnings[0].skill_id == 1 &&
+        skills[1].name == 'Spark' && skills[1].sp_cost == 3 &&
+        items[1].name == 'Potion' && items[1].price == 50 &&
+        enemies[1].name == 'Slime' && enemies[1].maxhp == 30 &&
+        system.party_members == [1] &&
+        system.start_map_id == 1 && system.words.gold == 'Gold'
+      before = @actor.hp
+      @actor.hp = [@actor.hp + items[1].recover_hp,
+        @actor.max_hp].min
+      mark(8192) if @actor.hp == before + 10
+      marker = Bitmap.new('Graphics/Pictures/rtp_marker')
+      mark(16384) if marker.loaded? && marker.width == 2 &&
+        marker.height == 2 &&
+        marker.get_pixel(0, 0) == Color.new(0, 255, 0, 255)
+      marker.dispose
+    end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,
         'y' => @player_y, 'chest' => @chest_open,
@@ -2533,16 +2570,16 @@ QuestRuby.frame_pump = proc { |n| }
 # No presenter: stub host_publish_scene (counting, returns nil so
 # no bitmap fetch) - publishing screen-size tilemap layers as CSV
 # per frame is the emulator timeout, not game logic. Restored after.
-$sample_publish_calls = 0
-$sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
+\$sample_publish_calls = 0
+\$sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
-def QuestRuby.host_publish_scene(payload); $sample_publish_calls += 1; nil; end
+def QuestRuby.host_publish_scene(payload); \$sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation returns SampleGame.result
-# (stage bitmask, 4095 = all stages) plus 10000 when every other
+# (stage bitmask, 32767 = all stages) plus 10000 when every other
 # harness check also passes, so a failure value shows exactly
 # which generation and which stages completed. Generations are
-# packed base-20000 into one Long: ((g1 * 20000) + g2) * 20000 + g3,
-# expected ((14095 * 20000) + 14095) * 20000 + 14095.
+# packed into one Long: ((g1 * 20000) + g2) * 20000 + g3,
+# expected ((42767 * 20000) + 42767) * 20000 + 42767.
 codes = []
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
@@ -2562,15 +2599,57 @@ codes = []
   save_data({ 'width' => 8, 'height' => 6,
     'tiles' => Table.new(8, 6), 'pass' => Array.new(48, 1) },
     root + '/Data/Map002')
+  actor = RPG::Actor.new
+  actor.id = 1; actor.name = 'Hero'; actor.class_id = 1
+  actor.parameters[0, 1] = 50
+  klass = RPG::Class.new
+  klass.id = 1; klass.name = 'Fighter'
+  klass.learnings << RPG::Class::Learning.new
+  skill = RPG::Skill.new
+  skill.id = 1; skill.name = 'Spark'; skill.sp_cost = 3
+  skill.power = 20
+  item = RPG::Item.new
+  item.id = 1; item.name = 'Potion'; item.price = 50
+  item.recover_hp = 10; item.consumable = true
+  enemy = RPG::Enemy.new
+  enemy.id = 1; enemy.name = 'Slime'; enemy.maxhp = 30
+  enemy.atk = 4; enemy.exp = 25; enemy.gold = 30
+  system = RPG::System.new
+  system.party_members = [1]; system.start_map_id = 1
+  system.start_x = 1; system.start_y = 1
+  system.words.gold = 'Gold'
+  system.switches = [nil, 'Chest', 'Slime beaten']
+  system.variables = [nil, 'Gold found', 'Turns']
+  save_data([nil, actor], root + '/Data/Actors.' + ext)
+  save_data([nil, klass], root + '/Data/Classes.' + ext)
+  save_data([nil, skill], root + '/Data/Skills.' + ext)
+  save_data([nil, item], root + '/Data/Items.' + ext)
+  save_data([nil, enemy], root + '/Data/Enemies.' + ext)
+  save_data(system, root + '/Data/System.' + ext)
+  rtp_root = root + '_rtp'
+  FileUtils.rm_rf(rtp_root)
+  FileUtils.mkdir_p(rtp_root + '/Graphics/Pictures')
+  png_chunk = lambda do |type, data|
+    [data.bytesize].pack('N') + type + data +
+      [Zlib.crc32(type + data)].pack('N')
+  end
+  ihdr = [2, 2, 8, 6, 0, 0, 0].pack('NNCCCCC')
+  raw = [0, 0, 255, 0, 255, 0, 255, 0, 255,
+    0, 0, 255, 0, 255, 0, 255, 0, 255].pack('C*')
+  png = [137, 80, 78, 71, 13, 10, 26, 10].pack('C*') +
+    png_chunk.call('IHDR', ihdr) +
+    png_chunk.call('IDAT', Zlib::Deflate.deflate(raw)) +
+    png_chunk.call('IEND', '')
+  File.binwrite(rtp_root + '/Graphics/Pictures/rtp_marker.png', png)
   entries = [[1, 'SampleGame', Zlib::Deflate.deflate(sample_src)]]
   save_data(entries, root + '/Data/Scripts.' + ext)
   queue = []
   keys.each { |k| queue << (1 << k); queue << 0 }
   QuestRuby.input_source = proc { queue.shift || 0 }
   begin
-    $sample_publish_calls = 0
-    n = QuestRuby::Boot.load_game_scripts(root)
-    ok = n == 1 && $sample_publish_calls > 0 &&
+    \$sample_publish_calls = 0
+    n = QuestRuby::Boot.load_game_scripts(root, [rtp_root])
+    ok = n == 1 && \$sample_publish_calls > 0 &&
       SampleGame.player_x == 2 && SampleGame.player_y == 2 &&
       Graphics.width == w && Graphics.height == h &&
       Graphics.frame_rate == rate &&
@@ -2583,14 +2662,15 @@ codes = []
   end
   QuestRuby.input_source = nil
   FileUtils.rm_rf(root)
+  FileUtils.rm_rf(rtp_root)
 end
 QuestRuby.frame_pump = nil
-class << QuestRuby; if $sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
+class << QuestRuby; if \$sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
 ((codes[0] * 20000) + codes[1]) * 20000 + codes[2]
                 """.trimIndent(),
-                5638281914095L,
+                17107655382767L,
             )
         }
     }

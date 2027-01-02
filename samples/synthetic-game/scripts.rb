@@ -1,7 +1,8 @@
 # Synthetic sample game for QuestRuby, written from scratch for this
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
-# turn-based battle, save/load -- without any proprietary script,
+# turn-based battle, save/load, RPG::* database files and an
+# RTP-only picture -- without any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
 # Data/Map001, feeds scripted input through QuestRuby.input_source,
@@ -72,6 +73,7 @@ module SampleGame
       scene_menu(root)
       mark(512) if @switches[1] && @switches[2] &&
         @variables[1] == 15 && @variables[2] == 3
+      scene_data(root)
       @log << 'done'
       @result
     end
@@ -208,6 +210,41 @@ module SampleGame
         end
       end
       win.dispose
+    end
+    def load_database(root, name)
+      %w[rxdata rvdata rvdata2].each do |ext|
+        path = File.join(root, 'Data', name + '.' + ext)
+        return load_data(path) if File.exist?(path)
+      end
+      nil
+    end
+    def scene_data(root)
+      actors = load_database(root, 'Actors')
+      classes = load_database(root, 'Classes')
+      skills = load_database(root, 'Skills')
+      items = load_database(root, 'Items')
+      enemies = load_database(root, 'Enemies')
+      system = load_database(root, 'System')
+      return unless actors && classes && skills && items &&
+        enemies && system
+      mark(4096) if actors[1].name == 'Hero' &&
+        actors[1].parameters[0, 1] == 50 &&
+        classes[1].name == 'Fighter' &&
+        classes[1].learnings[0].skill_id == 1 &&
+        skills[1].name == 'Spark' && skills[1].sp_cost == 3 &&
+        items[1].name == 'Potion' && items[1].price == 50 &&
+        enemies[1].name == 'Slime' && enemies[1].maxhp == 30 &&
+        system.party_members == [1] &&
+        system.start_map_id == 1 && system.words.gold == 'Gold'
+      before = @actor.hp
+      @actor.hp = [@actor.hp + items[1].recover_hp,
+        @actor.max_hp].min
+      mark(8192) if @actor.hp == before + 10
+      marker = Bitmap.new('Graphics/Pictures/rtp_marker')
+      mark(16384) if marker.loaded? && marker.width == 2 &&
+        marker.height == 2 &&
+        marker.get_pixel(0, 0) == Color.new(0, 255, 0, 255)
+      marker.dispose
     end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,

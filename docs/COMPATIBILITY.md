@@ -13,7 +13,8 @@
 Core compatibility is exercised end to end by the self-authored
 synthetic sample game in `samples/synthetic-game/` (title, tile map
 with events, message window with choices, switches/variables,
-transfer between two maps, menu, turn-based battle, save/load),
+transfer between two maps, menu, turn-based battle, save/load,
+`RPG::*` database files and RTP picture lookup),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions
