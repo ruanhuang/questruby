@@ -78,7 +78,17 @@ zero-fills, integer destination unwritten), `memset`/`memcmp`,
 `lstrlen`/`lstrcpy`/`lstrcat`/`lstrcmp`/`lstrcmpi` (A/W),
 `GetACP`/`GetOEMCP` (932) with `IsDBCSLeadByte`, and
 `MultiByteToWideChar`/`WideCharToMultiByte` (Shift_JIS or
-UTF-8 for code page 65001, UTF-16LE wide side). All
+UTF-8 for code page 65001, UTF-16LE wide side),
+`GetDeviceCaps` (screen size, 32 bpp, 96 dpi),
+`SystemParametersInfo` SPI_GETWORKAREA, `GetSystemDirectory`/
+`GetWindowsDirectory` (`/system`), `GetDriveType`,
+`GetDiskFreeSpaceEx` (fixed stand-in), `ClipCursor`/
+`GetClipCursor`, `ShowCursor`, `SetCapture`/`GetCapture`/
+`ReleaseCapture`, and pseudo GDI handles (`CreateFontIndirect`/
+`CreateFont`/`CreatePen`/`CreateSolidBrush`/`CreateCompatibleDC`/
+`CreateCompatibleBitmap`, `GetStockObject`, `SelectObject`,
+`DeleteObject`/`DeleteDC`, text/background colour and mode
+store). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
