@@ -152,7 +152,15 @@ a host process), shlwapi path helpers
 `PathFindFileName`/`PathStripPath`,
 `PathRemoveFileSpec`, `PathCombine`/`PathAppend`),
 `IsCharAlpha`/`IsCharAlphaNumeric`/`IsCharLower`/
-`IsCharUpper`, and `CharNext`/`CharPrev`. All
+`IsCharUpper`, `CharNext`/`CharPrev`,
+`SetDoubleClickTime`/`SetCaretBlinkTime`,
+`RegisterWindowMessage`, `GetMessageTime`/`Pos`,
+`GetQueueStatus`, `SwapMouseButton`, caret
+stand-ins, profile strings
+(`GetProfileString`/`WriteProfileString`/
+`GetProfileInt`), and private-profile sections
+(`GetPrivateProfileSection`/
+`WritePrivateProfileSection`). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
