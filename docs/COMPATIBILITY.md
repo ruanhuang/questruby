@@ -72,7 +72,13 @@ int64 buffer), `timeBeginPeriod`/`timeEndPeriod` (no-error 0),
 identity), `ShellExecute(A/W)` (success value, no host shell), and
 an in-memory registry stand-in (`RegCreateKeyEx`/`RegOpenKeyEx`
 pseudo-handle, `RegSetValueEx`/`RegQueryValueEx`/`RegDeleteValue`/
-`RegCloseKey`/`RegDeleteKey`, process-local only). All
+`RegCloseKey`/`RegDeleteKey`, process-local only), memory/string helpers
+`RtlMoveMemory`/`memcpy`/`memmove` (buffer copy; integer source
+zero-fills, integer destination unwritten), `memset`/`memcmp`,
+`lstrlen`/`lstrcpy`/`lstrcat`/`lstrcmp`/`lstrcmpi` (A/W),
+`GetACP`/`GetOEMCP` (932) with `IsDBCSLeadByte`, and
+`MultiByteToWideChar`/`WideCharToMultiByte` (Shift_JIS or
+UTF-8 for code page 65001, UTF-16LE wide side). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
