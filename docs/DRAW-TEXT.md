@@ -57,6 +57,10 @@ Boot version defaults: a VX Ace (`.rvdata2`) bundle sets
 matching the publicly documented built-in default font family
 for that version (multiple public forum/help sources, checked
 2027-01-02). No font file is bundled and rendering still uses
-the system typeface; XP/VX font defaults remain unset until
-evidenced, and the default size per version is still not
-claimed.
+the system typeface; a VX (`.rvdata`) bundle sets
+`Font.default_name = ['UmePlus Gothic']` (public feature-list
+evidence for that version's adopted message font, checked
+2027-01-02; prepared locally). XP font defaults remain unset: public evidence is
+locale-dependent (English XP games need Arial, Japanese XP
+games MS PGothic), so no single XP default name is claimed;
+the default size per version is still not claimed either.

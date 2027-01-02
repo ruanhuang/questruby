@@ -1078,7 +1078,7 @@ class NativeSmokeInstrumentedTest {
                     "entries = [[9, 'Boot', Zlib::Deflate.deflate('\$qr_boot_value = 42')]]; " +
                     "save_data(entries, root + '/data/scripts.rvdata2'); n = QuestRuby::Boot.load_game_scripts(root); " +
                     "begin; QuestRuby::Boot.load_game_scripts(root + '/empty'); ok0 = false; rescue RGSSError; ok0 = true; end; " +
-                    "FileUtils.rm_rf(root); ok = n == 1 && \$qr_boot_value == 42 && ok0 && Graphics.width == 544 && Graphics.height == 416 && Graphics.frame_rate == 60 && Font.default_name == ['VL Gothic'] && Font.new.name == ['VL Gothic']; Graphics.resize_screen(640, 480); Graphics.frame_rate = 60; Font.default_name = nil; ok ? 1 : 0",
+                    "FileUtils.rm_rf(root); ok = n == 1 && \$qr_boot_value == 42 && ok0 && Graphics.width == 544 && Graphics.height == 416 && Graphics.frame_rate == 60 && Font.default_name == ['VL Gothic'] && Font.new.name == ['VL Gothic']; Graphics.resize_screen(640, 480); Graphics.frame_rate = 60; Font.default_name = nil; FileUtils.mkdir_p(root + '/data'); save_data(entries, root + '/data/scripts.rvdata'); QuestRuby::Boot.load_game_scripts(root); ok1 = Font.default_name == ['UmePlus Gothic'] && Graphics.width == 544; FileUtils.rm_rf(root); Graphics.resize_screen(640, 480); Font.default_name = nil; ok && ok1 ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1681,6 +1681,15 @@ class NativeSmokeInstrumentedTest {
         )
         assertEquals(QuestRubyResult.Finished, outcome.get())
         assertEval(engine, "\$qr_engine_value", 7L)
+        // VX Ace boot sets Font.default_name/Graphics defaults;
+        // restore shared interpreter state for other tests.
+        assertEval(
+            engine,
+            "Font.default_name = nil; " +
+                "Graphics.resize_screen(640, 480); " +
+                "Graphics.frame_rate = 60; 1",
+            1L,
+        )
     }
 
     /**
