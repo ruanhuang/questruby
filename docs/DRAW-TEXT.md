@@ -51,3 +51,12 @@ root's `Fonts/` folder (prepared locally 2027-01-02, synthetic
 assert; matching a font's internal family name to a differently
 named file is not claimed, and rendering still uses the system
 typeface).
+
+Boot version defaults: a VX Ace (`.rvdata2`) bundle sets
+`Font.default_name = ['VL Gothic']` before game scripts run,
+matching the publicly documented built-in default font family
+for that version (multiple public forum/help sources, checked
+2027-01-02). No font file is bundled and rendering still uses
+the system typeface; XP/VX font defaults remain unset until
+evidenced, and the default size per version is still not
+claimed.

@@ -79,7 +79,9 @@ class NativeSmokeInstrumentedTest {
                     "u = Marshal.load(Marshal.dump(tb)); " +
                     "c = Marshal.load(Marshal.dump(Color.new(1, 2, 3, 4))); " +
                     "u[1, 1, 1] == -1 && tb._dump.bytesize == 36 && " +
-                    "c == Color.new(1, 2, 3, 4) ? 1 : 0",
+                    "c == Color.new(1, 2, 3, 4) && " +
+                    "Marshal.load(Marshal.dump(Rect.new(-3, 4, 5, 6))) == " +
+                    "Rect.new(-3, 4, 5, 6) ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1076,7 +1078,7 @@ class NativeSmokeInstrumentedTest {
                     "entries = [[9, 'Boot', Zlib::Deflate.deflate('\$qr_boot_value = 42')]]; " +
                     "save_data(entries, root + '/data/scripts.rvdata2'); n = QuestRuby::Boot.load_game_scripts(root); " +
                     "begin; QuestRuby::Boot.load_game_scripts(root + '/empty'); ok0 = false; rescue RGSSError; ok0 = true; end; " +
-                    "FileUtils.rm_rf(root); ok = n == 1 && \$qr_boot_value == 42 && ok0 && Graphics.width == 544 && Graphics.height == 416 && Graphics.frame_rate == 60; Graphics.resize_screen(640, 480); Graphics.frame_rate = 60; ok ? 1 : 0",
+                    "FileUtils.rm_rf(root); ok = n == 1 && \$qr_boot_value == 42 && ok0 && Graphics.width == 544 && Graphics.height == 416 && Graphics.frame_rate == 60 && Font.default_name == ['VL Gothic'] && Font.new.name == ['VL Gothic']; Graphics.resize_screen(640, 480); Graphics.frame_rate = 60; Font.default_name = nil; ok ? 1 : 0",
                 1L,
             )
             assertEval(
