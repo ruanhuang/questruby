@@ -2303,7 +2303,9 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # countdown timer HUD, party followers trailing the leader
 # and boarding a boat vehicle, screen shake with a colour-tone
 # change and map scroll, a name-input window driven by held-key
-# repeat and diagonal input, and an 1800-frame soak scene
+# repeat and diagonal input, a freeze/transition with a
+# window opening and closing over gradient/blit contents, and
+# an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2397,6 +2399,7 @@ module SampleGame
       scene_followers_vehicle
       scene_screen_effects
       scene_name_input
+      scene_transition_window
       scene_soak
       @log << 'done'
       @result
@@ -3078,6 +3081,53 @@ module SampleGame
         win.cursor_rect.x == 128 && win.cursor_rect.y == 72
       win.dispose
     end
+    def scene_transition_window
+      # Scene transition + window open/close, the way a map
+      # change freezes the old scene, transitions to the new
+      # one, and a message window animates its openness over
+      # contents painted with gradient and blits.
+      win = window_with_text(90, 90, 360, 180, ['Transition'])
+      win.openness = 0
+      win.open
+      opened_at = nil
+      10.times do |i|
+        win.update
+        opened_at = i + 1 if opened_at.nil? && win.open?
+        frame
+      end
+      contents = win.contents
+      contents.gradient_fill_rect(0, 0, 32, 8,
+        Color.new(255, 0, 0), Color.new(0, 0, 255))
+      src = Bitmap.new(4, 4)
+      src.fill_rect(0, 0, 4, 4, Color.new(0, 255, 0))
+      contents.blt(40, 0, src, Rect.new(0, 0, 4, 4), 128)
+      contents.stretch_blt(Rect.new(48, 0, 8, 8), src,
+        Rect.new(0, 0, 4, 4))
+      text = contents.text_size('Hero')
+      painted = contents.get_pixel(0, 0) == Color.new(255, 0, 0, 255) &&
+        contents.get_pixel(31, 0) == Color.new(0, 0, 255, 255) &&
+        contents.get_pixel(41, 1) == Color.new(0, 128, 0, 128) &&
+        contents.get_pixel(55, 7) == Color.new(0, 255, 0, 255) &&
+        text.width > 0 && text.height > 0
+      src.dispose
+      Graphics.freeze
+      frozen = QuestRuby.frozen?
+      before = Graphics.frame_count
+      Graphics.transition(12)
+      transitioned = frozen && !QuestRuby.frozen? &&
+        Graphics.frame_count - before == 12
+      win.close
+      closed_at = nil
+      10.times do |i|
+        win.update
+        closed_at = i + 1 if closed_at.nil? && win.close?
+        frame
+      end
+      mark(1073741824) if opened_at == 6 && painted &&
+        transitioned && closed_at == 6 && win.openness == 0 &&
+        !win.opening? && !win.closing?
+      win.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3152,8 +3202,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 805306367 = all stages incl. followers/vehicle/screen
-# + soak) plus 1073741824 when every other harness check also passes. Any
+# (stage bitmask, 2147483647 = all stages incl. transition/window
+# + soak) plus 2147483648 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -3243,7 +3293,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 1073741824 : 0))
+    codes << (SampleGame.result + (ok ? 2147483648 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3256,7 +3306,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [2147483647, 2147483647, 2147483647]
+unless codes == [4294967295, 4294967295, 4294967295]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

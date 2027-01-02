@@ -23,7 +23,8 @@ by a switch, a balloon icon with a countdown timer HUD, party
 followers trailing the leader and boarding a boat vehicle,
 screen shake with colour-tone change and map scroll,
 a name-input window driven by held-key repeat and diagonal
-input, and an 1800-frame soak scene),
+input, a freeze/transition with a window opening and closing
+over gradient/blit contents, and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions

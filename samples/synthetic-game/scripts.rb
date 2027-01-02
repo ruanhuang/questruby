@@ -10,7 +10,9 @@
 # countdown timer HUD, party followers trailing the leader
 # and boarding a boat vehicle, screen shake with a colour-tone
 # change and map scroll, a name-input window driven by held-key
-# repeat and diagonal input, and an 1800-frame soak scene
+# repeat and diagonal input, a freeze/transition with a
+# window opening and closing over gradient/blit contents, and
+# an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -104,6 +106,7 @@ module SampleGame
       scene_followers_vehicle
       scene_screen_effects
       scene_name_input
+      scene_transition_window
       scene_soak
       @log << 'done'
       @result
@@ -783,6 +786,53 @@ module SampleGame
         moves == 6 && diagonal == 1 && frames == 50 &&
         !Input.press?(Input::RIGHT) && Input.dir8 == 0 &&
         win.cursor_rect.x == 128 && win.cursor_rect.y == 72
+      win.dispose
+    end
+    def scene_transition_window
+      # Scene transition + window open/close, the way a map
+      # change freezes the old scene, transitions to the new
+      # one, and a message window animates its openness over
+      # contents painted with gradient and blits.
+      win = window_with_text(90, 90, 360, 180, ['Transition'])
+      win.openness = 0
+      win.open
+      opened_at = nil
+      10.times do |i|
+        win.update
+        opened_at = i + 1 if opened_at.nil? && win.open?
+        frame
+      end
+      contents = win.contents
+      contents.gradient_fill_rect(0, 0, 32, 8,
+        Color.new(255, 0, 0), Color.new(0, 0, 255))
+      src = Bitmap.new(4, 4)
+      src.fill_rect(0, 0, 4, 4, Color.new(0, 255, 0))
+      contents.blt(40, 0, src, Rect.new(0, 0, 4, 4), 128)
+      contents.stretch_blt(Rect.new(48, 0, 8, 8), src,
+        Rect.new(0, 0, 4, 4))
+      text = contents.text_size('Hero')
+      painted = contents.get_pixel(0, 0) == Color.new(255, 0, 0, 255) &&
+        contents.get_pixel(31, 0) == Color.new(0, 0, 255, 255) &&
+        contents.get_pixel(41, 1) == Color.new(0, 128, 0, 128) &&
+        contents.get_pixel(55, 7) == Color.new(0, 255, 0, 255) &&
+        text.width > 0 && text.height > 0
+      src.dispose
+      Graphics.freeze
+      frozen = QuestRuby.frozen?
+      before = Graphics.frame_count
+      Graphics.transition(12)
+      transitioned = frozen && !QuestRuby.frozen? &&
+        Graphics.frame_count - before == 12
+      win.close
+      closed_at = nil
+      10.times do |i|
+        win.update
+        closed_at = i + 1 if closed_at.nil? && win.close?
+        frame
+      end
+      mark(1073741824) if opened_at == 6 && painted &&
+        transitioned && closed_at == 6 && win.openness == 0 &&
+        !win.opening? && !win.closing?
       win.dispose
     end
     def scene_soak
