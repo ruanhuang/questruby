@@ -423,7 +423,16 @@ interface refused 0, CM parent/child refused 19,
 Winsock poll/datagram refused -1 (`getnameinfo`
 11001), RPC server/binding refused 1722, COM
 security refused E_NOTIMPL, and IP-helper interface
-info refused 87. All
+info refused 87,
+WTS server/session extras refused 0, SetupDi class-installer refused 0, CM device-id-list/reenumerate refused 19, CryptProtect/message refused 0, and Internet connection/dial refused (`InternetAttemptConnect` 12029, rest 0),
+WinINet HTTP end-request refused 0, DNS config/validate refused 87, IP statistics refused 87, WLAN memory/BSS refused (`WlanGetNetworkBssList` 5), Bluetooth radio-info refused 87, and HID preparsed-data refused 0 (`HidP_GetValueCaps` STATUS_UNSUCCESSFUL),
+HID caps extras refused STATUS_UNSUCCESSFUL and WinUSB descriptor/setting refused 0,
+smartcard transaction/status-change refused SCARD_E_NO_SERVICE, biometric locate/property refused E_NOTIMPL, FTP find/command refused 0, domain bind/crack-names refused 1355, ICMP parse-replies refused 0, and WebSocket action refused E_NOTIMPL,
+HTTP-server handle/queue extras refused 5, Restart Manager list/restart refused 5, KTM enlistment/resource-manager refused 0, XAudio2/MF transcode refused E_NOTIMPL, Vulkan device/enumerate refused VK_ERROR_INITIALIZATION_FAILED, and GDI+ draw/graphics refused GenericError,
+QoS tracking refused 0, magnifier window-transform refused 0, UIA provider refused 0, ETW activity/unregister refused 5, WFP sublayer/provider refused 5, and TAPI line open/close refused LINEERR_OPERATIONFAILED,
+PDH counter-path/value refused PDH_CSTATUS_NO_MACHINE, LSA/SAM domain refused STATUS_UNSUCCESSFUL, MAPI address/read-mail refused 2, ODBC env/connect/statement refused -1, AVI stream-write/save refused 0, and MF device-source/PMP refused E_NOTIMPL,
+DNS record/compare refused 0, IP interface/forward extras refused 87, WLAN profile-list refused 5, Bluetooth select/authenticate refused 0, HID report extras refused 0, and WinUSB pipe extras refused 0,
+printer data/job extras refused 0, WTS process/session extras refused 0, SetupDi driver-info refused 0, CM class-key refused 19, Crypt message/certificate extras refused 0, and Internet cookie/cache extras refused 0. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
