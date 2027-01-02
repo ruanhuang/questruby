@@ -350,7 +350,52 @@ E_NOTIMPL), type-library refused
 Automation strings/variants/safe-arrays
 neutral 0, and network-drive refused
 (`WNetAddConnection2` ERROR_NO_NETWORK
-1222, `NetUseAdd` 53). All
+1222, `NetUseAdd` 53), system-info refused
+(`RtlGetVersion`/`VerifyVersionInfo`,
+processor/NUMA/memory queries,
+`SetTimeZoneInformation` 0), WinINet/IP-helper
+refused (`InternetOpenUrl` 0, `GetIfTable`/
+`GetIpAddrTable` 87, `WSAGetLastError` 10093,
+`inet_addr` -1; `htons`/`ntohs`/`htonl`/`ntohl`
+byte-swap for real), audio-device counts 0
+(`waveOutGetNumDevs`/`midiOutGetNumDevs`/
+`mixerGetNumDevs`, `MessageBeep`), bitmap/
+console refused (`CreateBitmap`/`LoadBitmap`,
+`WriteConsole`/`ReadConsole` 0), random/UUID
+refused (`RtlGenRandom` 0, `RpcUuidCreate` 1739),
+power-request refused, display/monitor refused
+(`EnumDisplayDevices`/`MonitorFromWindow` 0,
+`ChangeDisplaySettings` -1), hotkey/input-
+injection refused (`RegisterHotKey`/`SendInput`/
+`keybd_event` 0), `XInputEnable`/`Direct3DCreate9`/
+`wglGetProcAddress` 0, network-account refused
+(`NetUserGetInfo` 53), COM registration/storage
+refused (`CoRegisterClassObject`/`OleCreate`
+E_NOTIMPL), and type-library creation refused
+(`CreateTypeLib` TYPE_E_CANTLOADLIBRARY),
+crypto-key refused (`CryptGenKey`/
+`CryptVerifySignature` 0, `BCryptEncrypt`/
+`NCryptSignHash` STATUS_UNSUCCESSFUL),
+certificate-encoding refused
+(`CryptStringToBinary`/`CryptBinaryToString` 0),
+WinINet/WinHTTP extras refused
+(`HttpQueryInfo`/`WinHttpQueryHeaders` 0),
+Winsock async refused (`WSAAsyncSelect` -1,
+`gethostbyname` 0), DNS/IP-table/routing
+refused (`DnsQueryEx` 9002, `GetTcpTable` 87),
+WLAN profile refused (`WlanGetProfile` 5),
+Bluetooth device refused, and SetupDi/HID/
+WinUSB refused (`CM_Get_Device_ID` 19),
+registry enumeration empty (`RegEnumKeyEx`/
+`RegEnumValue` 259, save/load/connect 5),
+service control refused (`OpenSCManager`/
+`StartService` 0), named-pipe/mailslot refused,
+job-object/IOCP refused, timer-queue/waitable-
+timer refused, sync primitives neutral
+(`InitializeCriticalSection` 0, `TlsAlloc` -1),
+remote-thread/debug refused, heap-walk refused,
+and file-link/stream refused (`CreateHardLink`
+0, `FindFirstFileEx`/`FindFirstStream` -1). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
