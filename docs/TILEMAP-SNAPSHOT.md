@@ -281,3 +281,29 @@ transparent quarter, D#6 position, waterfall shapes 0-3,
 shape 4 skipping and waterfall frame advance. Real-game
 rendering, exact cadence and slot order remain unverified
 until a black-box check.
+
+## XP autotile composition (provisional, prepared 2027-01-02)
+
+Evidence: XP autotiles are separate 3x4-tile (96x128) bitmaps,
+seven per tileset; the first row is special and the remaining
+3x3 part contains the base edges, corners and centre
+(rpgmakerchat.com chipset-composition tutorial, describing the
+RM2000/XP family); the inside-corner tile is the top-right
+32x32 tile in both XP and VX families (rpgmaker.net conversion
+tutorial). Most XP autotiles are animated, usually three
+frames (RPG Maker wiki auto-tile article) - frame count and
+cadence are not yet pinned down, so only the first 96x128
+frame is composed for now.
+
+Derived quarter picks, same neighbour-mask logic as the A2
+floor picks: each destination quarter comes from the island
+quarter in the same corner - outer corner from the island
+corner tile, straight edge from the island edge tile on the
+missing side, inner corner from the top-right tile, centre
+from the island centre tile. Variant 47 draws the top-left
+display tile. Ids 48-383 map slot = id/48 - 1 into
+Tilemap#autotiles[0..6], variant = id % 48, priority from the
+priorities table as for regular tiles. Synthetic host-smoke
+asserts cover centre, isolated, one inside corner, display
+tile and slot 6. Real-game rendering and animation remain
+unverified.
