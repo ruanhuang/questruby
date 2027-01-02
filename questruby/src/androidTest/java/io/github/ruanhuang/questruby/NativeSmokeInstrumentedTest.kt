@@ -1098,6 +1098,11 @@ class NativeSmokeInstrumentedTest {
                 "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); a = api.call; b = api.call; other = Win32API.new('kernel32', 'NoSuchFunc', '', 'i'); a.is_a?(Integer) && a >= 0 && b >= a && other.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
+            assertEval(
+                engine,
+                "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' ? 1 : 0",
+                1L,
+            )
             // Structured error reporting: a broken synthetic script
             // surfaces kind/script/class/message through evalResult,
             // and a plain success stays Success.
