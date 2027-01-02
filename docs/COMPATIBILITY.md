@@ -34,6 +34,9 @@ general FFI): `GetTickCount`/`timeGetTime` monotonic milliseconds
 `GetPrivateProfileInt(A/W)` INI reads (case-insensitive
 section/key, default fallback, caller-buffer write), and
 `WritePrivateProfileString(A/W)` INI writes preserving other
-lines (nil value deletes the key, nil key deletes the section).
-All other calls return 0. Verified with synthetic fixtures only;
+lines (nil value deletes the key, nil key deletes the section),
+`GetSystemMetrics` for SM_CXSCREEN/SM_CYSCREEN (game screen size
+stands in), and `GetAsyncKeyState`/`GetKeyState` for arrows,
+Shift/Ctrl/Alt and F5-F9 via the Input state. All other calls
+return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
