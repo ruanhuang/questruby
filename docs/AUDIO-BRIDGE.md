@@ -40,6 +40,18 @@ registering it as `HostBridge.audioPlayer`; `Audio.bgm_pos`/`bgs_pos` then read 
 live player position through `QuestRuby.host_audio_pos`, falling
 back to the stored start position when no player is registered.
 
-Not yet claimed: loop points inside files, ME-over-BGM ducking,
-WMA decoding (platform-dependent), and audible verification on a
-real device.
+Loop points: VX/VX Ace Ogg BGM/BGS files may carry
+`LOOPSTART`/`LOOPLENGTH` Vorbis comments in samples (public
+convention: intro plays once, then playback jumps from
+start+length back to start; e.g. the RPG Maker forum tutorial
+"Make Looping BGM in Vorbis format"). `OggLoopPoints.kt` parses
+the Vorbis id/comment headers; when tags are present whole-file
+looping stays off and the backend seeks back to the loop start
+at the loop end (per-frame tick, plus completion restart when
+the loop end is the file end). Missing/invalid tags fall back
+to whole-file looping. XP does not use these tags. Seek
+precision is the platform player's, not sample-exact.
+
+Not yet claimed: ME-over-BGM ducking, WMA decoding
+(platform-dependent), and audible verification on a real
+device.

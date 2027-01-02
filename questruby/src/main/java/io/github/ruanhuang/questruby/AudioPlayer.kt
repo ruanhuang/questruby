@@ -22,6 +22,9 @@ internal interface AudioBackend {
 
     fun stop(kind: String)
     fun setVolume(kind: String, volume: Float)
+
+    /** Per-frame hook (Ogg loop-point seeks); default no-op. */
+    fun tick() {}
     fun positionMs(kind: String): Long
     fun release()
 }
@@ -94,8 +97,9 @@ internal class AudioPlayerController(
         fades[kind] = Fade(volume, nowMs, durationMs)
     }
 
-    /** Advances active fades; call once per host frame. */
+    /** Advances fades and loop points; call once per host frame. */
     fun tick(nowMs: Long) {
+        backend.tick()
         for ((kind, fade) in fades.toMap()) {
             val fraction = (nowMs - fade.startMs).toFloat() /
                 fade.durationMs.toFloat()
@@ -182,6 +186,7 @@ private fun resolveAudioFileIn(
 internal class MediaPlayerAudioBackend : AudioBackend {
     private val players = mutableMapOf<String, MediaPlayer>()
     private val sePlayers = mutableListOf<MediaPlayer>()
+    private val loopPoints = mutableMapOf<String, OggLoopPoints>()
 
     override fun start(
         kind: String,
@@ -200,7 +205,11 @@ internal class MediaPlayerAudioBackend : AudioBackend {
                     .build(),
             )
             player.setDataSource(file.absolutePath)
-            player.isLooping = loop
+            // With Ogg LOOPSTART/LOOPLENGTH tags the loop range is
+            // inside the file, so whole-file looping stays off and
+            // tick()/completion seek back to the loop start.
+            val points = if (loop) readOggLoopPoints(file) else null
+            player.isLooping = loop && points == null
             player.setVolume(volume, volume)
             player.prepare()
             if (posMs > 0L) {
@@ -226,16 +235,38 @@ internal class MediaPlayerAudioBackend : AudioBackend {
             } else {
                 players.remove(kind)?.let { releasePlayer(it) }
                 players[kind] = player
-                if (!loop) {
+                if (points != null) {
+                    loopPoints[kind] = points
+                } else {
+                    loopPoints.remove(kind)
+                }
+                if (!loop || points != null) {
                     player.setOnCompletionListener {
-                        if (players[kind] === it) players.remove(kind)
-                        releasePlayer(it)
+                        if (points != null && players[kind] === it) {
+                            try {
+                                it.seekTo(points.startMs.toInt())
+                                it.start()
+                            } catch (e: IllegalStateException) {
+                                players.remove(kind)
+                                loopPoints.remove(kind)
+                                releasePlayer(it)
+                            }
+                        } else {
+                            if (players[kind] === it) {
+                                players.remove(kind)
+                            }
+                            releasePlayer(it)
+                        }
                     }
                 }
             }
             player.start()
             true
         } catch (e: Exception) {
+            if (players[kind] === player) {
+                players.remove(kind)
+                loopPoints.remove(kind)
+            }
             releasePlayer(player)
             false
         }
@@ -247,6 +278,23 @@ internal class MediaPlayerAudioBackend : AudioBackend {
             sePlayers.clear()
         } else {
             players.remove(kind)?.let { releasePlayer(it) }
+            loopPoints.remove(kind)
+        }
+    }
+
+    override fun tick() {
+        for ((kind, points) in loopPoints.toMap()) {
+            val player = players[kind] ?: continue
+            try {
+                if (player.isPlaying &&
+                    player.currentPosition.toLong() >= points.endMs
+                ) {
+                    player.seekTo(points.startMs.toInt())
+                }
+            } catch (e: IllegalStateException) {
+                // Player finished between frames; completion or the
+                // next command settles it.
+            }
         }
     }
 
@@ -271,6 +319,7 @@ internal class MediaPlayerAudioBackend : AudioBackend {
     override fun release() {
         players.values.forEach { releasePlayer(it) }
         players.clear()
+        loopPoints.clear()
         sePlayers.forEach { releasePlayer(it) }
         sePlayers.clear()
     }

@@ -1,5 +1,6 @@
 package io.github.ruanhuang.questruby
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,6 +19,7 @@ class AudioPlayerTest {
         val stops = mutableListOf<String>()
         val volumes = mutableListOf<Pair<String, Float>>()
         var position = 0L
+        var ticks = 0
 
         override fun start(
             kind: String,
@@ -37,6 +39,10 @@ class AudioPlayerTest {
 
         override fun setVolume(kind: String, volume: Float) {
             volumes.add(kind to volume)
+        }
+
+        override fun tick() {
+            ticks++
         }
 
         override fun positionMs(kind: String): Long = position
@@ -203,6 +209,86 @@ class AudioPlayerTest {
         pump.pump(500L)
         assertEquals(listOf("bgm" to 0.5f), backend.volumes)
         assertTrue(queue.drain().isEmpty())
+    }
+
+    private fun oggHead(
+        sampleRate: Int,
+        comments: List<String>,
+    ): ByteArray {
+        val out = ByteArrayOutputStream()
+        fun le(value: Int) {
+            out.write(value and 0xFF)
+            out.write((value shr 8) and 0xFF)
+            out.write((value shr 16) and 0xFF)
+            out.write((value shr 24) and 0xFF)
+        }
+        out.write(1)
+        out.write("vorbis".toByteArray(Charsets.US_ASCII))
+        le(0) // version
+        out.write(2) // channels
+        le(sampleRate)
+        le(0); le(0); le(0) // bitrates
+        out.write(0) // block sizes
+        out.write(1) // framing
+        out.write(3)
+        out.write("vorbis".toByteArray(Charsets.US_ASCII))
+        val vendor = "questruby-test".toByteArray(Charsets.UTF_8)
+        le(vendor.size)
+        out.write(vendor)
+        le(comments.size)
+        for (comment in comments) {
+            val bytes = comment.toByteArray(Charsets.UTF_8)
+            le(bytes.size)
+            out.write(bytes)
+        }
+        out.write(1) // framing
+        return out.toByteArray()
+    }
+
+    @Test
+    fun parsesOggLoopPointsFromVorbisComments() {
+        val points = parseOggLoopPoints(
+            oggHead(
+                44100,
+                listOf("TITLE=Theme", "LOOPSTART=44100", "LOOPLENGTH=88200"),
+            ),
+        )
+        assertEquals(OggLoopPoints(1000L, 3000L), points)
+        assertEquals(
+            OggLoopPoints(500L, 1500L),
+            parseOggLoopPoints(
+                oggHead(48000, listOf("loopstart=24000", "LoopLength=48000")),
+            ),
+        )
+    }
+
+    @Test
+    fun oggLoopPointsMissingOrInvalidFallBackToNull() {
+        assertNull(parseOggLoopPoints(oggHead(44100, listOf("TITLE=x"))))
+        assertNull(
+            parseOggLoopPoints(oggHead(44100, listOf("LOOPSTART=100"))),
+        )
+        assertNull(
+            parseOggLoopPoints(
+                oggHead(44100, listOf("LOOPSTART=-1", "LOOPLENGTH=100")),
+            ),
+        )
+        assertNull(
+            parseOggLoopPoints(
+                oggHead(44100, listOf("LOOPSTART=100", "LOOPLENGTH=0")),
+            ),
+        )
+        assertNull(parseOggLoopPoints(byteArrayOf(1, 2, 3)))
+        assertNull(parseOggLoopPoints(ByteArray(0)))
+    }
+
+    @Test
+    fun controllerTickAdvancesBackendLoopPoints() {
+        val backend = FakeBackend()
+        val player = controller(backend, temp.root)
+        player.tick(16L)
+        player.tick(32L)
+        assertEquals(2, backend.ticks)
     }
 
     @Test
