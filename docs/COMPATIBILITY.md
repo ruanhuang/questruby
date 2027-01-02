@@ -432,7 +432,56 @@ HTTP-server handle/queue extras refused 5, Restart Manager list/restart refused 
 QoS tracking refused 0, magnifier window-transform refused 0, UIA provider refused 0, ETW activity/unregister refused 5, WFP sublayer/provider refused 5, and TAPI line open/close refused LINEERR_OPERATIONFAILED,
 PDH counter-path/value refused PDH_CSTATUS_NO_MACHINE, LSA/SAM domain refused STATUS_UNSUCCESSFUL, MAPI address/read-mail refused 2, ODBC env/connect/statement refused -1, AVI stream-write/save refused 0, and MF device-source/PMP refused E_NOTIMPL,
 DNS record/compare refused 0, IP interface/forward extras refused 87, WLAN profile-list refused 5, Bluetooth select/authenticate refused 0, HID report extras refused 0, and WinUSB pipe extras refused 0,
-printer data/job extras refused 0, WTS process/session extras refused 0, SetupDi driver-info refused 0, CM class-key refused 19, Crypt message/certificate extras refused 0, and Internet cookie/cache extras refused 0. All
+printer data/job extras refused 0, WTS process/session extras refused 0, SetupDi driver-info refused 0, CM class-key refused 19, Crypt message/certificate extras refused 0, and Internet cookie/cache extras refused 0,
+smartcard reader-group refused SCARD_E_NO_SERVICE, biometric template/session extras refused E_NOTIMPL, FTP current-directory refused 0, domain trust extras refused 1355, ICMP handle extras refused 0, and WebSocket buffer refused E_NOTIMPL,
+HTTP-server property extras refused 5, Restart Manager filter extras refused 5, KTM transaction-manager refused 0, MF sink/source extras refused E_NOTIMPL, Vulkan queue/command refused VK_ERROR_INITIALIZATION_FAILED, and GDI+ image extras refused GenericError,
+QoS flow extras refused 0, magnifier color-effect refused 0, UIA event-handler refused E_NOTIMPL, ETW trace extras refused 5, WFP filter extras refused 5, and TAPI call extras refused LINEERR_OPERATIONFAILED,
+PDH object/counter extras refused PDH_CSTATUS_NO_MACHINE, LSA account extras refused STATUS_UNSUCCESSFUL, MAPI folder extras refused 2, ODBC catalog extras refused -1, AVI stream-info refused E_NOTIMPL, and MF topology extras refused E_NOTIMPL,
+printer form/port extras refused 0, WTS session extras refused 0, SetupDi device-info extras refused 0, CM devnode extras refused 19, Crypt store extras refused 0, and Internet cache extras refused 0,
+DNS question/extract refused 0, IP address-entry extras refused 87, WLAN IHV/device-service refused 5, Bluetooth find-close refused 0, HID usage extras refused STATUS_UNSUCCESSFUL, and WinUSB pipe-query refused 0,
+smartcard reader extras refused SCARD_E_NO_SERVICE, biometric async/framework refused E_NOTIMPL, FTP rename refused 0, domain site/subnet refused 1355, network connectivity-hint refused 87, and WebSocket server-handshake refused E_NOTIMPL,
+HTTP flush/cancel refused 5, KTM enlistment extras refused 0, Vulkan swapchain refused VK_ERROR_INITIALIZATION_FAILED, MF renderer refused E_NOTIMPL, GDI+ path refused GenericError, and magnifier filter-list refused 0,
+PDH version refused PDH_CSTATUS_NO_MACHINE, LSA/SAM domain-info refused STATUS_UNSUCCESSFUL, MAPI form-manager refused 2, ETW trace-message refused 5, WFP callout refused 5, and TAPI dev-config refused LINEERR_OPERATIONFAILED,
+ODBC driver extras refused -1, AVI file-info refused E_NOTIMPL, MF byte-stream extras refused E_NOTIMPL, printer monitor extras refused 0, WTS virtual-channel refused 0, and SetupDi interface extras refused 0,
+CM class extras refused 19, Crypt CRL extras refused 0, Internet cache-group refused 0, DNS server extras refused 87, IP route extras refused 87, and WLAN hosted-network refused 5,
+Bluetooth authentication extras refused 0, HID device extras refused 0, WinUSB power extras refused 0, smartcard cache refused SCARD_E_NO_SERVICE, biometric credential refused E_NOTIMPL, and FTP session extras refused 0,
+smartcard card/provider extras refused SCARD_E_NO_SERVICE, biometric database
+extras refused E_NOTIMPL, domain DC extras refused 1355, KTM resource-manager
+extras refused 0, Vulkan descriptor/layout extras refused
+VK_ERROR_INITIALIZATION_FAILED, and GDI+ pen/brush extras refused GenericError,
+magnifier fullscreen extras refused 0, UIA reserved-value extras refused
+E_NOTIMPL, WFP sublayer extras refused 5, PDH counter extras refused
+PDH_CSTATUS_NO_MACHINE, LSA rights extras refused STATUS_UNSUCCESSFUL, and
+MAPI allocation extras refused 2, ODBC prepare extras refused -1, MF surface
+extras refused E_NOTIMPL, Crypt enumeration extras refused 0, DNS cancel
+extras refused 0, KTM information extras refused 0, and MF 2D-buffer extras
+refused E_NOTIMPL, Vulkan image/buffer extras refused
+VK_ERROR_INITIALIZATION_FAILED, GDI+ bitmap extras refused GenericError, UIA
+non-client extras refused E_NOTIMPL, ETW control extras refused 5, AVI frame
+extras refused E_NOTIMPL, and MF PMP extras refused E_NOTIMPL, Crypt store
+extras refused 0, smartcard interface extras refused SCARD_E_NO_SERVICE,
+domain coverage extras refused 1355, HTTP url-group extras refused 5, Restart
+Manager shutdown extras refused 5, and MF activate extras refused E_NOTIMPL,
+Vulkan sampler/pool extras refused VK_ERROR_INITIALIZATION_FAILED, GDI+
+texture extras refused GenericError, UIA node extras refused E_NOTIMPL, ETW
+flush extras refused 5, TAPI status extras refused LINEERR_OPERATIONFAILED,
+and PDH browse extras refused PDH_CSTATUS_NO_MACHINE, LSA/SAM delete extras
+refused STATUS_UNSUCCESSFUL, ODBC bind extras refused -1, MF sample extras
+refused E_NOTIMPL, printer datatype extras refused 0, WTS notification extras
+refused 0, and CM depth extras refused 19, Crypt CTL extras refused 0, WLAN
+capability extras refused 5, Bluetooth service extras refused 0, HID report
+extras refused STATUS_UNSUCCESSFUL, biometric control extras refused
+E_NOTIMPL, and domain credential extras refused 1355, HTTP cache-fragment
+extras refused 5, Vulkan memory extras refused
+VK_ERROR_INITIALIZATION_FAILED, GDI+ brush extras refused GenericError, QoS
+provider extras refused 0, magnifier fullscreen-effect extras refused 0, and
+UIA event extras refused E_NOTIMPL, WFP session extras refused 5, TAPI
+address-status extras refused LINEERR_OPERATIONFAILED, PDH raw-value extras
+refused PDH_CSTATUS_NO_MACHINE, LSA/SAM query extras refused
+STATUS_UNSUCCESSFUL, ODBC row extras refused -1, and AVI stream-create extras
+refused E_NOTIMPL, MF sequencer extras refused E_NOTIMPL, CM registry extras
+refused 19, Crypt usage extras refused 0, DNS record-list extras refused 0,
+WLAN notification extras refused 5, and HID buffer extras refused 0. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
