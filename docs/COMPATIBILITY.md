@@ -312,7 +312,23 @@ device/volume-label refused
 (`DeviceIoControl`/`SetVolumeLabel` 0),
 and URL-moniker download refused
 (`UrlDownloadToFile`/`CoCreateGuid`
-E_NOTIMPL). All
+E_NOTIMPL), DirectX creation refused
+(`DirectSoundCreate`/`DirectInput8Create`/
+`D3D11CreateDevice` E_NOTIMPL), WGL
+refused (`wglCreateContext`/
+`ChoosePixelFormat` 0), XInput absent
+(`XInputGetState` 1167), raw-input
+refused (`GetRawInputData` -1,
+`RegisterRawInputDevices` 0), Bluetooth
+discovery refused
+(`BluetoothFindFirstDevice` 0), and
+firmware-table access refused
+(`GetSystemFirmwareTable` 0,
+`joyGetNumDevs` 0), printer spooler
+refused (`StartDocPrinter`/`GetPrinter`/
+`EnumJobs`/`GetDefaultPrinter` 0,
+`DocumentProperties` -1), and scanner
+TWAIN refused (`DSM_Entry` 1). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
