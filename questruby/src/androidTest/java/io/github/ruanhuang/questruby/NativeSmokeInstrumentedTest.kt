@@ -2302,7 +2302,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # common event gated by a switch, a balloon icon with a
 # countdown timer HUD, party followers trailing the leader
 # and boarding a boat vehicle, screen shake with a colour-tone
-# change and map scroll, and an 1800-frame soak scene
+# change and map scroll, a name-input window driven by held-key
+# repeat and diagonal input, and an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2395,6 +2396,7 @@ module SampleGame
       scene_balloon_timer
       scene_followers_vehicle
       scene_screen_effects
+      scene_name_input
       scene_soak
       @log << 'done'
       @result
@@ -3023,6 +3025,59 @@ module SampleGame
         bg.x == 160 && bg.y == 128 && bg.viewport.equal?(viewport)
       bg.dispose; viewport.dispose
     end
+    def scene_name_input
+      # Name-input window: a character grid cursor moved by
+      # Input.repeat? (held RIGHT moves on trigger, then after
+      # the repeat delay at the repeat interval), a diagonal
+      # DOWN+RIGHT step (Input.dir8 == 3), C to append the
+      # highlighted character and B to erase it. Held keys are
+      # fed through QuestRuby.input_source for this scene only;
+      # the harness source is restored afterwards.
+      rows = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZabcd']
+      win = window_with_text(70, 60, 360, 180,
+        ['Enter name'] + rows)
+      name = ''
+      cx = 0; cy = 0; moves = 0; diagonal = 0; frames = 0
+      masks = []
+      masks.concat(Array.new(37) { 1 << Input::RIGHT }); masks << 0
+      masks << (1 << Input::DOWN) << 0
+      masks << (1 << Input::C) << 0
+      masks << ((1 << Input::DOWN) | (1 << Input::RIGHT)) << 0
+      masks << (1 << Input::C) << 0
+      masks << (1 << Input::B) << 0
+      masks << (1 << Input::C) << 0
+      original = QuestRuby.input_source
+      begin
+        QuestRuby.input_source = proc { masks.shift || 0 }
+        50.times do
+          frame
+          frames += 1
+          diagonal += 1 if Input.dir8 == 3
+          if Input.repeat?(Input::RIGHT)
+            cx = [cx + 1, 9].min; moves += 1
+          end
+          if Input.repeat?(Input::LEFT)
+            cx = [cx - 1, 0].max; moves += 1
+          end
+          if Input.repeat?(Input::DOWN)
+            cy = [cy + 1, 2].min; moves += 1
+          end
+          if Input.repeat?(Input::UP)
+            cy = [cy - 1, 0].max; moves += 1
+          end
+          win.cursor_rect = Rect.new(cx * 32, 24 + cy * 24, 32, 24)
+          name += rows[cy][cx, 1] if Input.trigger?(Input::C)
+          name = name[0...-1] if Input.trigger?(Input::B)
+        end
+      ensure
+        QuestRuby.input_source = original
+      end
+      mark(268435456) if name == 'NY' && cx == 4 && cy == 2 &&
+        moves == 6 && diagonal == 1 && frames == 50 &&
+        !Input.press?(Input::RIGHT) && Input.dir8 == 0 &&
+        win.cursor_rect.x == 128 && win.cursor_rect.y == 72
+      win.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3201,7 +3256,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [1879048191, 1879048191, 1879048191]
+unless codes == [2147483647, 2147483647, 2147483647]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

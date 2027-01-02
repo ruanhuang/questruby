@@ -31,6 +31,8 @@ data:
   tone, blend and mirror interpolated over 60 frames),
 - screen-effects scene (shake with decaying viewport offset,
   colour-tone change and back, map scroll),
+- name-input scene (character grid cursor moved by held-key
+  `Input.repeat?`, diagonal `Input.dir8`, C appends, B erases),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 
