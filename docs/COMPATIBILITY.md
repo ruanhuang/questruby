@@ -481,7 +481,50 @@ refused PDH_CSTATUS_NO_MACHINE, LSA/SAM query extras refused
 STATUS_UNSUCCESSFUL, ODBC row extras refused -1, and AVI stream-create extras
 refused E_NOTIMPL, MF sequencer extras refused E_NOTIMPL, CM registry extras
 refused 19, Crypt usage extras refused 0, DNS record-list extras refused 0,
-WLAN notification extras refused 5, and HID buffer extras refused 0. All
+WLAN notification extras refused 5, and HID buffer extras refused 0,
+smartcard reader-icon/device extras refused SCARD_E_NO_SERVICE, biometric
+credential extras refused E_NOTIMPL, domain forest-trust extras refused 1355,
+WebSocket buffer extras refused E_NOTIMPL, HTTP service-configuration extras
+refused 5, and MF byte-stream source extras refused E_NOTIMPL, Vulkan
+pool extras refused VK_ERROR_INITIALIZATION_FAILED, GDI+ font-family extras
+refused GenericError, TAPI call-info extras refused
+LINEERR_OPERATIONFAILED, PDH time extras refused PDH_CSTATUS_NO_MACHINE,
+LSA/SAM lookup extras refused STATUS_UNSUCCESSFUL, and ODBC diagnostic extras
+refused -1, printer port extras refused 0, Internet dialog extras refused 0,
+DNS cache extras refused 0, HID button-caps extras refused
+STATUS_UNSUCCESSFUL, WinUSB isoch extras refused 0, and biometric presence
+extras refused E_NOTIMPL, FTP size extras refused 0, KTM id extras refused
+0, Vulkan fence/semaphore extras refused VK_ERROR_INITIALIZATION_FAILED,
+GDI+ font extras refused GenericError, UIA text extras refused E_NOTIMPL,
+and WFP engine/net-event extras refused 5, TAPI translate extras refused
+LINEERR_OPERATIONFAILED, PDH machine extras refused PDH_CSTATUS_NO_MACHINE,
+LSA/SAM domain-enum extras refused STATUS_UNSUCCESSFUL, ODBC statement extras
+refused -1, WTS remote-control extras refused 0, and SetupDi search extras
+refused 0, Crypt RDN extras refused 0, Internet autodial extras refused 0,
+DNS copy extras refused 0, IP table extras refused 87, Bluetooth select
+extras refused 0, and WinUSB isoch-write extras refused 0, smartcard
+attribute/dialog extras refused SCARD_E_NO_SERVICE, biometric callback extras
+refused E_NOTIMPL, domain site extras refused 1355, HTTP certificate extras
+refused 5, MF buffer extras refused E_NOTIMPL, and Vulkan render/framebuffer
+extras refused VK_ERROR_INITIALIZATION_FAILED, GDI+ stream extras refused
+GenericError, UIA lookup extras refused E_NOTIMPL, ETW query extras refused
+5, WFP provider extras refused 5, TAPI id extras refused
+LINEERR_OPERATIONFAILED, and MAPI open extras refused 2, SetupDi description
+extras refused 0, DNS query extras refused 0, Vulkan view/module extras
+refused VK_ERROR_INITIALIZATION_FAILED, ETW instance extras refused 5, and
+MAPI init extras refused 2, smartcard event/locate extras refused
+SCARD_E_NO_SERVICE, biometric async extras refused E_NOTIMPL, console attach
+extras refused 0, common-dialog find/replace extras refused 0, window class
+extras refused 0, and GDI brush/pen extras refused 0, GDI DIB extras refused
+0, GDI device-context extras refused 0, GDI escape extras refused 0, GDI
+object/metrics extras refused 0, GDI font-resource extras refused 0, and GDI
+font-enum extras refused 0, GDI font-data/glyph extras refused 0, GDI width
+extras refused 0, GDI mapping extras refused 0, GDI viewport extras refused
+0, and GDI coordinate extras refused 0, WinMM wave/midi/aux/mixer extras
+refused 2, MCI command extras refused 2, timer extras refused 2, joystick
+capture extras refused 165, VFW capture extras refused 0, and AVI file/stream
+extras refused 0, IC codec extras refused 0, and DrawDib extras refused 0.
+All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
