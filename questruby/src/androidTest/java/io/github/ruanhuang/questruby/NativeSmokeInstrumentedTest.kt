@@ -2308,8 +2308,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # wave/bush sprite over hue-shifted and blurred bitmaps,
 # a scrolling parallax plane in its own viewport, font
 # defaults with a resized data table, a tilemap with
-# autotiles/priorities scrolling in its own viewport, and
-# an 1800-frame soak scene
+# autotiles/priorities scrolling in its own viewport,
+# colour/tone/rect value objects, and an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2410,6 +2410,7 @@ module SampleGame
       scene_parallax
       scene_font_table
       scene_tilemap_scroll
+      scene_value_objects
       scene_soak
       @log << 'done'
       @result
@@ -3504,6 +3505,44 @@ module SampleGame
       mark(68719476736) if defaults && assigned && masks &&
         scrolled && hidden && disposed
     end
+    def scene_value_objects
+      # Color/Tone/Rect value objects: scripts copy them with
+      # set(other), tweak channels with clamping, and Marshal
+      # them inside save/database files.
+      color = Color.new(300, -5, 128.5, 999)
+      clamped = color.red == 255 && color.green == 0 &&
+        color.blue == 128.5 && color.alpha == 255
+      copy = Color.new(1, 2, 3, 4)
+      copy.set(color)
+      copied = copy == color && !copy.equal?(color)
+      copy.red = 10
+      independent = color.red == 255 && copy.red == 10
+      loaded = Marshal.load(Marshal.dump(color))
+      color_dump = color._dump.bytesize == 32 && loaded == color &&
+        !loaded.equal?(color)
+      tone = Tone.new(-300, 40, 300, 999)
+      tone_clamped = tone.red == -255 && tone.green == 40 &&
+        tone.blue == 255 && tone.gray == 255
+      tone_copy = Tone.new(0, 0, 0)
+      tone_copy.set(tone)
+      tone_loaded = Marshal.load(Marshal.dump(tone))
+      tone_ok = tone_copy == tone && tone_loaded == tone &&
+        tone._dump.bytesize == 32 && Tone.new(1, 2, 3).gray == 0
+      rect = Rect.new(4, 8, 32, 24)
+      rect_copy = Rect.new
+      rect_copy.set(rect)
+      rect_copy.x = 9
+      rect_ok = rect_copy == Rect.new(9, 8, 32, 24) &&
+        rect.x == 4 && !rect.empty? && Rect.new.empty? &&
+        Rect.new(0, 0, 0, 10).empty? &&
+        Marshal.load(Marshal.dump(rect)) == rect
+      dup_color = color.dup
+      dup_color.blue = 1
+      dup_ok = color.blue == 128.5 && dup_color.blue == 1
+      30.times { frame }
+      mark(137438953472) if clamped && copied && independent &&
+        color_dump && tone_clamped && tone_ok && rect_ok && dup_ok
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3669,7 +3708,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 137438953472 : 0))
+    codes << (SampleGame.result + (ok ? 274877906944 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3682,7 +3721,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [274877906943, 274877906943, 274877906943]
+unless codes == [549755813887, 549755813887, 549755813887]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
