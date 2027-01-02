@@ -10,6 +10,14 @@
 | Encrypted archive | `Game.rgssad` | `Game.rgss2a` | `Game.rgss3a` |
 | Text encoding | untagged (Shift-JIS or UTF-8) | untagged | UTF-8 tagged |
 
+Core compatibility is exercised end to end by the self-authored
+synthetic sample game in `samples/synthetic-game/` (title, tile map
+with events, menu, turn-based battle, save/load), packaged as a
+Scripts bundle and booted through the real boot path for each RGSS
+generation on host and Android emulator. New `Win32API` functions
+are added only when that game, or a real user-supplied game,
+proves one missing; stub expansion is paused.
+
 Data and save files are Ruby Marshal streams. `Scripts.*` is a Marshal array
 of `[id, name, zlib-compressed source]` entries, evaluated in order.
 

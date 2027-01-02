@@ -2484,6 +2484,10 @@ keys = [Input::C, Input::RIGHT, Input::RIGHT, Input::RIGHT,
   Input::RIGHT, Input::C, Input::C, Input::C, Input::B,
   Input::DOWN, Input::C]
 results = []
+# No presenter on the emulator: a no-op frame pump bypasses the
+# host_await_frame real-time pacing in Graphics.update, which
+# otherwise burns the 30s eval timeout across three generations.
+QuestRuby.frame_pump = proc { |n| }
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
   root = '${runtimeRoot.absolutePath}/questruby_sample_game_' + ext
@@ -2514,6 +2518,7 @@ results = []
   QuestRuby.input_source = nil
   FileUtils.rm_rf(root)
 end
+QuestRuby.frame_pump = nil
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
 results == [1, 1, 1] ? 1 : 0

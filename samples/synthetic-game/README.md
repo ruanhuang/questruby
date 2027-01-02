@@ -28,3 +28,10 @@ the two copies in sync when editing).
 Purpose: expose real compatibility gaps in the core runtime. New
 Win32API functions are added only when this game (or a real
 user-supplied game) proves one missing.
+
+Next slices, in order: message window with choices, switches and
+variables, transfer between two maps; `RPG::*` data files loaded
+with `load_data` and RTP lookup order; shop/equip/status scenes;
+looping audio; emulator soak for performance and stability. Each
+slice extends the result bitmask and must stay green on host and
+emulator before the next slice starts.
