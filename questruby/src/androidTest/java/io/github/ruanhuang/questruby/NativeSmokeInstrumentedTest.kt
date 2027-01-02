@@ -299,8 +299,10 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "Font.default_size = 18; f = Font.new; f.size == 18 && " +
-                    "f.name.nil? ? 1 : 0",
+                "Font.default_name = nil; Font.default_size = 18; " +
+                    "f = Font.new; ok = f.size == 18 && f.name.nil?; " +
+                    "Font.default_size = 24; " +
+                    "ok && Font.default_size == 24 ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -1093,7 +1095,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); api.call == 0 && api.call(1, 'x') == 0 ? 1 : 0",
+                "api = Win32API.new('kernel32', 'GetTickCount', '', 'i'); a = api.call; b = api.call; other = Win32API.new('kernel32', 'NoSuchFunc', '', 'i'); a.is_a?(Integer) && a >= 0 && b >= a && other.call(1, 'x') == 0 ? 1 : 0",
                 1L,
             )
             // Structured error reporting: a broken synthetic script
