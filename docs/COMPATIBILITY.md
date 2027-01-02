@@ -88,7 +88,14 @@ UTF-8 for code page 65001, UTF-16LE wide side),
 `CreateFont`/`CreatePen`/`CreateSolidBrush`/`CreateCompatibleDC`/
 `CreateCompatibleBitmap`, `GetStockObject`, `SelectObject`,
 `DeleteObject`/`DeleteDC`, text/background colour and mode
-store). All
+store), RECT helpers (`SetRect`/`SetRectEmpty`/`CopyRect`/
+`EqualRect`/`IsRectEmpty`/`PtInRect`/`OffsetRect`/`InflateRect`/
+`IntersectRect`/`UnionRect`), `GetFocus`/`SetFocus`/
+`SetActiveWindow` store, `GetKeyboardState` (mapped keys),
+and `MapVirtualKey`/`VkKeyScan` identity stand-ins, `ExpandEnvironmentStrings` (`%VAR%` from
+the process environment), `GetLogicalDrives` (drive C bit),
+`GetShortPathName`/`GetLongPathName` (identity), and
+`GetDoubleClickTime`/`GetCaretBlinkTime` defaults. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
