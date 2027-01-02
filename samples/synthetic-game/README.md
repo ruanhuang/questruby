@@ -29,6 +29,8 @@ data:
   and a switch/variable conditional branch),
 - picture scene (show/move/erase with zoom, angle, opacity,
   tone, blend and mirror interpolated over 60 frames),
+- screen-effects scene (shake with decaying viewport offset,
+  colour-tone change and back, map scroll),
 - soak scene (1800 frames with moving sprites, per-frame scene
   publishing, Bitmap churn and `GC.start`, no registry leak).
 
@@ -36,8 +38,7 @@ data:
 `Data/Scripts.rxdata` / `.rvdata` / `.rvdata2` bundle, writes a
 synthetic `Data/Map001`/`Map002`, feeds scripted input through
 `QuestRuby.input_source`, and boots it through
-`QuestRuby::Boot.load_game_scripts` for each generation, asserting
-`SampleGame.result == 16777215` (all twenty-four stages completed). It runs in
+`QuestRuby::Boot.load_game_scripts` for each generation, asserting the full stage bitmask in `SampleGame.result`. It runs in
 the host smoke (`native/questruby_host_smoke.c`, reading this file
 from the checkout) and on the Android emulator (instrumented test,
 source embedded verbatim because the emulator has no checkout; keep

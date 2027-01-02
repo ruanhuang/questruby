@@ -2301,7 +2301,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # picture, a battle animation with damage/blink, a parallel
 # common event gated by a switch, a balloon icon with a
 # countdown timer HUD, party followers trailing the leader
-# and boarding a boat vehicle, and an 1800-frame soak scene
+# and boarding a boat vehicle, screen shake with a colour-tone
+# change and map scroll, and an 1800-frame soak scene
 # -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2393,6 +2394,7 @@ module SampleGame
       scene_common_event
       scene_balloon_timer
       scene_followers_vehicle
+      scene_screen_effects
       scene_soak
       @log << 'done'
       @result
@@ -2972,6 +2974,55 @@ module SampleGame
       boat.dispose
       wake.dispose
     end
+    def scene_screen_effects
+      # Shake Screen + Change Screen Color Tone + Scroll Map:
+      # viewport offset oscillates with decaying amplitude while
+      # its tone interpolates to a target and back, then the
+      # viewport scrolls two tiles right and one down.
+      viewport = Viewport.new(0, 0, Graphics.width, Graphics.height)
+      bg = Sprite.new(viewport)
+      bg.bitmap = Bitmap.new(64, 64)
+      bg.bitmap.fill_rect(0, 0, 64, 64, Color.new(90, 120, 70))
+      bg.x = 160; bg.y = 128
+      target = Tone.new(-68, 34, 17, 85)
+      offsets = []
+      tone_mid = nil
+      40.times do |i|
+        amp = (40 - i) / 4
+        offset = (i % 4 < 2) ? amp : -amp
+        offsets << offset
+        viewport.ox = offset
+        bg.x = 160 + offset
+        if i < 20
+          t = (i + 1) / 20.0
+          viewport.tone.set(target.red * t, target.green * t,
+            target.blue * t, target.gray * t)
+        else
+          t = (40 - i) / 20.0
+          viewport.tone.set(target.red * t, target.green * t,
+            target.blue * t, target.gray * t)
+        end
+        tone_mid = viewport.tone.dup if i == 19
+        viewport.update; bg.update
+        frame
+      end
+      viewport.ox = 0; bg.x = 160
+      scroll_x = 0; scroll_y = 0
+      32.times do |i|
+        scroll_x += 2
+        scroll_y += 1 if i < 32
+        viewport.ox = scroll_x; viewport.oy = scroll_y
+        viewport.update; bg.update
+        frame
+      end
+      mark(33554432) if offsets.first == 10 && offsets[2] == -9 &&
+        offsets.max == 10 && offsets.min == -9 &&
+        tone_mid == target &&
+        viewport.tone.red.abs < 4 && viewport.tone.gray < 5 &&
+        viewport.ox == 64 && viewport.oy == 32 &&
+        bg.x == 160 && bg.y == 128 && bg.viewport.equal?(viewport)
+      bg.dispose; viewport.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3046,7 +3097,7 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 771751935 = all stages incl. followers/vehicle
+# (stage bitmask, 805306367 = all stages incl. followers/vehicle/screen
 # + soak) plus 1073741824 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
@@ -3150,7 +3201,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [1845493759, 1845493759, 1845493759]
+unless codes == [1879048191, 1879048191, 1879048191]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

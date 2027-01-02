@@ -21,6 +21,7 @@ conditional branch, a show/move/erase picture, a battle
 animation with damage/blink, a parallel common event gated
 by a switch, a balloon icon with a countdown timer HUD, party
 followers trailing the leader and boarding a boat vehicle,
+screen shake with colour-tone change and map scroll,
 and an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
