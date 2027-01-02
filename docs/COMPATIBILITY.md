@@ -42,7 +42,12 @@ Shift/Ctrl/Alt and F5-F9 via the Input state,
 `ScreenToClient`/`ClientToScreen` (window origin is the screen
 origin), and a nonzero pseudo-handle from
 `GetForegroundWindow`/`GetActiveWindow`/`FindWindow(A/W)`,
-and `MessageBox(A/W)` returning IDOK. All
+and `MessageBox(A/W)` returning IDOK,
+`GetWindowRect`/`GetClientRect` (RECT buffer at the origin with
+the Graphics size), `ShowWindow`/`IsWindowVisible`/
+`SetWindowText(A/W)`/`SetWindowPos` accepted, a nonzero
+pseudo-handle from `GetModuleHandle(A/W)`, and `Sleep`
+(milliseconds, capped at 10 s). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.

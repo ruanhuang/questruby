@@ -1120,6 +1120,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "buf = [0, 0, 0, 0].pack('l<l<l<l<'); wr = Win32API.new('user32', 'GetWindowRect', 'ip', 'i'); ok1 = wr.call(1, buf) == 1 && buf.unpack('l<l<l<l<') == [0, 0, Graphics.width, Graphics.height]; cr = Win32API.new('user32', 'GetClientRect', 'ip', 'i'); ok2 = cr.call(1, buf) == 1 && buf.unpack('l<l<l<l<') == [0, 0, Graphics.width, Graphics.height] && wr.call(1, nil) == 0; ok3 = Win32API.new('user32', 'ShowWindow', 'ii', 'i').call(1, 5) == 1 && Win32API.new('user32', 'IsWindowVisible', 'i', 'i').call(1) == 1 && Win32API.new('user32', 'SetWindowTextA', 'ip', 'i').call(1, 'Synthetic') == 1 && Win32API.new('kernel32', 'GetModuleHandleA', 'p', 'i').call(nil) != 0 && Win32API.new('kernel32', 'Sleep', 'i', 'i').call(1) == 0; ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); w = Win32API.new('kernel32', 'WritePrivateProfileStringA', 'pppp', 'i'); ok = w.call('Game', 'Title', 'Changed', path); buf2 = 'x' * 64; api.call('Game', 'Title', 'Def', buf2, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' && ok == 1 && buf2 == 'Changed' ? 1 : 0",
                 1L,
             )
