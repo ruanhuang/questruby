@@ -128,7 +128,15 @@ process-local, no host clipboard), `GlobalAlloc`/`LocalAlloc`/
 `GetSystemInfo`/`GlobalMemoryStatusEx` buffers, and process
 stand-ins (`OpenProcess`, `DuplicateHandle`,
 `GetExitCodeProcess` 259, `TerminateProcess`/`ExitProcess`
-never terminate the host). All
+never terminate the host), `GetTickCount64`, pseudo-handles
+`GetCurrentProcess` (-1)/`GetCurrentThread` (-2), priority
+stand-ins, `CharUpper`/`CharLower` (+Buff), FILETIME
+conversions (`GetSystemTimeAsFileTime`,
+`SystemTimeToFileTime`/`FileTimeToSystemTime`),
+`GetFileSizeEx`, semaphore store
+(`CreateSemaphore`/`OpenSemaphore`/`ReleaseSemaphore`), and
+neutral `GetDateFormat`/`GetTimeFormat`/`GetLocaleInfo`
+buffers. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
