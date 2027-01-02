@@ -75,6 +75,15 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "tb = Table.new(2, 2, 2); tb[1, 1, 1] = -1; " +
+                    "u = Marshal.load(Marshal.dump(tb)); " +
+                    "c = Marshal.load(Marshal.dump(Color.new(1, 2, 3, 4))); " +
+                    "u[1, 1, 1] == -1 && tb._dump.bytesize == 36 && " +
+                    "c == Color.new(1, 2, 3, 4) ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "t = Tone.new(300, -300, 128, 999); " +
                     "t.red == 255 && t.green == -255 && t.blue == 128 && " +
                     "t.gray == 255 ? 1 : 0",

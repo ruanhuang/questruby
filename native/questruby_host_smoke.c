@@ -141,6 +141,20 @@ int main(int argc, char **argv) {
         {"t = Table.new(2, 2, 2); t[1, 1, 1] = 9; t.resize(3, 2, 2); "
          "t.xsize == 3 && t[1, 1, 1] == 9 && t[2, 0, 0] == 0 ? 1 : 0", 1},
         {"t = Table.new(4); t[3] = 5; t[3] == 5 && t[9].nil? ? 1 : 0", 1},
+        {"w = RPG::Weapon.new; a = RPG::Armor.new; i = RPG::Item.new; "
+         "w.params == [0, 0, 0, 0, 0, 0, 0, 0] && w.wtype_id == 0 && "
+         "w.icon_index == 0 && w.note == '' && w.features == [] && "
+         "a.params.size == 8 && i.icon_index == 0 && "
+         "i.note == '' ? 1 : 0", 1},
+        {"c = Marshal.load(Marshal.dump(Color.new(1, 2, 3, 4))); "
+         "tn = Marshal.load(Marshal.dump(Tone.new(-1, 2, -3, 4))); "
+         "tb = Table.new(2, 2, 2); tb[1, 1, 1] = -1; tb[0, 1, 0] = 300; "
+         "u = Marshal.load(Marshal.dump(tb)); "
+         "c == Color.new(1, 2, 3, 4) && tn == Tone.new(-1, 2, -3, 4) && "
+         "Color.new(0, 0, 0)._dump.bytesize == 32 && "
+         "tb._dump.bytesize == 36 && "
+         "tb._dump.byteslice(0, 20).unpack('V5') == [3, 2, 2, 2, 8] && "
+         "u.xsize == 2 && u[1, 1, 1] == -1 && u[0, 1, 0] == 300 ? 1 : 0", 1},
         {"b = Bitmap.new(2, 2); b.width == 2 && b.height == 2 && "
          "b.rect == Rect.new(0, 0, 2, 2) && "
          "b.get_pixel(0, 0) == Color.new(0, 0, 0, 0) ? 1 : 0", 1},
@@ -355,7 +369,7 @@ int main(int argc, char **argv) {
         {"t = RPG::Tileset.new; t.name = 'synthetic'; t.id == 0 && t.name == 'synthetic' && t.tileset_name == '' && t.autotile_names == Array.new(7, '') && t.panorama_name == '' && t.panorama_hue == 0 && t.fog_name == '' && t.fog_hue == 0 && t.fog_opacity == 64 && t.fog_blend_type == 0 && t.fog_zoom == 200 && t.fog_sx == 0 && t.fog_sy == 0 && t.battleback_name == '' && t.passages.is_a?(Table) && t.passages.xsize == 384 && t.priorities.xsize == 384 && t.terrain_tags.xsize == 384 ? 1 : 0", 1},
         {"a = RPG::Actor.new; a.name = 'synthetic'; a.id == 0 && a.name == 'synthetic' && a.class_id == 1 && a.initial_level == 1 && a.final_level == 99 && a.exp_basis == 30 && a.exp_inflation == 30 && a.character_name == '' && a.character_hue == 0 && a.battler_name == '' && a.battler_hue == 0 && a.parameters.is_a?(Table) && a.parameters.xsize == 6 && a.parameters.ysize == 100 && a.weapon_id == 0 && a.armor1_id == 0 && a.armor2_id == 0 && a.armor3_id == 0 && a.armor4_id == 0 && !a.weapon_fix && !a.armor1_fix && !a.armor2_fix && !a.armor3_fix && !a.armor4_fix ? 1 : 0", 1},
         {"k = RPG::Class.new; k.name = 'synthetic'; k.learnings << RPG::Class::Learning.new; k.id == 0 && k.name == 'synthetic' && k.position == 0 && k.weapon_set == [] && k.armor_set == [] && k.element_ranks.is_a?(Table) && k.element_ranks.xsize == 1 && k.state_ranks.is_a?(Table) && k.state_ranks.xsize == 1 && k.learnings.size == 1 && k.learnings[0].level == 1 && k.learnings[0].skill_id == 1 ? 1 : 0", 1},
-        {"s = RPG::Skill.new; s.name = 'synthetic'; s.id == 0 && s.name == 'synthetic' && s.icon_name == '' && s.description == '' && s.scope == 1 && s.occasion == 1 && s.animation1_id == 0 && s.animation2_id == 0 && s.menu_se.is_a?(RPG::AudioFile) && s.common_event_id == 0 && s.sp_cost == 0 && s.power == 0 && s.atk_f == 0 && s.eva_f == 0 && s.str_f == 0 && s.dex_f == 0 && s.agi_f == 0 && s.int_f == 0 && s.hit == 100 && s.pdef_f == 0 && s.mdef_f == 0 && s.variance == 15 && s.element_set == [] && s.plus_state_set == [] && s.minus_state_set == [] ? 1 : 0", 1},
+        {"s = RPG::Skill.new; s.name = 'synthetic'; s.id == 0 && s.name == 'synthetic' && s.icon_name == '' && s.description == '' && s.scope == 0 && s.occasion == 1 && s.animation1_id == 0 && s.animation2_id == 0 && s.menu_se.is_a?(RPG::AudioFile) && s.common_event_id == 0 && s.sp_cost == 0 && s.power == 0 && s.atk_f == 0 && s.eva_f == 0 && s.str_f == 0 && s.dex_f == 0 && s.agi_f == 0 && s.int_f == 100 && s.hit == 100 && s.pdef_f == 0 && s.mdef_f == 100 && s.menu_se.volume == 80 && s.variance == 15 && s.element_set == [] && s.plus_state_set == [] && s.minus_state_set == [] ? 1 : 0", 1},
         {"i = RPG::Item.new; i.name = 'synthetic'; i.id == 0 && i.name == 'synthetic' && i.icon_name == '' && i.description == '' && i.scope == 0 && i.occasion == 0 && i.animation1_id == 0 && i.animation2_id == 0 && i.menu_se.is_a?(RPG::AudioFile) && i.common_event_id == 0 && i.price == 0 && i.consumable && i.parameter_type == 0 && i.parameter_points == 0 && i.recover_hp_rate == 0 && i.recover_hp == 0 && i.recover_sp_rate == 0 && i.recover_sp == 0 && i.hit == 100 && i.pdef_f == 0 && i.mdef_f == 0 && i.variance == 15 && i.element_set == [] && i.plus_state_set == [] && i.minus_state_set == [] ? 1 : 0", 1},
         {"w = RPG::Weapon.new; w.name = 'synthetic'; w.id == 0 && w.name == 'synthetic' && w.icon_name == '' && w.description == '' && w.animation1_id == 0 && w.animation2_id == 0 && w.price == 0 && w.atk == 0 && w.pdef == 0 && w.mdef == 0 && w.str_plus == 0 && w.dex_plus == 0 && w.agi_plus == 0 && w.int_plus == 0 && w.element_set == [] && w.plus_state_set == [] && w.minus_state_set == [] ? 1 : 0", 1},
         {"a = RPG::Armor.new; a.name = 'synthetic'; a.kind = 2; a.id == 0 && a.name == 'synthetic' && a.icon_name == '' && a.description == '' && a.kind == 2 && a.auto_state_id == 0 && a.price == 0 && a.pdef == 0 && a.mdef == 0 && a.eva == 0 && a.str_plus == 0 && a.dex_plus == 0 && a.agi_plus == 0 && a.int_plus == 0 && a.guard_element_set == [] && a.plus_state_set == [] && a.minus_state_set == [] ? 1 : 0", 1},

@@ -18,3 +18,12 @@ Known hard parts, in rough order of pain: exact `Tilemap` autotile behavior,
 semantics, audio loop points and MIDI, `Win32API`-dependent scripts (stubbed,
 some games will not fully work), and Ruby 1.8/1.9 script quirks on a modern
 interpreter.
+
+Marshal binary types (publicly documented data-file format,
+XP .rxdata research report, SerifeusStudio/rpgmaker-xp-mcp,
+June 2026): `Color`/`Tone` serialize as 32 bytes, four
+little-endian float64 channels; `Table` as a five-uint32
+little-endian header (dim, x, y, z, items) followed by signed
+int16 little-endian cells. Implemented locally 2027-01-02 with
+synthetic round-trip asserts; not yet verified against real
+game data. `Rect` has no such binary form in that documentation.

@@ -64,7 +64,13 @@ window image (rpgmakerchat.com thread 105382, quoting the
 layout table) and an RGSS overview noting 192x128 XP vs
 128x128 VX/Ace skins (vectree.io/c/rgss). XP's 192x128 layout
 is NOT yet verified: skins that are not exactly 128x128
-produce no frame row rather than a guessed one.
+produce no frame row rather than a guessed one. XP part roles
+only (Steam guide 3198133891, read 2027-01-02): large background
+box, frame top-right with scroll arrows, a 4-frame pause-arrow
+animation of varying frame height, a stretched selection box
+that fades while active, and two battle target arrows bottom-
+right alternating as a 2-frame animation. No coordinates given,
+so still nothing implemented for XP skins.
 `Window#text_color` samples the centre of each 8x8 palette
 cell (assumption, synthetic asserts only).
 
