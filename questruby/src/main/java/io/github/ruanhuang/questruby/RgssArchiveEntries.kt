@@ -13682,4 +13682,928 @@ object RgssArchiveEntries {
         }.sumOf { it.contentSize }
         return matched.toDouble() / total
     }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is above the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAboveEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAboveEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is above the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAboveEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAboveEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is above the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAboveEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAboveEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is above the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAboveEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAboveEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is below the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeBelowEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeBelowEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is below the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeBelowEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBelowEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is below the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeBelowEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeBelowEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is below the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeBelowEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBelowEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is above the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAboveEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAboveEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is above the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAboveEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAboveEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is above the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAboveEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAboveEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is above the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAboveEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAboveEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is below the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeBelowEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeBelowEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is below the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeBelowEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBelowEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is below the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeBelowEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeBelowEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is below the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeBelowEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeBelowEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or above the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrAboveEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or above the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrAboveEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or above the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrAboveEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or above the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrAboveEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrAboveEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is at or below the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtOrBelowEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is at or below the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtOrBelowEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is at or below the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtOrBelowEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is at or below the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtOrBelowEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtOrBelowEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is equal to the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is equal to the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is equal to the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is equal to the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is equal to the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeAtEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeAtEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is equal to the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeAtEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is equal to the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeAtEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is equal to the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeAtEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeAtEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is not equal to the eleventh-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeNotAtEleventhPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeNotAtEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is not equal to the eleventh-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeNotAtEleventhPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeNotAtEleventhPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is not equal to the eleventh-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeNotAtEleventhPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeNotAtEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is not equal to the eleventh-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeNotAtEleventhPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeNotAtEleventhPercentileShare(entries)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose size is not equal to the eighty-ninth-percentile direct-file size. Zero when no
+     * file lives there or their total size is zero; null for
+     * an unsafe directory query.
+     */
+    fun childFileSizeNotAtEightyNinthPercentileShare(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val files = childFiles(index, directory) ?: return null
+        return sizeNotAtEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share (0..1) of direct files inside [directory]
+     * whose name ends in one of [extensions] and whose size
+     * is not equal to the eighty-ninth-percentile matching-file size. Zero when no file
+     * matches or their total size is zero; null for an
+     * unsafe directory query.
+     */
+    fun childFileSizeNotAtEightyNinthPercentileShareWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val files = childFilesWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeNotAtEightyNinthPercentileShare(files)
+    }
+
+    /**
+     * Byte share of entries below [directory] (root "" or
+     * "." means the whole archive) whose size is not equal to the eighty-ninth-percentile entry
+     * size there. Zero when no entry lives there or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeNotAtEightyNinthPercentileShareUnder(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+    ): Double? {
+        val entries = entriesUnder(index, directory) ?: return null
+        return sizeNotAtEightyNinthPercentileShare(entries)
+    }
+
+    /**
+     * Byte share of the entries
+     * [entriesUnderWithExtensions] would return for
+     * [directory] and [extensions] whose size is not equal to the eighty-ninth-percentile
+     * matching-entry size. Zero when no entry matches or
+     * their total size is zero; null for an unsafe
+     * directory query.
+     */
+    fun contentSizeNotAtEightyNinthPercentileShareUnderWithExtensions(
+        index: Map<String, RgssArchiveEntry>,
+        directory: String,
+        extensions: List<String>,
+    ): Double? {
+        val entries = entriesUnderWithExtensions(
+            index, directory, extensions) ?: return null
+        return sizeNotAtEightyNinthPercentileShare(entries)
+    }
+
+    private fun sizeAboveEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() > threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeBelowEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() < threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAboveEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() > threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeBelowEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() < threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrAboveEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrBelowEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrAboveEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() >= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtOrBelowEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() <= threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() == threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeAtEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() == threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeNotAtEleventhPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.11)
+        val matched = entries.filter {
+            it.contentSize.toDouble() != threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
+
+    private fun sizeNotAtEightyNinthPercentileShare(
+        entries: List<RgssArchiveEntry>,
+    ): Double {
+        if (entries.isEmpty()) return 0.0
+        val total = entries.sumOf { it.contentSize }.toDouble()
+        if (total == 0.0) return 0.0
+        val threshold = percentileSize(entries, 0.89)
+        val matched = entries.filter {
+            it.contentSize.toDouble() != threshold
+        }.sumOf { it.contentSize }
+        return matched.toDouble() / total
+    }
 }
