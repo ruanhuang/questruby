@@ -30,9 +30,9 @@ import java.nio.charset.Charset
  * `:` and control characters are rejected above, `/` and `\\` are
  * separators here). Fullwidth lookalikes (e.g. U+FF1F) are ordinary
  * characters and stay accepted.
- * `.` segments and duplicate separators are collapsed. Table parsing
- * and decryption are not implemented yet; this is the path-safety
- * half of archive support, usable on its own.
+ * `.` segments and duplicate separators are collapsed. This is the
+ * path-safety half of archive support, applied by
+ * [RgssArchiveDecrypter] to every decoded entry path.
  */
 object RgssArchivePath {
 

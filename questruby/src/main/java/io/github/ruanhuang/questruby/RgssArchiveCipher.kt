@@ -9,9 +9,9 @@ package io.github.ruanhuang.questruby
  * XOR is its own inverse, so the same transform encrypts synthetic
  * test archives and decrypts user-supplied ones.
  *
- * This is only the content half of the decrypter; reading the entry
- * table that supplies each entry's key is separate work and archive
- * support is not claimed until table parsing is verified too.
+ * [RgssArchiveDecrypter] reads the entry table that supplies each
+ * entry's key and applies this transform to the content; see
+ * docs/ARCHIVE-FORMAT.md for the evidence level.
  */
 object RgssArchiveCipher {
 

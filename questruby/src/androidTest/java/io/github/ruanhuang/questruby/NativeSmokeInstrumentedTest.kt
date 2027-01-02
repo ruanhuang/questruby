@@ -1617,19 +1617,36 @@ class NativeSmokeInstrumentedTest {
     fun questRubyEngineBootsSyntheticGame() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val engine = sharedEngine()
+        // Archive-only synthetic VX Ace game: author the Scripts
+        // bundle with the runtime itself (Marshal + zlib) in a
+        // staging folder, encode it as Game.rgss3a with the small
+        // test encoder below, and leave no loose Data/ in the game
+        // root, so the engine must decrypt and extract the archive
+        // to boot. Loose-folder boot stays covered by the host
+        // smoke Boot.load_game_scripts check; the interpreter boots
+        // once per process, so this is the one engine boot here.
+        val staging = File(context.filesDir, "questruby-archive-staging")
         val gameRoot = File(context.filesDir, "questruby-engine-synthetic")
-        // Author the synthetic Scripts bundle with the runtime itself
-        // (Marshal + zlib), exactly like the Boot eval checks.
         assertEval(
             engine,
             "require 'fileutils'; require 'zlib'; " +
-                "root = '" + gameRoot.absolutePath + "'; " +
+                "root = '" + staging.absolutePath + "'; " +
                 "FileUtils.rm_rf(root); FileUtils.mkdir_p(root + '/Data'); " +
                 "entries = [[1, 'Main', Zlib::Deflate.deflate(" +
                 "'\$qr_engine_value = 7')]]; " +
                 "save_data(entries, root + '/Data/Scripts.rvdata2'); 1",
             1L,
         )
+        val bundle = File(staging, "Data/Scripts.rvdata2").readBytes()
+        gameRoot.deleteRecursively()
+        assertTrue(gameRoot.mkdirs())
+        File(gameRoot, "Game.rgss3a").writeBytes(
+            encodeVxAceArchive(
+                "Data\\Scripts.rvdata2".toByteArray(Charsets.UTF_8),
+                bundle,
+            ),
+        )
+        assertFalse(File(gameRoot, "Data").exists())
         val latch = CountDownLatch(1)
         val outcome = AtomicReference<QuestRubyResult>()
         QuestRubyEngine(context).start(gameRoot) { result ->
@@ -1642,6 +1659,56 @@ class NativeSmokeInstrumentedTest {
         )
         assertEquals(QuestRubyResult.Finished, outcome.get())
         assertEval(engine, "\$qr_engine_value", 7L)
+    }
+
+    /**
+     * Test-only VX Ace archive encoder (one entry), implementing
+     * the format in docs/ARCHIVE-FORMAT.md: header, seed, one table
+     * record, terminating record, encrypted content.
+     */
+    private fun encodeVxAceArchive(
+        name: ByteArray,
+        content: ByteArray,
+    ): ByteArray {
+        val seed = 0x12345678L
+        val tableKey = (seed * 9 + 3) and 0xFFFF_FFFFL
+        val entryKey = 0x0BADF00DL
+        val offset = 12 + 16 + name.size + 4
+        val out = java.io.ByteArrayOutputStream()
+        fun writeU32(value: Long) {
+            for (i in 0 until 4) {
+                out.write(((value shr (8 * i)) and 0xFF).toInt())
+            }
+        }
+        out.write("RGSSAD".toByteArray(Charsets.US_ASCII))
+        out.write(0)
+        out.write(3)
+        writeU32(seed)
+        writeU32(offset.toLong() xor tableKey)
+        writeU32(content.size.toLong() xor tableKey)
+        writeU32(entryKey xor tableKey)
+        writeU32(name.size.toLong() xor tableKey)
+        for (i in name.indices) {
+            out.write(
+                name[i].toInt() xor
+                    ((tableKey shr (8 * (i % 4))) and 0xFF).toInt(),
+            )
+        }
+        writeU32(tableKey) // offset 0 XOR key ends the table
+        var key = entryKey
+        var i = 0
+        while (i < content.size) {
+            val block = minOf(4, content.size - i)
+            for (j in 0 until block) {
+                out.write(
+                    content[i + j].toInt() xor
+                        ((key shr (8 * j)) and 0xFF).toInt(),
+                )
+            }
+            key = (key * 7 + 3) and 0xFFFF_FFFFL
+            i += block
+        }
+        return out.toByteArray()
     }
 
     private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {

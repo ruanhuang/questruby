@@ -8,7 +8,11 @@ VX Ace games (RGSS 1, 2, and 3), built from scratch under the Apache License
 > loader, scene rendering, input and audio bridges work in automated
 > emulator tests with synthetic fixtures, and a host app can boot a
 > game folder through `QuestRubyEngine` + `QuestRubyView` (see
-> [docs/EMBEDDING.md](docs/EMBEDDING.md)). No real commercial game has
+> [docs/EMBEDDING.md](docs/EMBEDDING.md)). Encrypted archive games
+> (`Game.rgssad` / `Game.rgss2a` / `Game.rgss3a`) are decrypted and
+> extracted by the built-in archive decrypter (see
+> [docs/ARCHIVE-FORMAT.md](docs/ARCHIVE-FORMAT.md) for the evidence
+> level). No real commercial game has
 > been verified yet, and the public API will change without notice
 > until the first tagged release.
 

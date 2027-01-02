@@ -6,9 +6,9 @@ package io.github.ruanhuang.questruby
  *
  * Documented layout (see docs/ARCHIVE-FORMAT.md): the 7-byte magic
  * `RGSSAD\0` followed by one engine byte: 1 for the XP/VX generations,
- * 3 for VX Ace. Entry-table parsing and decryption are not implemented
- * yet; this type only validates the header so the engine can fail with a
- * precise error instead of guessing.
+ * 3 for VX Ace. [RgssArchiveDecrypter] builds table parsing and
+ * decryption on this validation, so a bad archive fails with a
+ * precise error instead of a guess.
  */
 data class RgssArchiveHeader(
     /** True for the VX Ace layout (engine byte 3), false for XP/VX (1). */

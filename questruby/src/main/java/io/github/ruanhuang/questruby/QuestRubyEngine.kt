@@ -2,6 +2,8 @@ package io.github.ruanhuang.questruby
 
 import android.content.Context
 import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Outcome of a [QuestRubyEngine.start] run. */
@@ -27,7 +29,12 @@ sealed class QuestRubyResult {
 /**
  * Boots a user-supplied game: extracts the packaged Ruby stdlib once,
  * starts the interpreter on its dedicated thread, changes into the
- * game folder and evaluates its `Data/Scripts.*` bundle. Pair with
+ * game folder and evaluates its `Data/Scripts.*` bundle. A game
+ * folder holding only an encrypted archive (`Game.rgssad` /
+ * `Game.rgss2a` / `Game.rgss3a`, no loose `Data/Scripts.*`) is
+ * decrypted and extracted to an app-private cache folder first
+ * (see [RgssArchiveDecrypter]); loose scripts keep priority when
+ * both are present. Pair with
  * [QuestRubyView] (scene + audio; set its `gameRoot` to the same
  * folder) and [QuestRubyInput] for on-screen controls.
  *
@@ -81,13 +88,20 @@ class QuestRubyEngine(context: Context) {
         require(gameRoot.isDirectory) {
             "game folder does not exist: ${gameRoot.absolutePath}"
         }
-        val archive = gameRoot.listFiles()?.firstOrNull { file ->
-            RgssVersion.entries.any {
-                file.name.endsWith(
-                    "." + it.archiveExtension, ignoreCase = true,
-                )
+        val archive = gameRoot.listFiles()
+            ?.filter { file ->
+                file.isFile && RgssVersion.entries.any {
+                    file.name.endsWith(
+                        "." + it.archiveExtension, ignoreCase = true,
+                    )
+                }
             }
-        }
+            ?.sortedWith(
+                compareByDescending<File> {
+                    it.name.startsWith("Game.", ignoreCase = true)
+                }.thenBy { it.name.lowercase() },
+            )
+            ?.firstOrNull()
         val dataDir = gameRoot.listFiles()?.firstOrNull {
             it.isDirectory && it.name.equals("Data", ignoreCase = true)
         }
@@ -98,30 +112,10 @@ class QuestRubyEngine(context: Context) {
                 )
             }
         } == true
-        if (!hasScripts && archive != null) {
-            val header = runCatching {
-                archive.inputStream().use { input ->
-                    val head = ByteArray(RgssArchiveHeader.HEADER_SIZE)
-                    var read = 0
-                    while (read < head.size) {
-                        val n = input.read(head, read, head.size - read)
-                        if (n < 0) break
-                        read += n
-                    }
-                    RgssArchiveHeader.parse(head.copyOf(read))
-                }
-            }.getOrNull()
-            error(
-                if (header == null) {
-                    "${archive.name} is not a valid encrypted game " +
-                        "archive (bad header)"
-                } else {
-                    "only an encrypted archive (${archive.name}, " +
-                        (if (header.vxAceLayout) "VX Ace" else "XP/VX") +
-                        " layout) was found; archive games are not " +
-                        "supported yet, use an extracted game folder"
-                },
-            )
+        val effectiveRoot = if (!hasScripts && archive != null) {
+            extractArchive(archive)
+        } else {
+            gameRoot
         }
         val runtimeRoot = File(appContext.filesDir, "questruby-runtime")
         StdlibExtractor.extractIfNeeded(appContext, runtimeRoot)
@@ -135,14 +129,14 @@ class QuestRubyEngine(context: Context) {
                 "interpreter failed to start"
             }
         }
-        check(thread.chdir(gameRoot.absolutePath).get()) {
-            "cannot enter game folder ${gameRoot.absolutePath}"
+        check(thread.chdir(effectiveRoot.absolutePath).get()) {
+            "cannot enter game folder ${effectiveRoot.absolutePath}"
         }
         val rtpLiteral = rtpRoots.joinToString(", ", "[", "]") {
             rubyStringLiteral(it.absolutePath)
         }
         val script = "QuestRuby::Boot.load_game_scripts(" +
-            rubyStringLiteral(gameRoot.absolutePath) + ", " +
+            rubyStringLiteral(effectiveRoot.absolutePath) + ", " +
             rtpLiteral + ")"
         return when (val result = thread.evalResult(script).get()) {
             is EngineResult.Success -> QuestRubyResult.Finished
@@ -156,6 +150,77 @@ class QuestRubyEngine(context: Context) {
                 "", "Unknown", result.diagnostic,
             )
         }
+    }
+
+    /**
+     * Decrypts [archive] into an app-private cache folder and
+     * returns the extracted game root. A marker file records the
+     * archive size, modification time and entry count; when it
+     * still matches, the previous extraction is reused instead of
+     * decrypting again. Any archive problem fails with a precise
+     * message naming the archive.
+     */
+    private fun extractArchive(archive: File): File {
+        val decrypter = try {
+            RgssArchiveDecrypter.open(archive)
+        } catch (e: RgssArchiveException) {
+            error(
+                "${archive.name} is not a valid encrypted game " +
+                    "archive: ${e.message}",
+            )
+        } catch (e: IOException) {
+            error("cannot read ${archive.name}: ${e.message}")
+        }
+        val hasBundle = decrypter.entries.any { entry ->
+            RgssVersion.entries.any { version ->
+                entry.path.equals(
+                    "Data/Scripts." + version.dataExtension,
+                    ignoreCase = true,
+                )
+            }
+        }
+        if (!hasBundle) {
+            error(
+                "${archive.name} contains no Data/Scripts.* bundle; " +
+                    "it does not look like a complete game archive",
+            )
+        }
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(archive.absolutePath.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+            .take(32)
+        val cacheBase = File(
+            File(appContext.cacheDir, "questruby-archive"), digest,
+        )
+        val extractedRoot = File(cacheBase, "game")
+        val marker = File(cacheBase, "marker.txt")
+        val markerText = listOf(
+            archive.length().toString(),
+            archive.lastModified().toString(),
+            decrypter.entries.size.toString(),
+        ).joinToString("\n")
+        val reusable = extractedRoot.isDirectory && marker.isFile &&
+            runCatching { marker.readText() }.getOrNull() == markerText
+        if (reusable) return extractedRoot
+        try {
+            if (extractedRoot.exists()) {
+                extractedRoot.deleteRecursively()
+            }
+            decrypter.extractTo(extractedRoot)
+            cacheBase.mkdirs()
+            marker.writeText(markerText)
+        } catch (e: RgssArchiveException) {
+            error(
+                "${archive.name} is not a valid encrypted game " +
+                    "archive: ${e.message}",
+            )
+        } catch (e: IOException) {
+            error(
+                "cannot extract ${archive.name} to the app cache: " +
+                    e.message,
+            )
+        }
+        return extractedRoot
     }
 
     private companion object {
