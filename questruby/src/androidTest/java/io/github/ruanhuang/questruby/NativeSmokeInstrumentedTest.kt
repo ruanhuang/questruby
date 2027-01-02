@@ -2298,8 +2298,8 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
 # state, weather/fog/screen effects, an autonomous event move
 # route with a conditional branch, a show/move/erase
-# picture, a battle animation with damage/blink, and an
-# 1800-frame
+# picture, a battle animation with damage/blink, a parallel
+# common event gated by a switch, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -2388,6 +2388,7 @@ module SampleGame
       scene_event_route
       scene_picture
       scene_animation
+      scene_common_event
       scene_soak
       @log << 'done'
       @result
@@ -2787,6 +2788,41 @@ module SampleGame
         anim.timings[0].frame == 2 && anim.frame_max == 4
       battler.dispose
     end
+    def scene_common_event
+      # Parallel common event: runs every frame while its switch
+      # is on, ticks a counter every 15 active frames, patrols a
+      # sprite and redraws a status window; pausing the switch
+      # freezes it, the way a parallel-process common event does.
+      patrol = Sprite.new
+      patrol.bitmap = Bitmap.new(24, 24)
+      patrol.bitmap.fill_rect(0, 0, 24, 24, Color.new(160, 80, 200))
+      win = window_with_text(16, 16, 220, 72, ['Common event: 0'])
+      @switches[3] = true
+      active = 0; ticks = 0; paused = 0
+      120.times do |i|
+        @switches[3] = false if i == 90
+        if @switches[3]
+          active += 1
+          patrol.x = active * 2
+          patrol.y = 200 + (active % 20)
+          if active % 15 == 0
+            ticks += 1
+            win.contents = Bitmap.new(188, 40)
+            win.contents.draw_text(0, 0, 188, 24,
+              'Common event: ' + ticks.to_s)
+          end
+        else
+          paused += 1
+        end
+        patrol.update
+        frame
+      end
+      mark(67108864) if active == 90 && paused == 30 &&
+        ticks == 6 && patrol.x == 180 && patrol.y == 210 &&
+        !@switches[3]
+      patrol.dispose
+      win.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -2861,8 +2897,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 33554431 = all stages incl. animation + soak)
-# plus 33554432 when every other harness check also passes. Any
+# (stage bitmask, 100663295 = all stages incl. common event + soak)
+# plus 134217728 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -2952,7 +2988,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 33554432 : 0))
+    codes << (SampleGame.result + (ok ? 134217728 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -2965,7 +3001,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [67108863, 67108863, 67108863]
+unless codes == [234881023, 234881023, 234881023]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807

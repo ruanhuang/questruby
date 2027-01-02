@@ -5,8 +5,8 @@
 # RTP-only picture, shop/equip/status scenes, looping BGM/BGS audio
 # state, weather/fog/screen effects, an autonomous event move
 # route with a conditional branch, a show/move/erase
-# picture, a battle animation with damage/blink, and an
-# 1800-frame
+# picture, a battle animation with damage/blink, a parallel
+# common event gated by a switch, and an 1800-frame
 # soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
@@ -95,6 +95,7 @@ module SampleGame
       scene_event_route
       scene_picture
       scene_animation
+      scene_common_event
       scene_soak
       @log << 'done'
       @result
@@ -493,6 +494,41 @@ module SampleGame
         !battler.blink? && anim.frames.size == 4 &&
         anim.timings[0].frame == 2 && anim.frame_max == 4
       battler.dispose
+    end
+    def scene_common_event
+      # Parallel common event: runs every frame while its switch
+      # is on, ticks a counter every 15 active frames, patrols a
+      # sprite and redraws a status window; pausing the switch
+      # freezes it, the way a parallel-process common event does.
+      patrol = Sprite.new
+      patrol.bitmap = Bitmap.new(24, 24)
+      patrol.bitmap.fill_rect(0, 0, 24, 24, Color.new(160, 80, 200))
+      win = window_with_text(16, 16, 220, 72, ['Common event: 0'])
+      @switches[3] = true
+      active = 0; ticks = 0; paused = 0
+      120.times do |i|
+        @switches[3] = false if i == 90
+        if @switches[3]
+          active += 1
+          patrol.x = active * 2
+          patrol.y = 200 + (active % 20)
+          if active % 15 == 0
+            ticks += 1
+            win.contents = Bitmap.new(188, 40)
+            win.contents.draw_text(0, 0, 188, 24,
+              'Common event: ' + ticks.to_s)
+          end
+        else
+          paused += 1
+        end
+        patrol.update
+        frame
+      end
+      mark(67108864) if active == 90 && paused == 30 &&
+        ticks == 6 && patrol.x == 180 && patrol.y == 210 &&
+        !@switches[3]
+      patrol.dispose
+      win.dispose
     end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
