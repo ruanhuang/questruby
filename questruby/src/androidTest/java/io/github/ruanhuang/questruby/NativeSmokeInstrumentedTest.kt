@@ -1125,6 +1125,16 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "st = Win32API.new('user32', 'SetWindowTextA', 'ip', 'i'); gt = Win32API.new('user32', 'GetWindowTextA', 'ipi', 'i'); buf = 'x' * 32; ok1 = st.call(1, 'Synthetic Title') == 1 && gt.call(1, buf, 32) == 15 && buf == 'Synthetic Title' && Win32API.new('user32', 'GetWindowTextLengthA', 'i', 'i').call(1) == 15 && gt.call(1, nil, 32) == 0; swl = Win32API.new('user32', 'SetWindowLongA', 'iii', 'i'); gwl = Win32API.new('user32', 'GetWindowLongA', 'ii', 'i'); ok2 = swl.call(1, -16, 12345) == 0 && gwl.call(1, -16) == 12345 && swl.call(1, -16, 678) == 12345 && gwl.call(1, -20) == 0; ok3 = Win32API.new('user32', 'IsWindow', 'i', 'i').call(1) == 1 && Win32API.new('user32', 'GetDesktopWindow', '', 'i').call != 0 && Win32API.new('user32', 'MoveWindow', 'iiiiii', 'i').call(1, 0, 0, Graphics.width, Graphics.height, 1) == 1; QuestRuby.window_title = nil; QuestRuby.window_long = nil; ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "qbuf = [0].pack('q<'); qpc = Win32API.new('kernel32', 'QueryPerformanceCounter', 'p', 'i'); qpf = Win32API.new('kernel32', 'QueryPerformanceFrequency', 'p', 'i'); ok1 = qpf.call(qbuf) == 1 && qbuf.unpack1('q<') == 1000000 && qpc.call(qbuf) == 1 && qbuf.unpack1('q<') > 0 && qpc.call(nil) == 0; ok2 = Win32API.new('winmm', 'timeBeginPeriod', 'i', 'i').call(1) == 0 && Win32API.new('winmm', 'timeEndPeriod', 'i', 'i').call(1) == 0; tbuf = [0].pack('v8'); ok3 = Win32API.new('kernel32', 'GetLocalTime', 'p', 'i').call(tbuf) == 1 && tbuf.unpack('v8')[0] >= 2026 && tbuf.unpack('v8')[1].between?(1, 12) && Win32API.new('kernel32', 'GetSystemTime', 'p', 'i').call(nil) == 0; ok1 && ok2 && ok3 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); w = Win32API.new('kernel32', 'WritePrivateProfileStringA', 'pppp', 'i'); ok = w.call('Game', 'Title', 'Changed', path); buf2 = 'x' * 64; api.call('Game', 'Title', 'Def', buf2, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' && ok == 1 && buf2 == 'Changed' ? 1 : 0",
                 1L,
             )

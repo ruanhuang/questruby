@@ -45,9 +45,19 @@ origin), and a nonzero pseudo-handle from
 and `MessageBox(A/W)` returning IDOK,
 `GetWindowRect`/`GetClientRect` (RECT buffer at the origin with
 the Graphics size), `ShowWindow`/`IsWindowVisible`/
-`SetWindowText(A/W)`/`SetWindowPos` accepted, a nonzero
+`SetWindowText(A/W)` (title stored; `GetWindowText(A/W)` and
+`GetWindowTextLength(A/W)` read it back), `SetWindowPos`/
+`MoveWindow`/`InvalidateRect`/`UpdateWindow`/
+`SetForegroundWindow`/`BringWindowToTop` accepted, `IsWindow`
+true, pseudo-handles from `GetDesktopWindow`/`GetDC`
+(`ReleaseDC` accepted), `GetWindowLong(A/W)`/
+`SetWindowLong(A/W)` values stored per index (previous value
+returned), a nonzero
 pseudo-handle from `GetModuleHandle(A/W)`, and `Sleep`
-(milliseconds, capped at 10 s). All
+(milliseconds, capped at 10 s), `QueryPerformanceCounter`/
+`QueryPerformanceFrequency` (microsecond count, 1,000,000 Hz,
+int64 buffer), `timeBeginPeriod`/`timeEndPeriod` (no-error 0),
+and `GetLocalTime`/`GetSystemTime` (SYSTEMTIME buffer). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
