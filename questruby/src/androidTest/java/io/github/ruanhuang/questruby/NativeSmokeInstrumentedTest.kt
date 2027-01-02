@@ -2281,7 +2281,8 @@ class NativeSmokeInstrumentedTest {
         // embedded verbatim below because the emulator has no checkout):
         // title -> map/events -> battle -> menu -> save/load, packaged
         // as a Scripts bundle and booted through the real boot path for
-        // each RGSS generation. Result bitmask 255 = all stages done.
+        // each RGSS generation. Result bitmask 4095 = all stages done
+        // (slice 2 adds message/choices, switches/variables, transfer).
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val runtimeRoot = File(context.filesDir, "questruby-runtime")
         sharedEngine().let { engine ->
@@ -2328,7 +2329,8 @@ module SampleGame
   end
 
   class << self
-    attr_reader :result, :actor, :player_x, :player_y, :log
+    attr_reader :result, :actor, :player_x, :player_y, :log,
+      :switches, :variables
     def mark(bit); @result |= bit; end
     def frame
       Input.update
@@ -2349,14 +2351,20 @@ module SampleGame
       @actor = Actor.new
       @player_x = 1; @player_y = 1
       @chest_open = false; @enemy_defeated = false
+      @switches = [false, false, false, false]
+      @variables = [0, 0, 0, 0]
       RPG::BGM.new('Field', 80, 100).play
       scene_title
       map = load_data(File.join(root, 'Data', 'Map001'))
       mark(1) if map['width'] == 10 && map['tiles'].is_a?(Table)
       scene_map(map)
-      scene_menu(root)
       mark(64) if @actor.level == 2 && @actor.gold == 45 &&
         @player_x == 5 && @player_y == 1
+      scene_transfer(root)
+      scene_message_choice
+      scene_menu(root)
+      mark(512) if @switches[1] && @switches[2] &&
+        @variables[1] == 15 && @variables[2] == 3
       @log << 'done'
       @result
     end
@@ -2407,6 +2415,8 @@ module SampleGame
         mark(4) if @player_x >= 2
         if @player_x == 3 && @player_y == 1 && !@chest_open
           @chest_open = true
+          @switches[1] = true
+          @variables[1] += 15
           @actor.gold += 15
           RPG::SE.new('Chest', 90, 100).play
           mark(8)
@@ -2430,12 +2440,45 @@ module SampleGame
         enemy_hp -= @actor.atk
         RPG::SE.new('Hit', 90, 100).play
         if enemy_hp <= 0
+          @switches[2] = true
+          @variables[2] = turns
           @actor.gain_exp(25)
           @actor.gold += 30
           mark(16) if turns == 3 && @actor.hp == 42
           break
         end
         @actor.hp -= enemy_atk
+      end
+      win.dispose
+    end
+    def scene_transfer(root)
+      map2 = load_data(File.join(root, 'Data', 'Map002'))
+      return unless map2['width'] == 8 && map2['height'] == 6 &&
+        map2['tiles'].is_a?(Table)
+      @player_x = 2; @player_y = 2
+      @log << 'transferred'
+      mark(1024)
+    end
+    def scene_message_choice
+      win = window_with_text(60, 300, 420, 110,
+        ['Village elder: welcome, hero.', 'Rest here', 'Keep going'])
+      stage = 0; cursor = 0
+      loop do
+        frame
+        if stage == 0
+          if Input.trigger?(Input::C)
+            stage = 1
+            mark(256)
+          end
+        elsif Input.trigger?(Input::DOWN)
+          cursor = [cursor + 1, 1].min
+          win.cursor_rect = Rect.new(0, (cursor + 1) * 24, 200, 24)
+        elsif Input.trigger?(Input::C)
+          @variables[3] = cursor + 1
+          @switches[3] = true
+          mark(2048) if cursor == 1 && @variables[3] == 2
+          break
+        end
       end
       win.dispose
     end
@@ -2482,12 +2525,18 @@ SampleGame.run(QuestRuby.game_root)
 QUESTRUBY_SAMPLE_RUBY
 keys = [Input::C, Input::RIGHT, Input::RIGHT, Input::RIGHT,
   Input::RIGHT, Input::C, Input::C, Input::C, Input::B,
-  Input::DOWN, Input::C]
-results = []
+  Input::C, Input::DOWN, Input::C, Input::DOWN, Input::C]
 # No presenter on the emulator: a no-op frame pump bypasses the
 # host_await_frame real-time pacing in Graphics.update, which
 # otherwise burns the 30s eval timeout across three generations.
 QuestRuby.frame_pump = proc { |n| }
+# Diagnostic encoding: each generation returns SampleGame.result
+# (stage bitmask, 4095 = all stages) plus 10000 when every other
+# harness check also passes, so a failure value shows exactly
+# which generation and which stages completed. Generations are
+# packed base-20000 into one Long: ((g1 * 20000) + g2) * 20000 + g3,
+# expected ((14095 * 20000) + 14095) * 20000 + 14095.
+codes = []
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
   root = '${runtimeRoot.absolutePath}/questruby_sample_game_' + ext
@@ -2503,27 +2552,36 @@ QuestRuby.frame_pump = proc { |n| }
   end
   save_data({ 'width' => 10, 'height' => 8, 'tiles' => tiles,
     'pass' => pass }, root + '/Data/Map001')
+  save_data({ 'width' => 8, 'height' => 6,
+    'tiles' => Table.new(8, 6), 'pass' => Array.new(48, 1) },
+    root + '/Data/Map002')
   entries = [[1, 'SampleGame', Zlib::Deflate.deflate(sample_src)]]
   save_data(entries, root + '/Data/Scripts.' + ext)
   queue = []
   keys.each { |k| queue << (1 << k); queue << 0 }
   QuestRuby.input_source = proc { queue.shift || 0 }
-  n = QuestRuby::Boot.load_game_scripts(root)
-  ok = n == 1 && SampleGame.result == 255 &&
-    Graphics.width == w && Graphics.height == h &&
-    Graphics.frame_rate == rate &&
-    SampleGame.actor.level == 2 && SampleGame.actor.gold == 45 &&
-    File.exist?(root + '/Save01')
-  results << (ok ? 1 : 0)
+  begin
+    n = QuestRuby::Boot.load_game_scripts(root)
+    ok = n == 1 &&
+      SampleGame.player_x == 2 && SampleGame.player_y == 2 &&
+      Graphics.width == w && Graphics.height == h &&
+      Graphics.frame_rate == rate &&
+      SampleGame.actor.level == 2 && SampleGame.actor.gold == 45 &&
+      File.exist?(root + '/Save01')
+    codes << (SampleGame.result + (ok ? 10000 : 0))
+  rescue => e
+    codes << -1
+    QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
+  end
   QuestRuby.input_source = nil
   FileUtils.rm_rf(root)
 end
 QuestRuby.frame_pump = nil
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-results == [1, 1, 1] ? 1 : 0
+((codes[0] * 20000) + codes[1]) * 20000 + codes[2]
                 """.trimIndent(),
-                1L,
+                5638281914095L,
             )
         }
     }
@@ -2531,7 +2589,7 @@ results == [1, 1, 1] ? 1 : 0
     private fun assertEval(engine: RubyEngineThread, script: String, expected: Long) {
         val actual = engine.evalLong(script).get(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         assertEquals(
-            "eval failed: $script lastError=" + NativeSmoke.lastError(),
+            "eval failed, lastError=" + NativeSmoke.lastError(),
             expected,
             actual,
         )

@@ -11,15 +11,17 @@ data:
   event,
 - menu scene with cursor movement and a Save command,
 - turn-based battle with EXP/level-up and gold,
+- message window with a two-choice prompt, switches and
+  variables set by events, transfer to a second map (`Map002`),
 - save/load round-trip (`save_data`/`load_data`),
 - BGM/SE playback calls through `RPG::BGM`/`RPG::SE`.
 
 `scripts.rb` is the whole game. The test harness packages it as a
 `Data/Scripts.rxdata` / `.rvdata` / `.rvdata2` bundle, writes a
-synthetic `Data/Map001`, feeds scripted input through
+synthetic `Data/Map001`/`Map002`, feeds scripted input through
 `QuestRuby.input_source`, and boots it through
 `QuestRuby::Boot.load_game_scripts` for each generation, asserting
-`SampleGame.result == 255` (all eight stages completed). It runs in
+`SampleGame.result == 4095` (all twelve stages completed). It runs in
 the host smoke (`native/questruby_host_smoke.c`, reading this file
 from the checkout) and on the Android emulator (instrumented test,
 source embedded verbatim because the emulator has no checkout; keep
@@ -29,8 +31,7 @@ Purpose: expose real compatibility gaps in the core runtime. New
 Win32API functions are added only when this game (or a real
 user-supplied game) proves one missing.
 
-Next slices, in order: message window with choices, switches and
-variables, transfer between two maps; `RPG::*` data files loaded
+Next slices, in order: `RPG::*` data files loaded
 with `load_data` and RTP lookup order; shop/equip/status scenes;
 looping audio; emulator soak for performance and stability. Each
 slice extends the result bitmask and must stay green on host and

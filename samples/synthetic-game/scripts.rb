@@ -36,7 +36,8 @@ module SampleGame
   end
 
   class << self
-    attr_reader :result, :actor, :player_x, :player_y, :log
+    attr_reader :result, :actor, :player_x, :player_y, :log,
+      :switches, :variables
     def mark(bit); @result |= bit; end
     def frame
       Input.update
@@ -57,14 +58,20 @@ module SampleGame
       @actor = Actor.new
       @player_x = 1; @player_y = 1
       @chest_open = false; @enemy_defeated = false
+      @switches = [false, false, false, false]
+      @variables = [0, 0, 0, 0]
       RPG::BGM.new('Field', 80, 100).play
       scene_title
       map = load_data(File.join(root, 'Data', 'Map001'))
       mark(1) if map['width'] == 10 && map['tiles'].is_a?(Table)
       scene_map(map)
-      scene_menu(root)
       mark(64) if @actor.level == 2 && @actor.gold == 45 &&
         @player_x == 5 && @player_y == 1
+      scene_transfer(root)
+      scene_message_choice
+      scene_menu(root)
+      mark(512) if @switches[1] && @switches[2] &&
+        @variables[1] == 15 && @variables[2] == 3
       @log << 'done'
       @result
     end
@@ -115,6 +122,8 @@ module SampleGame
         mark(4) if @player_x >= 2
         if @player_x == 3 && @player_y == 1 && !@chest_open
           @chest_open = true
+          @switches[1] = true
+          @variables[1] += 15
           @actor.gold += 15
           RPG::SE.new('Chest', 90, 100).play
           mark(8)
@@ -138,12 +147,45 @@ module SampleGame
         enemy_hp -= @actor.atk
         RPG::SE.new('Hit', 90, 100).play
         if enemy_hp <= 0
+          @switches[2] = true
+          @variables[2] = turns
           @actor.gain_exp(25)
           @actor.gold += 30
           mark(16) if turns == 3 && @actor.hp == 42
           break
         end
         @actor.hp -= enemy_atk
+      end
+      win.dispose
+    end
+    def scene_transfer(root)
+      map2 = load_data(File.join(root, 'Data', 'Map002'))
+      return unless map2['width'] == 8 && map2['height'] == 6 &&
+        map2['tiles'].is_a?(Table)
+      @player_x = 2; @player_y = 2
+      @log << 'transferred'
+      mark(1024)
+    end
+    def scene_message_choice
+      win = window_with_text(60, 300, 420, 110,
+        ['Village elder: welcome, hero.', 'Rest here', 'Keep going'])
+      stage = 0; cursor = 0
+      loop do
+        frame
+        if stage == 0
+          if Input.trigger?(Input::C)
+            stage = 1
+            mark(256)
+          end
+        elsif Input.trigger?(Input::DOWN)
+          cursor = [cursor + 1, 1].min
+          win.cursor_rect = Rect.new(0, (cursor + 1) * 24, 200, 24)
+        elsif Input.trigger?(Input::C)
+          @variables[3] = cursor + 1
+          @switches[3] = true
+          mark(2048) if cursor == 1 && @variables[3] == 2
+          break
+        end
       end
       win.dispose
     end
