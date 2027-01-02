@@ -2300,7 +2300,9 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # route with a conditional branch, a show/move/erase
 # picture, a battle animation with damage/blink, a parallel
 # common event gated by a switch, a balloon icon with a
-# countdown timer HUD, and an 1800-frame soak scene -- without
+# countdown timer HUD, party followers trailing the leader
+# and boarding a boat vehicle, and an 1800-frame soak scene
+# -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -2390,6 +2392,7 @@ module SampleGame
       scene_animation
       scene_common_event
       scene_balloon_timer
+      scene_followers_vehicle
       scene_soak
       @log << 'done'
       @result
@@ -2882,6 +2885,93 @@ module SampleGame
       npc.dispose
       win.dispose
     end
+    def scene_followers_vehicle
+      # Party followers + boat vehicle, the way a map scene trails
+      # party members behind the leader along the walked path,
+      # hides them on boarding, sails the boat over water tiles
+      # with a fading wake, then disembarks the party on shore.
+      leader = Sprite.new
+      leader.bitmap = Bitmap.new(32, 32)
+      leader.bitmap.fill_rect(0, 0, 32, 32, Color.new(200, 60, 60))
+      followers = Array.new(3) do |i|
+        f = Sprite.new
+        f.bitmap = Bitmap.new(32, 32)
+        f.bitmap.fill_rect(0, 0, 32, 32,
+          Color.new(60 + i * 60, 120, 200 - i * 40))
+        f
+      end
+      boat = Sprite.new
+      boat.bitmap = Bitmap.new(32, 32)
+      boat.bitmap.fill_rect(0, 24, 32, 8, Color.new(140, 90, 40))
+      boat.bitmap.fill_rect(14, 4, 4, 20, Color.new(240, 240, 240))
+      boat.x = 5 * 32; boat.y = 5 * 32; boat.z = 90
+      wake = Sprite.new
+      wake.bitmap = Bitmap.new(32, 8)
+      wake.bitmap.fill_rect(0, 0, 32, 8, Color.new(180, 220, 255))
+      wake.visible = false
+      pos = [2, 2]
+      trail = [[2, 2], [1, 2], [0, 2]]
+      frames = 0
+      place = lambda do
+        leader.x = pos[0] * 32; leader.y = pos[1] * 32
+        followers.each_with_index do |f, i|
+          f.x = trail[i][0] * 32; f.y = trail[i][1] * 32
+        end
+      end
+      place.call
+      [[1, 0], [1, 0], [0, 1], [1, 0], [0, 1]].each do |step|
+        trail = [pos.dup, trail[0], trail[1]]
+        pos = [pos[0] + step[0], pos[1] + step[1]]
+        8.times do
+          place.call
+          leader.update
+          followers.each { |f| f.update }
+          frames += 1
+          frame
+        end
+      end
+      walked = pos == [5, 4] &&
+        trail == [[5, 3], [4, 3], [4, 2]] &&
+        followers[0].x == 160 && followers[2].y == 64
+      boarded = 0
+      leader.visible = false
+      followers.each { |f| f.visible = false }
+      boarded += 1 if !leader.visible &&
+        followers.none? { |f| f.visible }
+      boat_pos = [5, 5]
+      sailed = 0
+      [[1, 0], [1, 0], [0, 1], [-1, 0]].each do |step|
+        wake.x = boat_pos[0] * 32
+        wake.y = boat_pos[1] * 32 + 24
+        wake.visible = true
+        wake.opacity = 200
+        boat_pos = [boat_pos[0] + step[0], boat_pos[1] + step[1]]
+        sailed += 1
+        8.times do
+          boat.x = boat_pos[0] * 32; boat.y = boat_pos[1] * 32
+          wake.opacity -= 20
+          boat.update; wake.update
+          frames += 1
+          frame
+        end
+      end
+      wake.visible = false
+      pos = [6, 4]
+      trail = [[6, 3], [6, 2], [6, 1]]
+      leader.visible = true
+      followers.each { |f| f.visible = true }
+      place.call
+      mark(536870912) if walked && boarded == 1 && sailed == 4 &&
+        boat_pos == [6, 6] && boat.x == 192 && boat.y == 192 &&
+        !wake.visible && wake.opacity == 40 && frames == 72 &&
+        leader.visible && leader.x == 192 && leader.y == 128 &&
+        followers.all? { |f| f.visible } &&
+        followers[2].x == 192 && followers[2].y == 32
+      leader.dispose
+      followers.each { |f| f.dispose }
+      boat.dispose
+      wake.dispose
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -2956,8 +3046,8 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation code is SampleGame.result
-# (stage bitmask, 234881023 = all stages incl. balloon/timer + soak)
-# plus 268435456 when every other harness check also passes. Any
+# (stage bitmask, 771751935 = all stages incl. followers/vehicle
+# + soak) plus 1073741824 when every other harness check also passes. Any
 # mismatch raises with the three codes, so a failure shows exactly
 # which generation and which stages completed; success returns
 # Long.MAX_VALUE.
@@ -3047,7 +3137,7 @@ codes = []
       Graphics.frame_rate == rate &&
       SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
-    codes << (SampleGame.result + (ok ? 268435456 : 0))
+    codes << (SampleGame.result + (ok ? 1073741824 : 0))
   rescue => e
     codes << -1
     QuestRuby.last_error = ext + ': ' + e.class.to_s + ': ' + e.message
@@ -3060,7 +3150,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [503316479, 503316479, 503316479]
+unless codes == [1845493759, 1845493759, 1845493759]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
