@@ -95,9 +95,15 @@ Community XP sprite guide, sharedfiles/filedetails/
 ?id=3198133891): a large background area on the left, the
 frame with scroll arrows top-right, a four-frame bobbing
 pause arrow below it, a stretched selection cursor, and
-battle target arrows bottom-right. No coordinates are
-recorded from that source, so XP skins still produce no
-frame row.
+battle target arrows bottom-right. A German XP course
+(dev.makerpendium.de/docs/kami_xpkurs/rpgxp_3.pdf, section
+3.6) confirms the same part order in prose: large left
+background, frame + four scroll arrows right of it, below
+that the menu selection cursor field beside the wait-button
+field (four 16x16 animation stages), and last two fields
+holding the two-stage 32x32 battle target cursor. Still no
+exact coordinates or frame corner thickness in text, so XP
+skins still produce no frame row rather than a guessed one.
 5. Opacity family: `opacity` scales the frame, `back_opacity` the
    background, `contents_opacity` the contents; openness scales
    height around the window centre during open/close animation.

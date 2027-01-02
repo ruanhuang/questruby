@@ -1,8 +1,15 @@
 # Tilemap snapshot design
 
-Status: XP regular-tile composition pushed 2027-01-01 (commit 5e4b12b, registry, ground+priority cached layers, autotiles skipped); scene publish to HostBridge was blocked by Float color channels in rgba_rows, fixed in commit b0667a3, CI proof pending. Instrumented tilemap publish test prepared locally. XP tile-id evidence recorded 2027-01-01. The shim's `Tilemap` holds state for all three
-generations (XP: `tileset`, `autotiles`, `map_data`, `priorities`;
-VX/VX Ace: `bitmaps[9]`, `flags`) and renders nothing.
+Status: XP regular tiles plus provisional A1/A2/A3/A4 and XP
+autotile composition are implemented in the shim with synthetic
+host-smoke asserts (sections below; A1 + XP first frame pushed
+2027-01-02 in commit 6a09027, XP animation prepared locally
+after it). All autotile quarter picks stay provisional until a
+black-box check against a real game. The shim's `Tilemap` holds
+state for all three generations (XP: `tileset`, `autotiles`,
+`map_data`, `priorities`; VX/VX Ace: `bitmaps[9]`, `flags`)
+and composes cached ground/priority layers for the scene
+snapshot.
 
 ## Problem
 
@@ -291,9 +298,13 @@ seven per tileset; the first row is special and the remaining
 RM2000/XP family); the inside-corner tile is the top-right
 32x32 tile in both XP and VX families (rpgmaker.net conversion
 tutorial). Most XP autotiles are animated, usually three
-frames (RPG Maker wiki auto-tile article) - frame count and
-cadence are not yet pinned down, so only the first 96x128
-frame is composed for now.
+frames (RPG Maker wiki auto-tile article); mini-autotile
+tricks require every part to share one frame count
+(forums.rpgmakerweb.com thread 138589), consistent with
+frames laid side by side at 96 px each. Provisional
+animation: frame count = width/96, three frames play
+0,1,2,1 at the same 30-frame step as A1; cadence, other
+frame counts and non-96-multiple widths remain unverified.
 
 Derived quarter picks, same neighbour-mask logic as the A2
 floor picks: each destination quarter comes from the island
@@ -305,5 +316,5 @@ display tile. Ids 48-383 map slot = id/48 - 1 into
 Tilemap#autotiles[0..6], variant = id % 48, priority from the
 priorities table as for regular tiles. Synthetic host-smoke
 asserts cover centre, isolated, one inside corner, display
-tile and slot 6. Real-game rendering and animation remain
-unverified.
+tile, slot 6 and the three-frame animation cycle.
+Real-game rendering and cadence remain unverified.

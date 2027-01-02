@@ -1056,7 +1056,7 @@ class NativeSmokeInstrumentedTest {
                     "entries = [[9, 'Boot', Zlib::Deflate.deflate('\$qr_boot_value = 42')]]; " +
                     "save_data(entries, root + '/data/scripts.rvdata2'); n = QuestRuby::Boot.load_game_scripts(root); " +
                     "begin; QuestRuby::Boot.load_game_scripts(root + '/empty'); ok0 = false; rescue RGSSError; ok0 = true; end; " +
-                    "FileUtils.rm_rf(root); n == 1 && \$qr_boot_value == 42 && ok0 ? 1 : 0",
+                    "FileUtils.rm_rf(root); ok = n == 1 && \$qr_boot_value == 42 && ok0 && Graphics.width == 544 && Graphics.height == 416 && Graphics.frame_rate == 60; Graphics.resize_screen(640, 480); Graphics.frame_rate = 60; ok ? 1 : 0",
                 1L,
             )
             assertEval(
