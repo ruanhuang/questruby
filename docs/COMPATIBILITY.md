@@ -160,7 +160,15 @@ stand-ins, profile strings
 (`GetProfileString`/`WriteProfileString`/
 `GetProfileInt`), and private-profile sections
 (`GetPrivateProfileSection`/
-`WritePrivateProfileSection`). All
+`WritePrivateProfileSection`),
+`SetKeyboardState`, `GetSysColor` (neutral
+palette), `GetUserDefaultLangID`/
+`GetSystemDefaultLangID` (0x0409),
+`CompareString` (1/2/3, ignore-case flag),
+neutral `GetNumberFormat`/`GetCurrencyFormat`
+buffers, `OpenEvent`, and
+`InterlockedIncrement`/`Decrement`/`Exchange`/
+`ExchangeAdd` on packed long buffers. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.

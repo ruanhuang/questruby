@@ -715,6 +715,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "kb = 'x' * 256; ok1 = Win32API.new('user32', 'SetKeyboardState', 'p', 'i').call(kb) == 1 && Win32API.new('user32', 'GetSysColor', 'i', 'i').call(5) == 0xffffff && Win32API.new('user32', 'GetSysColor', 'i', 'i').call(8) == 0; ok2 = Win32API.new('kernel32', 'GetUserDefaultLangID', '', 'i').call == 0x0409 && Win32API.new('kernel32', 'GetSystemDefaultLangID', '', 'i').call == 0x0409; cs = Win32API.new('kernel32', 'CompareStringA', 'iipipi', 'i'); ok3 = cs.call(0, 1, 'Synthetic', -1, 'synthetic', -1) == 2 && cs.call(0, 0, 'a', -1, 'b', -1) == 1 && cs.call(0, 0, 'b', -1, 'a', -1) == 3; buf = 'x' * 32; ok4 = Win32API.new('kernel32', 'GetNumberFormatA', 'iipppi', 'i').call(0, 0, '1234.50', nil, buf, 32) == 8 && buf == '1234.50' && Win32API.new('kernel32', 'GetCurrencyFormatA', 'iipppi', 'i').call(0, 0, '12.50', nil, buf, 32) == 7 && buf == '\$12.50'; ev = Win32API.new('kernel32', 'CreateEventA', 'piip', 'i').call(nil, 0, 0, 'QuestRubyOpenEvent'); ok5 = ev > 0 && Win32API.new('kernel32', 'OpenEventA', 'iip', 'i').call(0, 0, 'QuestRubyOpenEvent') == ev && Win32API.new('kernel32', 'OpenEventA', 'iip', 'i').call(0, 0, 'MissingSynthetic') == 0; QuestRuby.event_store = nil; nbuf = [41].pack('l<'); ok6 = Win32API.new('kernel32', 'InterlockedIncrement', 'p', 'i').call(nbuf) == 42 && Win32API.new('kernel32', 'InterlockedDecrement', 'p', 'i').call(nbuf) == 41 && Win32API.new('kernel32', 'InterlockedExchange', 'pi', 'i').call(nbuf, 7) == 41 && nbuf.unpack1('l<') == 7 && Win32API.new('kernel32', 'InterlockedExchangeAdd', 'pi', 'i').call(nbuf, 5) == 7 && nbuf.unpack1('l<') == 12; (ok1 ? 1 : 0) + (ok2 ? 2 : 0) + (ok3 ? 4 : 0) + (ok4 ? 8 : 0) + (ok5 ? 16 : 0) + (ok6 ? 32 : 0)",
+                63L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
