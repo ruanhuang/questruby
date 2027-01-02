@@ -2570,10 +2570,10 @@ QuestRuby.frame_pump = proc { |n| }
 # No presenter: stub host_publish_scene (counting, returns nil so
 # no bitmap fetch) - publishing screen-size tilemap layers as CSV
 # per frame is the emulator timeout, not game logic. Restored after.
-\$sample_publish_calls = 0
-\$sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
+${'$'}sample_publish_calls = 0
+${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
-def QuestRuby.host_publish_scene(payload); \$sample_publish_calls += 1; nil; end
+def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation returns SampleGame.result
 # (stage bitmask, 32767 = all stages) plus 10000 when every other
 # harness check also passes, so a failure value shows exactly
@@ -2647,9 +2647,9 @@ codes = []
   keys.each { |k| queue << (1 << k); queue << 0 }
   QuestRuby.input_source = proc { queue.shift || 0 }
   begin
-    \$sample_publish_calls = 0
+    ${'$'}sample_publish_calls = 0
     n = QuestRuby::Boot.load_game_scripts(root, [rtp_root])
-    ok = n == 1 && \$sample_publish_calls > 0 &&
+    ok = n == 1 && ${'$'}sample_publish_calls > 0 &&
       SampleGame.player_x == 2 && SampleGame.player_y == 2 &&
       Graphics.width == w && Graphics.height == h &&
       Graphics.frame_rate == rate &&
@@ -2665,7 +2665,7 @@ codes = []
   FileUtils.rm_rf(rtp_root)
 end
 QuestRuby.frame_pump = nil
-class << QuestRuby; if \$sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
+class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
 ((codes[0] * 20000) + codes[1]) * 20000 + codes[2]
