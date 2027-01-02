@@ -750,6 +750,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "ok1 = Win32API.new('advapi32', 'CryptAcquireContextA', 'p', 'i').call(nil) == 0 && Win32API.new('advapi32', 'CryptGenRandom', 'iip', 'i').call(0, 4, nil) == 0 && Win32API.new('advapi32', 'CryptReleaseContext', 'ii', 'i').call(0, 0) == 1; ok2 = Win32API.new('bcrypt', 'BCryptOpenAlgorithmProvider', 'p', 'i').call(nil) != 0 && Win32API.new('bcrypt', 'BCryptGenRandom', 'p', 'i').call(nil) != 0 && Win32API.new('crypt32', 'CertOpenSystemStoreA', 'ip', 'i').call(0, 'MY') == 0 && Win32API.new('crypt32', 'CertCloseStore', 'ii', 'i').call(0, 0) == 1; ok3 = Win32API.new('winhttp', 'WinHttpOpen', 'p', 'i').call(nil) == 0 && Win32API.new('winhttp', 'WinHttpConnect', 'p', 'i').call(nil) == 0 && Win32API.new('winhttp', 'WinHttpCloseHandle', 'i', 'i').call(0) == 1; ok4 = Win32API.new('dnsapi', 'DnsQuery_A', 'p', 'i').call(nil) != 0 && Win32API.new('ws2_32', 'WSAStartup', 'ip', 'i').call(0x202, nil) != 0 && Win32API.new('ws2_32', 'getaddrinfo', 'p', 'i').call(nil) != 0 && Win32API.new('ws2_32', 'socket', 'iii', 'i').call(2, 1, 6) == -1 && Win32API.new('ws2_32', 'WSACleanup', '', 'i').call == 0; buf = 'x' * 260; ok5 = Win32API.new('shell32', 'SHGetFolderPathA', 'iiip', 'i').call(0, 5, 0, buf) == 0 && buf == '.' && Win32API.new('shell32', 'SHGetSpecialFolderPathA', 'ipii', 'i').call(0, buf, 5, 0) == 1 && buf == '.' && Win32API.new('shell32', 'SHBrowseForFolderA', 'p', 'i').call(nil) == 0; ok6 = Win32API.new('advapi32', 'CryptCreateHash', 'p', 'i').call(nil) == 0 && Win32API.new('advapi32', 'CryptDestroyHash', 'i', 'i').call(0) == 1 && Win32API.new('ncrypt', 'NCryptOpenStorageProvider', 'p', 'i').call(nil) != 0 && Win32API.new('shell32', 'SHFileOperationA', 'p', 'i').call(nil) != 0; (ok1 ? 1 : 0) + (ok2 ? 2 : 0) + (ok3 ? 4 : 0) + (ok4 ? 8 : 0) + (ok5 ? 16 : 0) + (ok6 ? 32 : 0)",
+                63L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )

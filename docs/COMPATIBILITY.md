@@ -235,7 +235,16 @@ NetAPI enumeration refused (`NetUserEnum`/
 `NetShareEnum`/`NetServerEnum`), and
 credential/LSA/SAM refused (`CredRead`/
 `CredWrite`/`CredDelete`, `LsaOpenPolicy`,
-`SamConnect`). All
+`SamConnect`), crypto/certificate refused
+(`CryptAcquireContext`/`CryptGenRandom`,
+`BCryptOpenAlgorithmProvider`,
+`CertOpenSystemStore`), WinHTTP refused
+(`WinHttpOpen`/`WinHttpConnect`), DNS/
+Winsock refused (`DnsQuery`, `WSAStartup`,
+`getaddrinfo`, `socket` -1), and
+`SHGetFolderPath`/`SHGetSpecialFolderPath`
+stand-in `.` (`SHBrowseForFolder` refused,
+`SHFileOperation` refused). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
