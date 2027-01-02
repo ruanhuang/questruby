@@ -19,7 +19,8 @@ shop/equip/status scenes, looping BGM/BGS audio state,
 weather/fog/screen effects, an autonomous event move route with
 conditional branch, a show/move/erase picture, a battle
 animation with damage/blink, a parallel common event gated
-by a switch, and an 1800-frame soak scene),
+by a switch, a balloon icon with a countdown timer HUD, and
+an 1800-frame soak scene),
 packaged as a
 Scripts bundle and booted through the real boot path for each RGSS
 generation on host and Android emulator. New `Win32API` functions

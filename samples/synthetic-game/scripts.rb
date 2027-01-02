@@ -6,8 +6,8 @@
 # state, weather/fog/screen effects, an autonomous event move
 # route with a conditional branch, a show/move/erase
 # picture, a battle animation with damage/blink, a parallel
-# common event gated by a switch, and an 1800-frame
-# soak scene -- without
+# common event gated by a switch, a balloon icon with a
+# countdown timer HUD, and an 1800-frame soak scene -- without
 # any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
@@ -96,6 +96,7 @@ module SampleGame
       scene_picture
       scene_animation
       scene_common_event
+      scene_balloon_timer
       scene_soak
       @log << 'done'
       @result
@@ -528,6 +529,64 @@ module SampleGame
         ticks == 6 && patrol.x == 180 && patrol.y == 210 &&
         !@switches[3]
       patrol.dispose
+      win.dispose
+    end
+    def scene_balloon_timer
+      # Balloon icon + countdown timer HUD, the way a map event
+      # shows an emote over a character while a timed objective
+      # runs: an 8-pattern balloon sheet cycles above an NPC for
+      # 64 frames, and a 3-second timer (frame-rate aware, so XP
+      # at 40fps and VX/VX Ace at 60fps both count real seconds)
+      # redraws its HUD window each second and expires once.
+      npc = Sprite.new
+      npc.bitmap = Bitmap.new(32, 48)
+      npc.bitmap.fill_rect(0, 0, 32, 48, Color.new(60, 160, 90))
+      npc.x = 160; npc.y = 160
+      balloon = Sprite.new
+      balloon.bitmap = Bitmap.new(256, 32)
+      8.times do |i|
+        balloon.bitmap.fill_rect(i * 32, 0, 32, 32,
+          Color.new(240, 240 - i * 20, 80))
+      end
+      balloon.x = npc.x; balloon.y = npc.y - 40; balloon.z = 200
+      rate = Graphics.frame_rate
+      total = 3 * rate
+      remaining = total
+      shown_seconds = 3
+      redraws = 0
+      expired = 0
+      patterns = []
+      win = window_with_text(400, 16, 128, 64, ['0:03'])
+      total.times do |i|
+        if i < 64
+          pattern = (i / 4) % 8
+          balloon.src_rect = Rect.new(pattern * 32, 0, 32, 32)
+          patterns << pattern if patterns.last != pattern
+          balloon.visible = true
+        else
+          balloon.visible = false
+        end
+        remaining -= 1
+        seconds = (remaining + rate - 1) / rate
+        if seconds != shown_seconds
+          shown_seconds = seconds
+          redraws += 1
+          win.contents = Bitmap.new(96, 32)
+          win.contents.draw_text(0, 0, 96, 24,
+            '0:0' + seconds.to_s)
+        end
+        expired += 1 if remaining == 0
+        balloon.update
+        npc.update
+        frame
+      end
+      mark(134217728) if patterns == [0, 1, 2, 3, 4, 5, 6, 7, 0, 1,
+          2, 3, 4, 5, 6, 7] && !balloon.visible &&
+        balloon.src_rect.x == 224 && balloon.width == 32 &&
+        remaining == 0 && shown_seconds == 0 && redraws == 3 &&
+        expired == 1 && total == 3 * rate
+      balloon.dispose
+      npc.dispose
       win.dispose
     end
     def scene_soak
