@@ -2294,8 +2294,9 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 # Synthetic sample game for QuestRuby, written from scratch for this
 # project (Apache-2.0). It simulates the structure of a default
 # RGSS 1/2/3 game -- title scene, tile map with events, menu, a
-# turn-based battle, save/load, RPG::* database files and an
-# RTP-only picture -- without any proprietary script,
+# turn-based battle, save/load, RPG::* database files, an
+# RTP-only picture, and shop/equip/status scenes -- without
+# any proprietary script,
 # RTP, font, or game data. The test harness packages this file as a
 # Data/Scripts.rxdata/.rvdata/.rvdata2 bundle, writes a synthetic
 # Data/Map001, feeds scripted input through QuestRuby.input_source,
@@ -2305,10 +2306,12 @@ sample_src = <<'QUESTRUBY_SAMPLE_RUBY'
 
 module SampleGame
   class Actor
-    attr_accessor :name, :hp, :max_hp, :atk, :level, :exp, :gold
+    attr_accessor :name, :hp, :max_hp, :atk, :level, :exp, :gold,
+      :inventory, :weapon_name, :weapon_atk
     def initialize
       @name = 'Hero'; @max_hp = 50; @hp = 50; @atk = 12
       @level = 1; @exp = 0; @gold = 0
+      @inventory = {}; @weapon_name = nil; @weapon_atk = 0
     end
     def gain_exp(amount)
       @exp += amount
@@ -2316,16 +2319,21 @@ module SampleGame
         @level = 2; @max_hp += 10; @hp += 10; @atk += 3
       end
     end
+    def effective_atk; @atk + @weapon_atk; end
     def to_h
       { 'name' => @name, 'hp' => @hp, 'max_hp' => @max_hp,
         'atk' => @atk, 'level' => @level, 'exp' => @exp,
-        'gold' => @gold }
+        'gold' => @gold, 'inventory' => @inventory,
+        'weapon_name' => @weapon_name,
+        'weapon_atk' => @weapon_atk }
     end
     def self.from_h(h)
       a = new
       a.name = h['name']; a.hp = h['hp']; a.max_hp = h['max_hp']
       a.atk = h['atk']; a.level = h['level']; a.exp = h['exp']
-      a.gold = h['gold']; a
+      a.gold = h['gold']; a.inventory = h['inventory'] || {}
+      a.weapon_name = h['weapon_name']
+      a.weapon_atk = h['weapon_atk'] || 0; a
     end
   end
 
@@ -2367,6 +2375,9 @@ module SampleGame
       mark(512) if @switches[1] && @switches[2] &&
         @variables[1] == 15 && @variables[2] == 3
       scene_data(root)
+      scene_shop
+      scene_equip
+      scene_status
       @log << 'done'
       @result
     end
@@ -2517,9 +2528,13 @@ module SampleGame
       skills = load_database(root, 'Skills')
       items = load_database(root, 'Items')
       enemies = load_database(root, 'Enemies')
+      weapons = load_database(root, 'Weapons')
+      armors = load_database(root, 'Armors')
       system = load_database(root, 'System')
       return unless actors && classes && skills && items &&
-        enemies && system
+        enemies && weapons && armors && system
+      @shop_items = [items[2], weapons[1]]
+      @armor = armors[1]
       mark(4096) if actors[1].name == 'Hero' &&
         actors[1].parameters[0, 1] == 50 &&
         classes[1].name == 'Fighter' &&
@@ -2528,7 +2543,10 @@ module SampleGame
         items[1].name == 'Potion' && items[1].price == 50 &&
         enemies[1].name == 'Slime' && enemies[1].maxhp == 30 &&
         system.party_members == [1] &&
-        system.start_map_id == 1 && system.words.gold == 'Gold'
+        system.start_map_id == 1 && system.words.gold == 'Gold' &&
+        items[2].name == 'Herb' && items[2].price == 10 &&
+        weapons[1].name == 'Sword' && weapons[1].atk == 5 &&
+        armors[1].name == 'Shield' && armors[1].pdef == 3
       before = @actor.hp
       @actor.hp = [@actor.hp + items[1].recover_hp,
         @actor.max_hp].min
@@ -2538,6 +2556,66 @@ module SampleGame
         marker.height == 2 &&
         marker.get_pixel(0, 0) == Color.new(0, 255, 0, 255)
       marker.dispose
+    end
+    def scene_shop
+      return unless @shop_items
+      lines = @shop_items.map { |i| i.name + ' ' + i.price.to_s }
+      win = window_with_text(80, 120, 320, 140, lines + ['Leave'])
+      cursor = 0; bought = []
+      loop do
+        frame
+        if Input.trigger?(Input::DOWN)
+          cursor = [cursor + 1, 2].min
+          win.cursor_rect = Rect.new(0, cursor * 24, 200, 24)
+        elsif Input.trigger?(Input::C) && cursor < 2
+          item = @shop_items[cursor]
+          if @actor.gold >= item.price &&
+              !@actor.inventory.key?(item.name)
+            @actor.gold -= item.price
+            @actor.inventory[item.name] = item
+            bought << item.name
+            RPG::SE.new('Buy', 90, 100).play
+          end
+        elsif Input.trigger?(Input::B) || Input.trigger?(Input::C)
+          break
+        end
+      end
+      mark(32768) if bought == %w[Herb Sword] &&
+        @actor.gold == 5 &&
+        @actor.inventory['Herb'].recover_hp == 5
+      win.dispose
+    end
+    def scene_equip
+      sword = @actor.inventory['Sword']
+      return unless sword
+      win = window_with_text(80, 120, 320, 110,
+        ['Equip ' + sword.name, 'ATK ' + @actor.effective_atk.to_s])
+      loop do
+        frame
+        if Input.trigger?(Input::C)
+          @actor.weapon_name = sword.name
+          @actor.weapon_atk = sword.atk
+          break
+        end
+      end
+      mark(65536) if @actor.weapon_name == 'Sword' &&
+        @actor.effective_atk == 20 && @armor.pdef == 3
+      win.dispose
+    end
+    def scene_status
+      lines = [@actor.name + ' Lv' + @actor.level.to_s,
+        'HP ' + @actor.hp.to_s + '/' + @actor.max_hp.to_s,
+        'ATK ' + @actor.effective_atk.to_s + ' ' +
+          @actor.weapon_name.to_s,
+        'Gold ' + @actor.gold.to_s]
+      win = window_with_text(80, 100, 340, 160, lines)
+      loop do
+        frame
+        break if Input.trigger?(Input::C)
+      end
+      mark(131072) if lines[0] == 'Hero Lv2' &&
+        lines[2] == 'ATK 20 Sword' && lines[3] == 'Gold 5'
+      win.dispose
     end
     def save_game(root)
       data = { 'actor' => @actor.to_h, 'x' => @player_x,
@@ -2562,7 +2640,8 @@ SampleGame.run(QuestRuby.game_root)
 QUESTRUBY_SAMPLE_RUBY
 keys = [Input::C, Input::RIGHT, Input::RIGHT, Input::RIGHT,
   Input::RIGHT, Input::C, Input::C, Input::C, Input::B,
-  Input::C, Input::DOWN, Input::C, Input::DOWN, Input::C]
+  Input::C, Input::DOWN, Input::C, Input::DOWN, Input::C,
+  Input::C, Input::DOWN, Input::C, Input::B, Input::C, Input::C]
 # No presenter on the emulator: a no-op frame pump bypasses the
 # host_await_frame real-time pacing in Graphics.update, which
 # otherwise burns the 30s eval timeout across three generations.
@@ -2575,11 +2654,11 @@ ${'$'}sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
 class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
 def QuestRuby.host_publish_scene(payload); ${'$'}sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation returns SampleGame.result
-# (stage bitmask, 32767 = all stages) plus 10000 when every other
+# (stage bitmask, 262143 = all stages) plus 10000 when every other
 # harness check also passes, so a failure value shows exactly
 # which generation and which stages completed. Generations are
-# packed into one Long: ((g1 * 20000) + g2) * 20000 + g3,
-# expected ((42767 * 20000) + 42767) * 20000 + 42767.
+# packed into one Long: ((g1 * 300000) + g2) * 300000 + g3,
+# expected ((272143 * 300000) + 272143) * 300000 + 272143.
 codes = []
 [['rxdata', 640, 480, 40], ['rvdata', 544, 416, 60],
  ['rvdata2', 544, 416, 60]].each do |ext, w, h, rate|
@@ -2611,6 +2690,15 @@ codes = []
   item = RPG::Item.new
   item.id = 1; item.name = 'Potion'; item.price = 50
   item.recover_hp = 10; item.consumable = true
+  herb = RPG::Item.new
+  herb.id = 2; herb.name = 'Herb'; herb.price = 10
+  herb.recover_hp = 5; herb.consumable = true
+  weapon = RPG::Weapon.new
+  weapon.id = 1; weapon.name = 'Sword'; weapon.price = 30
+  weapon.atk = 5
+  armor = RPG::Armor.new
+  armor.id = 1; armor.name = 'Shield'; armor.price = 25
+  armor.pdef = 3
   enemy = RPG::Enemy.new
   enemy.id = 1; enemy.name = 'Slime'; enemy.maxhp = 30
   enemy.atk = 4; enemy.exp = 25; enemy.gold = 30
@@ -2623,8 +2711,10 @@ codes = []
   save_data([nil, actor], root + '/Data/Actors.' + ext)
   save_data([nil, klass], root + '/Data/Classes.' + ext)
   save_data([nil, skill], root + '/Data/Skills.' + ext)
-  save_data([nil, item], root + '/Data/Items.' + ext)
+  save_data([nil, item, herb], root + '/Data/Items.' + ext)
   save_data([nil, enemy], root + '/Data/Enemies.' + ext)
+  save_data([nil, weapon], root + '/Data/Weapons.' + ext)
+  save_data([nil, armor], root + '/Data/Armors.' + ext)
   save_data(system, root + '/Data/System.' + ext)
   rtp_root = root + '_rtp'
   FileUtils.rm_rf(rtp_root)
@@ -2653,7 +2743,7 @@ codes = []
       SampleGame.player_x == 2 && SampleGame.player_y == 2 &&
       Graphics.width == w && Graphics.height == h &&
       Graphics.frame_rate == rate &&
-      SampleGame.actor.level == 2 && SampleGame.actor.gold == 45 &&
+      SampleGame.actor.level == 2 && SampleGame.actor.gold == 5 &&
       File.exist?(root + '/Save01')
     codes << (SampleGame.result + (ok ? 10000 : 0))
   rescue => e
@@ -2668,9 +2758,9 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-((codes[0] * 20000) + codes[1]) * 20000 + codes[2]
+((codes[0] * 300000) + codes[1]) * 300000 + codes[2]
                 """.trimIndent(),
-                17107655382767L,
+                24492951643172143L,
             )
         }
     }

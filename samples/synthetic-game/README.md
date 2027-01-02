@@ -16,15 +16,18 @@ data:
 - save/load round-trip (`save_data`/`load_data`),
 - BGM/SE playback calls through `RPG::BGM`/`RPG::SE`,
 - `RPG::*` database files (`Actors`/`Classes`/`Skills`/`Items`/
-  `Enemies`/`System`) loaded with `load_data`, a potion heal from
-  item data, and a picture resolved only through the RTP root.
+  `Enemies`/`Weapons`/`Armors`/`System`) loaded with `load_data`,
+  a potion heal from item data, and a picture resolved only
+  through the RTP root,
+- shop scene (buy a herb and a sword with earned gold), equip
+  scene (weapon raises effective ATK), and status scene.
 
 `scripts.rb` is the whole game. The test harness packages it as a
 `Data/Scripts.rxdata` / `.rvdata` / `.rvdata2` bundle, writes a
 synthetic `Data/Map001`/`Map002`, feeds scripted input through
 `QuestRuby.input_source`, and boots it through
 `QuestRuby::Boot.load_game_scripts` for each generation, asserting
-`SampleGame.result == 32767` (all fifteen stages completed). It runs in
+`SampleGame.result == 262143` (all eighteen stages completed). It runs in
 the host smoke (`native/questruby_host_smoke.c`, reading this file
 from the checkout) and on the Android emulator (instrumented test,
 source embedded verbatim because the emulator has no checkout; keep
@@ -34,7 +37,6 @@ Purpose: expose real compatibility gaps in the core runtime. New
 Win32API functions are added only when this game (or a real
 user-supplied game) proves one missing.
 
-Next slices, in order: shop/equip/status scenes;
-looping audio; emulator soak for performance and stability. Each
+Next slices, in order: looping audio; emulator soak for performance and stability. Each
 slice extends the result bitmask and must stay green on host and
 emulator before the next slice starts.
