@@ -2403,6 +2403,7 @@ module SampleGame
       scene_transition_window
       scene_wave_bitmap
       scene_cache
+      scene_database(root)
       scene_soak
       @log << 'done'
       @result
@@ -3212,6 +3213,102 @@ module SampleGame
         !refetched.disposed? &&
         refetched.get_pixel(1, 1) == Color.new(0, 255, 0, 255)
     end
+    def scene_database(root)
+      # Database round-trip: the RPG::* data classes a real
+      # game loads from Data/*.rxdata (Map with event pages,
+      # Tileset, Troop, State, MapInfo, CommonEvent) survive
+      # save_data/load_data with nested Tables and command
+      # lists intact, and dup copies are independent.
+      map = RPG::Map.new(10, 8)
+      map.tileset_id = 3
+      map.autoplay_bgm = true
+      map.bgm = RPG::BGM.new('Field', 80, 100)
+      map.encounter_list = [1, 2]
+      map.encounter_step = 25
+      map.data[1, 2, 0] = 101
+      map.data[9, 7, 2] = 384
+      event = RPG::Event.new(4, 5)
+      event.id = 7; event.name = 'Chest'
+      page = event.pages[0]
+      page.condition.switch1_valid = true
+      page.condition.switch1_id = 1
+      page.condition.self_switch_ch = 'B'
+      page.graphic.character_name = 'Chest01'
+      page.graphic.direction = 8
+      page.move_type = 3; page.move_speed = 4
+      page.move_route.list = [RPG::MoveCommand.new(1),
+        RPG::MoveCommand.new(0)]
+      page.trigger = 1
+      page.list = [RPG::EventCommand.new(101, 0, ['Gold!']),
+        RPG::EventCommand.new(0, 0, [])]
+      map.events = { 7 => event }
+      tileset = RPG::Tileset.new
+      tileset.id = 3; tileset.name = 'Field'
+      tileset.autotile_names[0] = 'Water'
+      tileset.passages[5] = 15
+      tileset.priorities[5] = 2
+      tileset.terrain_tags[5] = 1
+      troop = RPG::Troop.new
+      troop.id = 1; troop.name = 'Slimes'
+      member = RPG::Troop::Member.new
+      member.enemy_id = 1; member.x = 320; member.y = 240
+      troop.members = [member]
+      troop.pages[0].condition.turn_valid = true
+      troop.pages[0].condition.turn_b = 2
+      state = RPG::State.new
+      state.id = 2; state.name = 'Poison'
+      state.slip_damage = true; state.rating = 7
+      state.plus_state_set = [3]
+      info = RPG::MapInfo.new
+      info.name = 'Field'; info.order = 1; info.expanded = true
+      common = RPG::CommonEvent.new
+      common.id = 1; common.name = 'Heal'; common.trigger = 1
+      common.list = [RPG::EventCommand.new(314, 0, [0, 1]),
+        RPG::EventCommand.new(0, 0, [])]
+      bundle = { 'map' => map, 'tileset' => tileset,
+        'troop' => troop, 'state' => state,
+        'infos' => { 1 => info }, 'common' => [nil, common] }
+      path = File.join(root, 'Data', 'DatabaseRoundTrip')
+      save_data(bundle, path)
+      loaded = load_data(path)
+      File.delete(path)
+      lm = loaded['map']
+      le = lm.events[7]
+      lp = le.pages[0]
+      round_trip = lm.tileset_id == 3 && lm.width == 10 &&
+        lm.height == 8 && lm.autoplay_bgm &&
+        lm.bgm.name == 'Field' && lm.bgm.volume == 80 &&
+        lm.encounter_list == [1, 2] && lm.encounter_step == 25 &&
+        lm.data[1, 2, 0] == 101 && lm.data[9, 7, 2] == 384 &&
+        le.name == 'Chest' && le.x == 4 && le.y == 5 &&
+        lp.condition.switch1_valid &&
+        lp.condition.self_switch_ch == 'B' &&
+        lp.graphic.character_name == 'Chest01' &&
+        lp.graphic.direction == 8 && lp.move_speed == 4 &&
+        lp.move_route.list.map { |c| c.code } == [1, 0] &&
+        lp.trigger == 1 &&
+        lp.list[0].code == 101 &&
+        lp.list[0].parameters == ['Gold!'] &&
+        loaded['tileset'].autotile_names[0] == 'Water' &&
+        loaded['tileset'].passages[5] == 15 &&
+        loaded['tileset'].priorities[5] == 2 &&
+        loaded['tileset'].terrain_tags[5] == 1 &&
+        loaded['troop'].members[0].x == 320 &&
+        loaded['troop'].pages[0].condition.turn_b == 2 &&
+        loaded['state'].slip_damage &&
+        loaded['state'].plus_state_set == [3] &&
+        loaded['infos'][1].expanded &&
+        loaded['common'][1].list[0].parameters == [0, 1]
+      copy = map.dup
+      copy.data[1, 2, 0] = 999
+      copy.events[7].name = 'Changed'
+      copy.events[7].pages[0].list[0].parameters = ['No']
+      independent = map.data[1, 2, 0] == 101 &&
+        map.events[7].name == 'Chest' &&
+        map.events[7].pages[0].list[0].parameters == ['Gold!']
+      30.times { frame }
+      mark(2147483648) if round_trip && independent
+    end
     def scene_soak
       # 1800 frames (30s at 60fps simulated) with moving sprites,
       # per-frame scene publishing, periodic Bitmap churn and
@@ -3390,7 +3487,7 @@ QuestRuby.frame_pump = nil
 class << QuestRuby; if ${'$'}sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
-unless codes == [32212254719, 32212254719, 32212254719]
+unless codes == [34359738367, 34359738367, 34359738367]
   raise 'sample codes ' + codes.inspect
 end
 9223372036854775807
