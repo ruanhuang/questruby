@@ -1225,7 +1225,7 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
-                "b = Bitmap.new(2, 2); b.set_pixel(0, 0, Color.new(10, 20, 30, 255)); u = b.dup; u.set_pixel(0, 0, Color.new(99, 0, 0, 255)); ok0 = b.get_pixel(0, 0).red == 10 && u.get_pixel(0, 0).red == 99 && u.width == 2; v = b.clone; v.dispose; ok1 = v.disposed? && !b.disposed? && b.get_pixel(0, 0).green == 20; ok0 && ok1 ? 1 : 0",
+                "b = Bitmap.new(2, 2); b.set_pixel(0, 0, Color.new(10, 20, 30, 255)); u = b.dup; u.set_pixel(0, 0, Color.new(99, 0, 0, 255)); ok0 = b.get_pixel(0, 0).red == 10 && u.get_pixel(0, 0).red == 99 && u.width == 2; v = b.clone; v.dispose; ok1 = v.disposed? && !b.disposed? && b.get_pixel(0, 0).green == 20; g = Bitmap.new(64, 64); g.set_pixel(0, 0, Color.new(255, 0, 0, 255)); ok2 = g.get_pixel(63, 63).alpha == 0; g.clear; ok2 = ok2 && g.get_pixel(0, 0).alpha == 0; g.dispose; ok0 && ok1 && ok2 ? 1 : 0",
                 1L,
             )
             assertEval(
@@ -2530,6 +2530,13 @@ keys = [Input::C, Input::RIGHT, Input::RIGHT, Input::RIGHT,
 # host_await_frame real-time pacing in Graphics.update, which
 # otherwise burns the 30s eval timeout across three generations.
 QuestRuby.frame_pump = proc { |n| }
+# No presenter: stub host_publish_scene (counting, returns nil so
+# no bitmap fetch) - publishing screen-size tilemap layers as CSV
+# per frame is the emulator timeout, not game logic. Restored after.
+$sample_publish_calls = 0
+$sample_had_hps = QuestRuby.respond_to?(:host_publish_scene)
+class << QuestRuby; alias_method :sample_orig_hps, :host_publish_scene if QuestRuby.respond_to?(:host_publish_scene); end
+def QuestRuby.host_publish_scene(payload); $sample_publish_calls += 1; nil; end
 # Diagnostic encoding: each generation returns SampleGame.result
 # (stage bitmask, 4095 = all stages) plus 10000 when every other
 # harness check also passes, so a failure value shows exactly
@@ -2561,8 +2568,9 @@ codes = []
   keys.each { |k| queue << (1 << k); queue << 0 }
   QuestRuby.input_source = proc { queue.shift || 0 }
   begin
+    $sample_publish_calls = 0
     n = QuestRuby::Boot.load_game_scripts(root)
-    ok = n == 1 &&
+    ok = n == 1 && $sample_publish_calls > 0 &&
       SampleGame.player_x == 2 && SampleGame.player_y == 2 &&
       Graphics.width == w && Graphics.height == h &&
       Graphics.frame_rate == rate &&
@@ -2577,6 +2585,7 @@ codes = []
   FileUtils.rm_rf(root)
 end
 QuestRuby.frame_pump = nil
+class << QuestRuby; if $sample_had_hps; alias_method :host_publish_scene, :sample_orig_hps; remove_method :sample_orig_hps; else; remove_method :host_publish_scene; end; end
 Graphics.resize_screen(640, 480); Graphics.frame_rate = 60
 Font.default_name = nil
 ((codes[0] * 20000) + codes[1]) * 20000 + codes[2]
