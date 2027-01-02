@@ -200,7 +200,18 @@ accepted without effect, `joyGetPos`/
 stand-in, common dialogs refused
 (`GetOpenFileName`/`GetSaveFileName`/
 `ChooseColor`/`ChooseFont`), and
-`GetDiskFreeSpaceEx` zeroed buffers. All
+`GetDiskFreeSpaceEx` stand-in values,
+`RegisterClipboardFormat` stable id,
+drag-and-drop stand-ins (`DragAcceptFiles`/
+`DragQueryFile`/`DragFinish`), help
+refused (`HtmlHelp`/`WinHelp`), printing
+refused (`PrintDlg`/`PageSetupDlg`/
+`EnumPrinters`/`OpenPrinter`/`StartDoc`
+family, `CommDlgExtendedError` 0), file
+mapping refused (`CreateFileMapping`/
+`MapViewOfFile`, `UnmapViewOfFile`
+accepted), and `VirtualProtect`/
+`VirtualProtectEx` old-protect buffer. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
