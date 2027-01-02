@@ -290,8 +290,29 @@ refused (`SetWinEventHook`/
 `MsgWaitForMultipleObjects` -1), and
 desktop/window-station/shutdown refused
 (`CreateDesktop`/`SwitchDesktop`/
-`LockWorkStation`/`ExitWindowsEx` 0).
-All
+`LockWorkStation`/`ExitWindowsEx` 0),
+shell tray/appbar/recycle-bin refused
+(`Shell_NotifyIcon`/`SHAppBarMessage`/
+`SHGetFileInfo`/`SHEmptyRecycleBin` 0,
+`SHChangeNotify` accepted without
+effect, PIDL helpers neutral),
+application restart/recovery refused
+(`RegisterApplicationRestart`
+E_NOTIMPL), and DWM refused
+(`DwmIsCompositionEnabled`/
+`DwmSetWindowAttribute`/`DwmFlush`
+E_NOTIMPL), file-version refused
+(`GetFileVersionInfoSize`/
+`GetFileVersionInfo`/`VerQueryValue` 0),
+installer refused (`MsiOpenDatabase`/
+`MsiCloseHandle` 1603), raw wave/mixer/
+MIDI refused (`waveOutOpen`/`mixerOpen`/
+`midiOutOpen` MMSYSERR_BADDEVICEID 2),
+device/volume-label refused
+(`DeviceIoControl`/`SetVolumeLabel` 0),
+and URL-moniker download refused
+(`UrlDownloadToFile`/`CoCreateGuid`
+E_NOTIMPL). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
