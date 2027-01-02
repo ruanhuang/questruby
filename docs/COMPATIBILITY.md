@@ -222,8 +222,20 @@ shares refused (`WNetGetUser`/
 token calls refused (`LookupAccountName`,
 `ConvertSidToStringSid`, `OpenProcessToken`,
 `DuplicateToken`, `AdjustTokenPrivileges`,
-`LookupPrivilegeValue`, `GetTokenInformation`).
-All
+`LookupPrivilegeValue`, `GetTokenInformation`),
+RAS/TAPI refused (`RasDial`/
+`RasEnumConnections`/`lineInitialize`),
+device setup refused (`SetupDiGetClassDevs`
+-1, `CM_Get_DevNode_Status` error),
+`GetSystemPowerStatus` AC/full stand-in
+(suspend refused), terminal-services
+refused (`WTSQuerySessionInformation`/
+`WTSSendMessage`, console session 1),
+NetAPI enumeration refused (`NetUserEnum`/
+`NetShareEnum`/`NetServerEnum`), and
+credential/LSA/SAM refused (`CredRead`/
+`CredWrite`/`CredDelete`, `LsaOpenPolicy`,
+`SamConnect`). All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.
