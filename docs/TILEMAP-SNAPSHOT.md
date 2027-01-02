@@ -237,3 +237,47 @@ ceiling display tile (slot 16, shape 47) and wall shape 16
 skipping. Real-game rendering and the exact slot order remain
 unverified until a black-box check; do not claim compatibility
 beyond these asserts.
+
+## A1 animated/waterfall composition (provisional, implemented 2027-01-02)
+
+Evidence: the VX Ace resource standards summary (public mirror)
+divides A1 (512x384) into block A ocean, block B deep ocean
+(transparent parts complemented by block A, no boat passage),
+block C ocean embellishment (also complemented by block A),
+block D water and block E waterfalls; A/B/D animate with three
+basic-autotile blocks side by side, E is two tiles side by side
+animated with three stacked vertically. forums.rpgmakerweb.com
+thread 2829 lists the 16 A1 slots in id order (2048 + 48*slot):
+A, B, C#1, C#2, then D/E pairs #1..#6, with D#4 below D#3,
+D#5 across from D#3 and D#6 across from D#4 / below D#5; block
+E shapes are 0 centre, 1 left edge, 2 right edge, 3 both
+edges. A forum count of the sheet (8 animated full autotiles,
+6 waterfalls, 2 non-animated overlay autotiles) matches C
+being the two non-animated blocks. Water frames play
+1,2,3,2 (gridwright.dev A1 description); waterfall frames
+play 1,2,3 (MZ-era description, provisional for VX Ace).
+
+Geometry derived from that: row y=0 holds A frames at
+x=0/64/128, B frames at x=192/256/320 and C blocks at
+x=384/448, each block 64x96. The six D/E pairs occupy
+256x96 cells (D frames 3x64 wide, then E 64 wide) at
+(0,96), (256,96), (0,192), (0,288), (256,192), (256,288)
+for pairs #1..#6 - the only arrangement matching thread
+2829's below/across notes. Waterfall shape composition is
+derived geometrically: centre splices the two inner 16px
+halves of the frame's two tiles, left/right edge take the
+left/right tile whole, both-edges splices the outer halves;
+shapes above 3 are not composed (repeat rule unverified,
+same policy as wall shapes above 15). Deep ocean and
+embellishment first draw the ocean block at the same shape
+and animation frame underneath, per the complement rule.
+Animation frame step is 30 Graphics frames (500 ms at
+60 fps, from a public tileset-import description) and is
+provisional; the composed-layer cache key includes the
+30-frame bucket so water re-composes as it animates.
+Synthetic host-smoke asserts cover ocean frames 0/1/2/1,
+deep-ocean and embellishment complement through a
+transparent quarter, D#6 position, waterfall shapes 0-3,
+shape 4 skipping and waterfall frame advance. Real-game
+rendering, exact cadence and slot order remain unverified
+until a black-box check.
