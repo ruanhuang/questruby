@@ -168,7 +168,13 @@ palette), `GetUserDefaultLangID`/
 neutral `GetNumberFormat`/`GetCurrencyFormat`
 buffers, `OpenEvent`, and
 `InterlockedIncrement`/`Decrement`/`Exchange`/
-`ExchangeAdd` on packed long buffers. All
+`ExchangeAdd` on packed long buffers,
+`EnumWindows` stand-in, `GetStringType`,
+`wsprintf` (`%s`/`%d`), `SetLocalTime`/
+`SetSystemTime` accepted without effect,
+process-affinity/thread-priority stand-ins,
+`CreateThread` refused, `GetExitCodeThread`,
+`SleepEx`, and `GetNativeSystemInfo`. All
 other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.

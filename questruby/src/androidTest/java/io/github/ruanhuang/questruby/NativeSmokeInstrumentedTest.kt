@@ -720,6 +720,11 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "ok1 = Win32API.new('user32', 'EnumWindows', 'pi', 'i').call(nil, 0) == 1; tbuf = 'x' * 16; ok2 = Win32API.new('kernel32', 'GetStringTypeA', 'iipip', 'i').call(0, 1, 'A1 ', 3, tbuf) == 1 && tbuf.unpack('v3') == [1, 4, 16]; buf = 'x' * 64; ok3 = Win32API.new('user32', 'wsprintfA', 'ppsi', 'i').call(buf, '%s=%d', 'Level', 7) == 7 && buf == 'Level=7'; ok4 = Win32API.new('kernel32', 'SetLocalTime', 'p', 'i').call(nil) == 1 && Win32API.new('kernel32', 'SetSystemTime', 'p', 'i').call(nil) == 1; abuf = 'x' * 8; sbuf = 'x' * 8; ok5 = Win32API.new('kernel32', 'GetProcessAffinityMask', 'ipp', 'i').call(-1, abuf, sbuf) == 1 && abuf.unpack1('Q<') == 1 && sbuf.unpack1('Q<') == 1 && Win32API.new('kernel32', 'SetProcessAffinityMask', 'ii', 'i').call(-1, 1) == 1 && Win32API.new('kernel32', 'GetThreadPriority', 'i', 'i').call(-2) == 0 && Win32API.new('kernel32', 'SetThreadPriority', 'ii', 'i').call(-2, 0) == 1; ebuf = [0].pack('V'); ok6 = Win32API.new('kernel32', 'CreateThread', 'p', 'i').call(nil) == 0 && Win32API.new('kernel32', 'GetExitCodeThread', 'ip', 'i').call(-2, ebuf) == 1 && ebuf.unpack1('V') == 259 && Win32API.new('kernel32', 'SleepEx', 'ii', 'i').call(1, 0) == 0 && Win32API.new('kernel32', 'SwitchToThread', '', 'i').call == 0; sibuf = 'x' * 64; Win32API.new('kernel32', 'GetNativeSystemInfo', 'p', 'i').call(sibuf); ok6 = ok6 && sibuf.unpack1('v') == 12; (ok1 ? 1 : 0) + (ok2 ? 2 : 0) + (ok3 ? 4 : 0) + (ok4 ? 8 : 0) + (ok5 ? 16 : 0) + (ok6 ? 32 : 0)",
+                63L,
+            )
+            assertEval(
+                engine,
                 "begin; raise RGSSError, 'x'; rescue RGSSError => e; e.message == 'x' && RGSSError < StandardError && RGSSReset < StandardError ? 1 : 0; end",
                 1L,
             )
