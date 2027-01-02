@@ -37,6 +37,12 @@ section/key, default fallback, caller-buffer write), and
 lines (nil value deletes the key, nil key deletes the section),
 `GetSystemMetrics` for SM_CXSCREEN/SM_CYSCREEN (game screen size
 stands in), and `GetAsyncKeyState`/`GetKeyState` for arrows,
-Shift/Ctrl/Alt and F5-F9 via the Input state. All other calls
+Shift/Ctrl/Alt and F5-F9 via the Input state,
+`GetCursorPos`/`SetCursorPos` (stored position, POINT buffer),
+`ScreenToClient`/`ClientToScreen` (window origin is the screen
+origin), and a nonzero pseudo-handle from
+`GetForegroundWindow`/`GetActiveWindow`/`FindWindow(A/W)`,
+and `MessageBox(A/W)` returning IDOK. All
+other calls
 return 0. Verified with synthetic fixtures only;
 no real-game compatibility claimed.

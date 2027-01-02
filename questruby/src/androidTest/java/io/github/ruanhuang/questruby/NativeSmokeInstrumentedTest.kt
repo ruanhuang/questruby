@@ -1110,6 +1110,16 @@ class NativeSmokeInstrumentedTest {
             )
             assertEval(
                 engine,
+                "buf = [0, 0].pack('l<l<'); gp = Win32API.new('user32', 'GetCursorPos', 'p', 'i'); sp = Win32API.new('user32', 'SetCursorPos', 'ii', 'i'); ok1 = sp.call(12, 34) == 1 && gp.call(buf) == 1 && buf.unpack('l<l<') == [12, 34]; sc = Win32API.new('user32', 'ScreenToClient', 'ip', 'i'); fw = Win32API.new('user32', 'FindWindowA', 'pp', 'i').call(nil, 'Game'); ok2 = sc.call(fw, buf) == 1 && buf.unpack('l<l<') == [12, 34] && fw != 0; QuestRuby.cursor_pos = [0, 0]; ok1 && ok2 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
+                "Win32API.new('user32', 'MessageBoxA', 'ippi', 'i').call(0, 'Synthetic', 'QuestRuby', 0) == 1 ? 1 : 0",
+                1L,
+            )
+            assertEval(
+                engine,
                 "path = '${runtimeRoot.absolutePath}/questruby_ini_synthetic.ini'; File.write(path, \"[Game]\\nTitle=Synthetic\\n\"); buf = 'x' * 64; api = Win32API.new('kernel32', 'GetPrivateProfileStringA', 'ppppip', 'i'); n = api.call('game', 'title', 'Def', buf, 64, path); w = Win32API.new('kernel32', 'WritePrivateProfileStringA', 'pppp', 'i'); ok = w.call('Game', 'Title', 'Changed', path); buf2 = 'x' * 64; api.call('Game', 'Title', 'Def', buf2, 64, path); File.delete(path); n == 9 && buf == 'Synthetic' && ok == 1 && buf2 == 'Changed' ? 1 : 0",
                 1L,
             )
